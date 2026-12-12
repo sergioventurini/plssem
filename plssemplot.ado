@@ -1,5 +1,5 @@
-*!plssemplot version 0.4.1
-*!Written 22Aug2024
+*!plssemplot version 0.5.0
+*!Written 12Dec2026
 *!Written by Sergio Venturini and Mehmet Mehmetoglu
 *!The following code is distributed under GNU General Public License version 3 (GPL-3)
 
@@ -14,7 +14,14 @@ program plssemplot
   }
 
 	if (("`e(cmd)'" != "plssem") & ("`e(cmd)'" != "plssemc")) {
-		error 301
+		// path diagrams are also available after plssem_mi and plssemc_mi
+		local zero `"`0'"'
+		capture syntax [, INnermodel OUTermodel * ]
+		local isdiag = ("`innermodel'`outermodel'" != "")
+		local 0 `"`zero'"'
+		if (!(inlist("`e(cmd)'", "plssem_mi", "plssemc_mi") & `isdiag')) {
+			error 301
+		}
 	}
 	
 	tempname results eresults
@@ -34,8 +41,27 @@ end
 
 program _plssemplot
 	syntax [, INnermodel OUTermodel STats(varlist min=1 max=1) SCores ///
-		Crossloadings Loadings OUTERWeights ]
-	local 0 `", `options'"'
+		Crossloadings Loadings OUTERWeights * ]
+
+	// path diagrams (innermodel and outermodel) [[SV 12Dec2026]]
+	if (("`innermodel'" != "") & ("`outermodel'" != "")) {
+		display as error "only one of 'innermodel' and 'outermodel' can be specified"
+		exit 198
+	}
+	if (("`innermodel'" != "") | ("`outermodel'" != "")) {
+		if ("`stats'`scores'`crossloadings'`loadings'`outerweights'" != "") {
+			display as error "'innermodel' and 'outermodel' cannot be combined with other plssemplot options"
+			exit 198
+		}
+		if ("`innermodel'" != "") local what "inner"
+		else local what "outer"
+		_plssemplot_diagram, what(`what') `options'
+		exit
+	}
+	if (`"`options'"' != "") {
+		local 0 `", `options'"'
+		syntax [, NOOPTION ]
+	}
 
 	tempvar __touse__
 	quietly generate `__touse__' = e(sample)
@@ -64,68 +90,6 @@ program _plssemplot
 		local missing ""
 	}
 
-	if ("`innermodel'" != "") {
-		if (!`isstruct') {
-			display as error "the fitted plssem model includes only the measurement part"
-			exit
-		}
-
-		tempname adjmat
-    local tempnamelist "`tempnamelist' `adjmat'"
-		mata: `adjmat' = st_matrix("e(adj_struct)")
-		
-		preserve
-		
-		capture quietly nwset, clear
-		if ((_rc != 0) & (_rc != 6001)) {
-			display as error "to use the 'innermodel' option you need to install the nwcommands suite"
-      display as error "please refer to https://nwcommands.wordpress.com/"
-			exit
-		}
-		
-		quietly nwclear
-		quietly nwset, mat(`adjmat') directed labs(`e(lvs)')
-		quietly nwplot, lab layout(circle) title("Structural model" " ") ///
-			labelopt(mlabposition(0)) nodefactor(4.5) arcstyle(automatic) ///
-			scatteropt(msymbol(O)) arrowgap(1) scheme(sj)
-		
-		restore
-		mata: mata drop `adjmat'
-	}
-	
-	if ("`outermodel'" != "") {
-		display as text "this feature will be available in a future release"
-		/*
-		tempname adjmat adjmat_full
-		local nlvs : word count `e(lvs)'
-		local nmvs : word count `e(mvs)'
-		local all_nm "`: colnames e(adj_meas)' `: rownames e(adj_meas)'"
-		matrix `adjmat' = J(`nlvs' + `nmvs', `nlvs' + `nmvs', 0)
-		matrix `adjmat'[`nlvs' + 1, 1] = e(adj_meas)
-		matrix `adjmat'[1, 1] = e(adj_struct)
-		matrix rownames `adjmat' = `all_nm'
-		matrix colnames `adjmat' = `all_nm'
-		mata: `adjmat_full' = st_matrix("`adjmat'")
-		
-		preserve
-		
-		capture quietly nwset, clear
-		if ((_rc != 0) & (_rc != 6001)) {
-			display as error "to use the 'outermodel' option you need to install the nwcommands suite"
-			display as error "type: net install nwcommands-ado.pkg"
-			exit
-		}
-
-		quietly nwset, mat(`adjmat_full') directed labs(`all_nm')
-		quietly nwplot, lab layout(mds) title("Measurement model" " ") ///
-			labelopt(mlabposition(0)) nodefactor(2.5) arcstyle(automatic) ///
-			scatteropt(msymbol(O)) arrowgap(1) scheme(sj)
-		
-		restore
-		mata: mata drop `adjmat_full'
-		*/
-	}
-	
 	if ("`stats'" != "") {
 		tempname loads lv
 		matrix `loads' = e(loadings)
@@ -456,4 +420,293 @@ program _plssemplot
 
   /* Clean up */
   capture mata: cleanup(st_local("tempnamelist"))
+end
+
+program _plssemplot_diagram
+	version 15.1
+	// path diagrams of the inner model (structural part) and of the outer
+	// model (latent variables and their indicators) [[SV 12Dec2026]]
+	syntax , WHAT(string) [ STYle(string) ESTimates PValues STARs ///
+		STARLevels(numlist >0 <1 max=3) DIGits(integer 3) ///
+		PATHWidth NOPATHWidth NSDashed NONSDashed LEADingzero NOLEADingzero ///
+		LABSize(string) ESTSize(string) LAYout(string) noCOMPact LVs(namelist) ///
+		LVColor(string) LVLColor(string) MVColor(string) MVLColor(string) ///
+		ARRowcolor(string) MONO ABBrev(integer 0) ///
+		XSIZe(real -1) YSIZe(real -1) TItle(string asis) SUBtitle(string asis) ///
+		NOTE(string asis) CAPtion(string asis) _DIAG * ]
+
+	/* Checks */
+	local props = e(properties)
+	local struct "structural"
+	local isstruct : list struct in props
+	local ismi = inlist("`e(cmd)'", "plssem_mi", "plssemc_mi")
+	if (`ismi') {
+		capture confirm matrix e(adj_struct)
+		local isstruct = (_rc == 0)
+	}
+	if ("`what'" == "inner" & !`isstruct') {
+		display as error "the fitted plssem model includes only the measurement part"
+		exit 198
+	}
+	if ("`style'" == "") local style "classic"
+	if (!inlist("`style'", "classic", "smartpls")) {
+		display as error "style() must be either 'classic' or 'smartpls'"
+		exit 198
+	}
+	if ("`layout'" == "") local layout "lr"
+	if (!inlist("`layout'", "lr", "tb")) {
+		display as error "layout() must be either 'lr' or 'tb'"
+		exit 198
+	}
+	foreach opt in pathwidth nsdashed leadingzero {
+		if ("``opt''" != "" & "`no`opt''" != "") {
+			display as error "options '`opt'' and 'no`opt'' cannot be specified together"
+			exit 198
+		}
+	}
+	if (`digits' < 0 | `digits' > 8) {
+		display as error "digits() must be an integer between 0 and 8"
+		exit 198
+	}
+	if (`abbrev' < 0) {
+		display as error "abbrev() must be a nonnegative integer"
+		exit 198
+	}
+	if ("`mono'" != "" & "`style'" != "smartpls") {
+		display as text "note: option 'mono' has no effect with style(classic), which is already monochrome"
+	}
+	if ("`pvalues'`stars'" != "") local estimates "estimates"
+	if ("`starlevels'" != "") local stars "stars"
+	if ("`starlevels'" == "") local starlevels ".1 .05 .01"
+
+	/* Style defaults; an explicit option always overrides them */
+	local classic = ("`style'" == "classic")
+	if ("`pathwidth'" != "") local pw = 1
+	else if ("`nopathwidth'" != "") local pw = 0
+	else local pw = (`classic' & "`estimates'" != "")
+	if ("`nsdashed'" != "") local nsd = 1
+	else if ("`nonsdashed'" != "") local nsd = 0
+	else local nsd = (`classic' & "`estimates'" != "")
+	if ("`leadingzero'" != "") local lz = 1
+	else if ("`noleadingzero'" != "") local lz = 0
+	else local lz = !`classic'
+
+	/* Colours */
+	if (`classic') {
+		local lvfill "white"
+		local lvline "black"
+		local mvfill "white"
+		local mvline "black"
+		local arcol "black"
+		local nscol "gs8"
+	}
+	else if ("`mono'" != "") {
+		local lvfill "gs13"
+		local lvline "gs3"
+		local mvfill "gs15"
+		local mvline "gs6"
+		local arcol "gs5"
+		local nscol "gs9"
+	}
+	else {
+		local lvfill "190 218 246"
+		local lvline "36 87 146"
+		local mvfill "255 240 175"
+		local mvline "184 145 16"
+		local arcol "85 85 85"
+		local nscol "gs9"
+	}
+	if ("`lvcolor'" != "") local lvfill "`lvcolor'"
+	if ("`lvlcolor'" != "") local lvline "`lvlcolor'"
+	if ("`mvcolor'" != "") local mvfill "`mvcolor'"
+	if ("`mvlcolor'" != "") local mvline "`mvlcolor'"
+	if ("`arrowcolor'" != "") local arcol "`arrowcolor'"
+	foreach cl in lvfill lvline mvfill mvline arcol nscol {
+		local _pp_`cl' `""``cl''""'
+	}
+	local _pp_txtcol `""black""'
+
+	/* Inputs from e() */
+	local lvs_all `"`e(lvs)'"'
+	local nlv : word count `lvs_all'
+	tempname A B M L W R2 MODE ST PV
+	if (`isstruct') {
+		matrix `A' = e(adj_struct)
+		local _pp_A "`A'"
+		capture confirm matrix e(pathcoef)
+		if (!_rc) {
+			matrix `B' = e(pathcoef)
+			local _pp_B "`B'"
+		}
+		capture confirm matrix e(struct_table)
+		if (!_rc) {
+			matrix `ST' = e(struct_table)
+			local _pp_ST "`ST'"
+		}
+	}
+	matrix `M' = e(adj_meas)
+	local _pp_M "`M'"
+	// (matrix X = e(name) does not fail when e(name) does not exist)
+	foreach mt in loadings outerweights rsquared {
+		capture confirm matrix e(`mt')
+		if (!_rc) {
+			if ("`mt'" == "loadings") local tn "`L'"
+			if ("`mt'" == "outerweights") local tn "`W'"
+			if ("`mt'" == "rsquared") local tn "`R2'"
+			matrix `tn' = e(`mt')
+			local _pp_`=substr("`mt'", 1, 1)' "`tn'"
+		}
+	}
+	local _pp_R2 "`_pp_r'"
+	local _pp_L "`_pp_l'"
+	local _pp_W "`_pp_o'"
+	matrix `MODE' = J(`nlv', 1, 0)
+	local formative `"`e(formative)'"'
+	local k = 1
+	foreach lv of local lvs_all {
+		if (`: list lv in formative') matrix `MODE'[`k', 1] = 1
+		local ++k
+	}
+	local _pp_mode "`MODE'"
+
+	// p-values after the MI commands (e(pvalues), names "dependent:predictor")
+	if (`ismi' & `isstruct') {
+		matrix `PV' = J(`nlv', `nlv', .)
+		capture confirm matrix e(pvalues)
+		if (!_rc) {
+			local pnames : colfullnames e(pvalues)
+			local k = 1
+			foreach nm of local pnames {
+				gettoken dep rest : nm, parse(":")
+				gettoken colon pred : rest, parse(":")
+				local i : list posof "`pred'" in lvs_all
+				local j : list posof "`dep'" in lvs_all
+				if (`i' > 0 & `j' > 0) matrix `PV'[`i', `j'] = el(e(pvalues), 1, `k')
+				local ++k
+			}
+		}
+		local _pp_PV "`PV'"
+	}
+
+	/* Subset of latent variables */
+	local _pp_sel ""
+	if ("`lvs'" != "") {
+		local lvs : list uniq lvs
+		foreach lv of local lvs {
+			local pos : list posof "`lv'" in lvs_all
+			if (`pos' == 0) {
+				display as error "`lv' is not a latent variable of the fitted model"
+				exit 198
+			}
+			local _pp_sel "`_pp_sel' `pos'"
+		}
+		local _pp_sel : list sort _pp_sel
+	}
+
+	/* Other inputs for Mata */
+	local _pp_what "`what'"
+	local _pp_layout "`layout'"
+	local _pp_compact = ("`compact'" != "nocompact")
+	local _pp_style "`style'"
+	local _pp_est "`estimates'"
+	local _pp_showp "`pvalues'"
+	local _pp_stars "`stars'"
+	local _pp_starlev "`starlevels'"
+	local _pp_digits "`digits'"
+	local _pp_pw "`pw'"
+	local _pp_nsd "`nsd'"
+	local _pp_lz "`lz'"
+	local _pp_lvs `"`lvs_all'"'
+	local _pp_mvs `"`e(mvs)'"'
+	local _pp_abbrev "`abbrev'"
+	local _pp_labsize "`labsize'"
+	local _pp_estsize "`estsize'"
+	local _pp_xsize = cond(`xsize' > 0, "`xsize'", "")
+	local _pp_ysize = cond(`ysize' > 0, "`ysize'", "")
+
+	/* Notes and titles */
+	local mynote ""
+	if (`ismi' & "`estimates'" != "") {
+		local mynote "R-squared values are not available after `e(cmd)'"
+	}
+	local tnote ""
+	local extra = 0
+	if (`"`title'"' != "") {
+		local tnote `"`tnote' title(`title')"'
+		local extra = `extra' + .55
+	}
+	if (`"`subtitle'"' != "") {
+		local tnote `"`tnote' subtitle(`subtitle')"'
+		local extra = `extra' + .4
+	}
+	if (`"`note'"' != "") {
+		local tnote `"`tnote' note(`note')"'
+		local extra = `extra' + .35
+	}
+	if (`"`caption'"' != "") {
+		local tnote `"`tnote' caption(`caption')"'
+		local extra = `extra' + .35
+	}
+
+	preserve
+	quietly drop _all
+	// the stars note needs to know whether p-values are available: the Mata
+	// code reports it in _pp_nopv
+	if ("`stars'" != "" & `"`note'"' == "") local extra = `extra' + .35
+	local _pp_extra "`extra'"
+	capture noisily mata: plssem_plot_main()
+	if (_rc) {
+		local rc = _rc
+		capture scalar drop _pp_lscale _pp_escale
+		restore
+		exit `rc'
+	}
+	capture scalar drop _pp_lscale _pp_escale
+	if ("`_pp_nopv'" == "1" & "`pvalues'`stars'" != "") {
+		display as text "note: p-values are not available for these estimates; " _continue
+		display as text "options 'pvalues' and 'stars' ignored"
+		local stars ""
+	}
+	if ("`_pp_nopv'" == "1" & ("`nsdashed'" != "")) {
+		display as text "note: p-values are not available for these estimates; option 'nsdashed' ignored"
+	}
+	if ("`stars'" != "") {
+		// thresholds in decreasing order: * for the largest
+		local sl ""
+		foreach lev of local starlevels {
+			local sl "`sl' `lev'"
+		}
+		mata: st_local("sl", invtokens(strofreal(sort(strtoreal(tokens(st_local("sl")))', -1)', "%9.0g")))
+		local st "*"
+		local snote ""
+		foreach lev of local sl {
+			local levf = subinstr(string(`lev', "%9.0g"), "0.", ".", 1)
+			if (`lz') local levf = string(`lev', "%9.0g")
+			if (`lz' & substr("`levf'", 1, 1) == ".") local levf "0`levf'"
+			local snote "`snote'`st' p < `levf'   "
+			local st "`st'*"
+		}
+		local snote = strtrim("`snote'")
+	}
+	if ("`stars'" != "" & `"`note'"' == "") {
+		local tnote `"`tnote' note("`snote'", size(vsmall))"'
+	}
+	else if ("`stars'" != "" & `"`caption'"' == "") {
+		local tnote `"`tnote' caption("`snote'", size(vsmall))"'
+	}
+	if ("`mynote'" != "") display as text "note: `mynote'"
+	if ("`_pp_warn'" == "1") {
+		display as text "note: the requested text sizes could not be matched exactly"
+	}
+	if (`_pp_inch' < .06) {
+		display as text "note: the diagram is very large and the text is small; " _continue
+		display as text "consider the lvs() option to draw only some constructs"
+	}
+	if ("`_diag'" != "") {
+		display as text "diagnostics: shape overlaps = `_pp_d_shape', label overlaps = `_pp_d_label', " _continue
+		display as text "arrows through shapes = `_pp_d_seg', crossings = `_pp_d_cross'"
+		global PLSSEMPLOT_DIAG "`_pp_d_shape' `_pp_d_label' `_pp_d_seg' `_pp_d_cross'"
+	}
+	twoway `_pp_layers', `_pp_gopts' `tnote' `options'
+	restore
 end
