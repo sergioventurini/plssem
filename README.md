@@ -1,5 +1,5 @@
 # plssem
-###### Current release: 0.6.4
+###### Current release: 0.7.0
 ###### Stata version required: at least 17.0
 Stata package for Structural Equation Modeling with Partial Least Squares (PLS-SEM).
 

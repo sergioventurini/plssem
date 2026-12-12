@@ -79,7 +79,7 @@ program _plssemplot
 		capture quietly nwset, clear
 		if ((_rc != 0) & (_rc != 6001)) {
 			display as error "to use the 'innermodel' option you need to install the nwcommands suite"
-			display as error "please refer to https://nwcommands.wordpress.com/"
+      display as error "please refer to https://nwcommands.wordpress.com/"
 			exit
 		}
 		
@@ -94,7 +94,7 @@ program _plssemplot
 	}
 	
 	if ("`outermodel'" != "") {
-		display as error "this feature will be available soon! :)"
+		display as text "this feature will be available in a future release"
 		/*
 		tempname adjmat adjmat_full
 		local nlvs : word count `e(lvs)'
@@ -150,6 +150,14 @@ program _plssemplot
 			mata: `original_data' = st_data(., "`: list uniq allindicators'", "`__touse__'")
 			
 			/* Recovery of missing values */
+			// record the storage types and recast to double, so that the imputed
+			// values are stored exactly [[SV 11Dec2026]]
+			local origvars : list uniq allindicators
+			local origtypes ""
+			foreach var of local origvars {
+			  local origtypes "`origtypes' `: type `var''"
+			  quietly recast double `var'
+			}
 			mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
 				st_matrix("e(imputed_data)"))
 		}
@@ -275,6 +283,13 @@ program _plssemplot
 		if ("`missing'" != "") {
 			mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
 				`original_data')
+			// restore the original storage types [[SV 11Dec2026]]
+			local k_ot = 1
+			foreach var of local origvars {
+			  local ot : word `k_ot' of `origtypes'
+			  capture quietly recast `ot' `var'
+			  local ++k_ot
+			}
 		}
 	}
 	

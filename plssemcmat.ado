@@ -268,6 +268,13 @@ program Estimate_c_mat, eclass byable(recall)
     tempname original_data
     local tempnamelist "`tempnamelist' `original_data'"
     mata: `original_data' = st_data(., "`: list uniq allindicators'", "`touse'")
+    // record the storage types: imputation recasts the indicators to double
+    // [[SV 11Dec2026]]
+    local origvars : list uniq allindicators
+    local origtypes ""
+    foreach var of local origvars {
+      local origtypes "`origtypes' `: type `var''"
+    }
   }
   /* End saving original data set */
   
@@ -704,6 +711,13 @@ program Estimate_c_mat, eclass byable(recall)
       quietly generate `__touse__' = e(sample)
       mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
         `original_data')
+      // restore the original storage types [[SV 11Dec2026]]
+      local k_ot = 1
+      foreach var of local origvars {
+        local ot : word `k_ot' of `origtypes'
+        capture quietly recast `ot' `var'
+        local ++k_ot
+      }
     }
     if ("`cleanup'" == "") {
       capture mata: cleanup(st_local("tempnamelist"))
@@ -1230,6 +1244,13 @@ program Estimate_c_mat, eclass byable(recall)
   if ("`missing'" != "") {
     mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
       `original_data')
+    // restore the original storage types [[SV 11Dec2026]]
+    local k_ot = 1
+    foreach var of local origvars {
+      local ot : word `k_ot' of `origtypes'
+      capture quietly recast `ot' `var'
+      local ++k_ot
+    }
   }
   if ("`cleanup'" == "") {
     capture mata: cleanup(st_local("tempnamelist"))
@@ -1478,8 +1499,23 @@ program Compare_c_mat, eclass sortpreserve
     tempname original_data
     local tempnamelist "`tempnamelist' `original_data'"
     mata: `original_data' = st_data(., "`: list uniq allindicators'", "`touse'")
+    // record the storage types: imputation recasts the indicators to double
+    // [[SV 11Dec2026]]
+    local origvars : list uniq allindicators
+    local origtypes ""
+    foreach var of local origvars {
+      local origtypes "`origtypes' `: type `var''"
+    }
     
     /* Recovery of missing values */
+    // record the storage types and recast to double, so that the imputed
+    // values are stored exactly [[SV 11Dec2026]]
+    local origvars : list uniq allindicators
+    local origtypes ""
+    foreach var of local origvars {
+      local origtypes "`origtypes' `: type `var''"
+      quietly recast double `var'
+    }
     mata: st_store(., tokens("`: list uniq allindicators'"), "`touse'", ///
       st_matrix("e(imputed_data)"))
   }
@@ -1860,6 +1896,13 @@ program Compare_c_mat, eclass sortpreserve
       if ("`missing'" != "") {
         mata: st_store(., tokens("`: list uniq allindicators'"), "`touse'", ///
           `original_data')
+        // restore the original storage types [[SV 11Dec2026]]
+        local k_ot = 1
+        foreach var of local origvars {
+          local ot : word `k_ot' of `origtypes'
+          capture quietly recast `ot' `var'
+          local ++k_ot
+        }
       }
       if ("`cleanup'" == "") {
         capture mata: cleanup(st_local("tempnamelist"))
@@ -2117,6 +2160,13 @@ program Compare_c_mat, eclass sortpreserve
   if ("`missing'" != "") {
     mata: st_store(., tokens("`: list uniq allindicators'"), "`touse'", ///
       `original_data')
+    // restore the original storage types [[SV 11Dec2026]]
+    local k_ot = 1
+    foreach var of local origvars {
+      local ot : word `k_ot' of `origtypes'
+      capture quietly recast `ot' `var'
+      local ++k_ot
+    }
   }
   if ("`cleanup'" == "") {
     capture mata: cleanup(st_local("tempnamelist"))

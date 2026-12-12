@@ -1,5 +1,5 @@
 *!plssem_estat version 0.6.3
-*!Written 9Oct2024
+*!Written 09Oct2024
 *!Written by Sergio Venturini and Mehmet Mehmetoglu
 *!The following code is distributed under GNU General Public License version 3 (GPL-3)
 
@@ -665,6 +665,14 @@ program REBUS, rclass
     mata: `original_data' = st_data(., "`: list uniq allindicators'", "`__touse__'")
     
     /* Recovery of missing values */
+    // record the storage types and recast to double, so that the imputed
+    // values are stored exactly [[SV 11Dec2026]]
+    local origvars : list uniq allindicators
+    local origtypes ""
+    foreach var of local origvars {
+      local origtypes "`origtypes' `: type `var''"
+      quietly recast double `var'
+    }
     mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
       st_matrix("e(imputed_data)"))
   }
@@ -1176,6 +1184,13 @@ program REBUS, rclass
   if ("`missing'" != "") {
     mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
       `original_data')
+    // restore the original storage types [[SV 11Dec2026]]
+    local k_ot = 1
+    foreach var of local origvars {
+      local ot : word `k_ot' of `origtypes'
+      capture quietly recast `ot' `var'
+      local ++k_ot
+    }
   }
   
   /* Return values */
@@ -1329,6 +1344,14 @@ program FIMIX, rclass
     mata: `original_data' = st_data(., "`: list uniq allindicators'", "`__touse__'")
     
     /* Recovery of missing values */
+    // record the storage types and recast to double, so that the imputed
+    // values are stored exactly [[SV 11Dec2026]]
+    local origvars : list uniq allindicators
+    local origtypes ""
+    foreach var of local origvars {
+      local origtypes "`origtypes' `: type `var''"
+      quietly recast double `var'
+    }
     mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
       st_matrix("e(imputed_data)"))
   }
@@ -1648,6 +1671,13 @@ program FIMIX, rclass
   if ("`missing'" != "") {
     mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
       `original_data')
+    // restore the original storage types [[SV 11Dec2026]]
+    local k_ot = 1
+    foreach var of local origvars {
+      local ot : word `k_ot' of `origtypes'
+      capture quietly recast `ot' `var'
+      local ++k_ot
+    }
   }
   
   /* Return values */
@@ -1842,6 +1872,14 @@ program GAS, rclass
     mata: `original_data' = st_data(., "`: list uniq allindicators'", "`__touse__'")
     
     /* Recovery of missing values */
+    // record the storage types and recast to double, so that the imputed
+    // values are stored exactly [[SV 11Dec2026]]
+    local origvars : list uniq allindicators
+    local origtypes ""
+    foreach var of local origvars {
+      local origtypes "`origtypes' `: type `var''"
+      quietly recast double `var'
+    }
     mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
       st_matrix("e(imputed_data)"))
   }
@@ -2140,6 +2178,13 @@ program GAS, rclass
   if ("`missing'" != "") {
     mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
       `original_data')
+    // restore the original storage types [[SV 11Dec2026]]
+    local k_ot = 1
+    foreach var of local origvars {
+      local ot : word `k_ot' of `origtypes'
+      capture quietly recast `ot' `var'
+      local ++k_ot
+    }
   }
   
   /* Return values */

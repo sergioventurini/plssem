@@ -1,12 +1,12 @@
 *!plssem_p version 0.6.2
-*!Written 29Aug2024
+*!Written 31Aug2024
 *!Written by Sergio Venturini and Mehmet Mehmetoglu
 *!The following code is distributed under GNU General Public License version 3 (GPL-3)
 
 program plssem_p, rclass sortpreserve
 	version 15.1
 
-	syntax , [ xb RESiduals NOOUTer NOINner ]
+	syntax [if] [in], [ xb RESiduals NOOUTer NOINner ]
 	
 	/* Options:
 	   --------
@@ -24,8 +24,12 @@ program plssem_p, rclass sortpreserve
 	
 	tempvar __touse__
 	quietly generate `__touse__' = e(sample)
+  // marksample __touse__  // to use instead of the previous two lines
+                           // to allow for comuting predictions only on a
+                           // subset of the data (e.g. training/test samples);
+                           // see Example 78 in examples.do
 
-  local ismi = (e(cmd) == "mi estimate")
+  local ismi = inlist("`e(cmd)'", "mi estimate", "plssem_mi", "plssemc_mi")
 
   if (`ismi') {
     display as error "plssem postestimation is not available after multiple imputation"
@@ -90,6 +94,14 @@ program plssem_p, rclass sortpreserve
 	
 	/* Recovery of missing values */
 	if ("`missing'" != "") {
+		// record the storage types and recast to double, so that the imputed
+		// values are stored exactly [[SV 11Dec2026]]
+		local origvars : list uniq allindicators
+		local origtypes ""
+		foreach var of local origvars {
+		  local origtypes "`origtypes' `: type `var''"
+		  quietly recast double `var'
+		}
 		mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
 			st_matrix("e(imputed_data)"))
 	}
@@ -329,6 +341,13 @@ program plssem_p, rclass sortpreserve
 	if ("`missing'" != "") {
 		mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
 			`original_data')
+		// restore the original storage types [[SV 11Dec2026]]
+		local k_ot = 1
+		foreach var of local origvars {
+		  local ot : word `k_ot' of `origtypes'
+		  capture quietly recast `ot' `var'
+		  local ++k_ot
+		}
 	}
 	capture mata: cleanup(st_local("tempnamelist"))
   /* End of cleaning up */
