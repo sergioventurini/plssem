@@ -1,5 +1,5 @@
-*!_plssem_mi version 0.2.0
-*!Written 11Dec2026
+*!_plssem_mi version 0.2.1
+*!Written 13Dec2026
 *!Written by Sergio Venturini and Mehmet Mehmetoglu
 *!The following code is distributed under GNU General Public License version 3 (GPL-3)
 
@@ -215,6 +215,8 @@ program _plssem_mi_estimate, eclass
   local isstruct : list posof "structural" in props
   if (`isstruct') {
     matrix `adj_struct' = e(adj_struct)
+    mata: st_local("isrecursive", ///
+      strofreal(plssem_isrecursive(st_matrix("`adj_struct'"))))
   }
   else {
     local num_lv : word count `lvs'
@@ -445,6 +447,14 @@ program _plssem_mi_estimate, eclass
 
   _plssem_mi_display, digits(`digits') `header' `meastable' ///
     `structtable' `loadpval' `stats'
+  
+  /* Non-recursive structural model [[SV 13Dec2026]] */
+  if (("`isrecursive'" == "0") & c(noisily)) {
+    display as error "warning: the structural model is not recursive " _continue
+    display as error "(it includes feedback loops or reciprocal paths)"
+    display as error _skip(9) "the path coefficients are estimated by OLS " _continue
+    display as error "equation by equation, ignoring the simultaneity"
+  }
 end
 
 program _plssem_mi_replay, eclass

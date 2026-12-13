@@ -1,5 +1,5 @@
-*!plssemcmat version 0.6.1
-*!Written 29May2024
+*!plssemcmat version 0.6.2
+*!Written 13Dec2026
 *!Written by Sergio Venturini and Mehmet Mehmetoglu
 *!The following code is distributed under GNU General Public License version 3 (GPL-3)
 
@@ -567,6 +567,10 @@ program Estimate_c_mat, eclass byable(recall)
   if ("`structural'" != "") {
     matrix `adj_struct' = `structural'
   }
+  // non-recursive structural models (feedback loops or reciprocal paths) are
+  // allowed, but a warning is displayed at the end [[SV 13Dec2026]]
+  mata: st_local("isrecursive", ///
+    strofreal(plssem_isrecursive(st_matrix("`adj_struct'"))))
   /* End of creating the adjacency matrices */
   
   capture noisily {
@@ -1231,6 +1235,14 @@ program Estimate_c_mat, eclass byable(recall)
   }
   /* End of 'convergence not attained' message */
   
+  /* Non-recursive structural model [[SV 13Dec2026]] */
+  if (("`isrecursive'" == "0") & c(noisily)) {
+    display as error "warning: the structural model is not recursive " _continue
+    display as error "(it includes feedback loops or reciprocal paths)"
+    display as error _skip(9) "the path coefficients are estimated by OLS " _continue
+    display as error "equation by equation, ignoring the simultaneity"
+  }
+  
   /* Clean up */
   foreach var in `allstdindicators' {
     capture quietly drop `var'
@@ -1457,6 +1469,8 @@ program Compare_c_mat, eclass sortpreserve
   matrix `adj_meas' = e(adj_meas)
   if ("`structural'" != "") {
     matrix `adj_struct' = e(adj_struct)
+    mata: st_local("isrecursive", ///
+      strofreal(plssem_isrecursive(st_matrix("`adj_struct'"))))
   }
   else {
     matrix `adj_struct' = J(`nlv', `nlv', 0)
@@ -2173,6 +2187,15 @@ program Compare_c_mat, eclass sortpreserve
   }
   /* End of cleaning up */
 
+  /* Non-recursive structural model [[SV 13Dec2026]] */
+  if (("`isrecursive'" == "0") & c(noisily)) {
+    display as error "warning: the structural model is not recursive " _continue
+    display as error "(it includes feedback loops or reciprocal paths)"
+    display as error _skip(9) "the path coefficients are estimated by OLS " _continue
+    display as error "equation by equation, ignoring the simultaneity"
+  }
+  
+  
   /* Return values */
   // nothing!
 end

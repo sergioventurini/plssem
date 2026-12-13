@@ -1,5 +1,5 @@
-*!plssem_estat version 0.6.3
-*!Written 09Oct2024
+*!plssem_estat version 0.6.4
+*!Written 13Dec2026
 *!Written by Sergio Venturini and Mehmet Mehmetoglu
 *!The following code is distributed under GNU General Public License version 3 (GPL-3)
 
@@ -427,7 +427,9 @@ program unobshet
     PTransf(real 0.1) Stop(numlist >0 max=1) Test ///
     Reps(numlist integer >1 max=1) REStart(numlist integer >=1 max=1) ///
     SEed(numlist max=1) Plot name(string) DIGits(integer 3) ///
-    GRoups(numlist integer >=1 <=20 min=1 sort) MAXITGas(integer 30) ]
+    GRoups(numlist integer >=1 <=20 min=1 sort) MAXITGas(integer 30) ///
+    NOINTercept COUNTintercepts VARFloor(real 0.001) POSTprob(string) ///
+    STANDardized ]
 
   /* Options:
      --------
@@ -473,6 +475,17 @@ program unobshet
                                         using FIMIX-PLS
      maxitgas(integer 30)           --> maximum number of PLS-GAS second stage
                                         iterations (default 30)
+
+     nointercept                    --> FIMIX-PLS without segment-specific
+                                        intercepts
+     countintercepts                --> FIMIX-PLS information criteria count
+                                        the intercepts
+     varfloor(real 0.001)           --> FIMIX-PLS lower bound for the residual
+                                        variances (default 0.001)
+     postprob(string)               --> stub for new variables with the
+                                        FIMIX-PLS posterior probabilities
+     standardized                   --> display weighted-standardized FIMIX-PLS
+                                        segment path coefficients
   */
    
   /* Description:
@@ -1214,7 +1227,9 @@ program FIMIX, rclass
   syntax [ , Method(string) Numclass(numlist integer >=1 max=1) ///
     MAXITer(integer 30000) Stop(real 1.e-5) ///
     REStart(numlist integer >=1 max=1) SEed(numlist max=1) ///
-    name(string) DIGits(integer 3) GRoups(numlist integer >=1 <=20 min=1 sort) ]
+    name(string) DIGits(integer 3) GRoups(numlist integer >=1 <=20 min=1 sort) ///
+    NOINTercept COUNTintercepts VARFloor(real 0.001) POSTprob(string) ///
+    STANDardized ]
 
   /* Options:
      --------
@@ -1223,12 +1238,12 @@ program FIMIX, rclass
                                         'rebus', 'fimix' and 'gas'. default is
                                         'rebus'.
      numclass(integer integer >=1
-              max=1))               --> number of classes to use; if empty, it
-                                        is chosen automatically using a Ward
-                                        hierarchical algorithm
+              max=1))               --> number of classes to use
      maxiter(integer 30000)         --> maximum number of iterations (default
                                         30000)
-     stop(real 1e-5)                --> stopping criterion (default 1e-5)
+     stop(real 1e-5)                --> stopping criterion, i.e. absolute change
+                                        of the complete log-likelihood (default
+                                        1e-5)
      restart(numlist integer >=1
              max=1)                 --> number of repetitions of the EM
                                         algorithm in FIMIX-PLS (default is 10)
@@ -1240,6 +1255,17 @@ program FIMIX, rclass
             <=20 min=1 sort)        --> list of group numbers for which to
                                         compare the corresponding fit indices
                                         using FIMIX-PLS
+     nointercept                    --> segment-specific intercepts are not
+                                        estimated
+     countintercepts                --> count the intercepts in the number of
+                                        parameters used by the information
+                                        criteria
+     varfloor(real 0.001)           --> lower bound for the residual variances
+                                        (default 0.001)
+     postprob(string)               --> stub for new variables containing the
+                                        posterior membership probabilities
+     standardized                   --> display weighted-standardized segment
+                                        path coefficients
   */
 
   /* Description:
@@ -1247,9 +1273,6 @@ program FIMIX, rclass
      This postestimation command implements the FIMIX-PLS approach to assess
      the presence of unobserved heterogeneity.
   */
-  
-  display as error "warning: FIMIX-PLS calculations are experimental " _continue
-  display as error "and need further testing"
   
   local tempnamelist
 
@@ -1259,32 +1282,6 @@ program FIMIX, rclass
   if (!`isstruct') {
     display as error "the fitted plssem model includes only the measurement part"
     error 198
-  }
-  local rawsum "rawsum"
-  local israwsum : list rawsum in props
-  local cc "relative"
-  local isrelative : list cc in props
-  if (`isrelative') {
-    local convcrit "relative"
-  }
-  else {
-    local convcrit "square"
-  }
-  local initmet "indsum"
-  local isindsum : list initmet in props
-  if (`isindsum') {
-    local init "indsum"
-  }
-  else {
-    local init "eigen"
-  }
-  local indscale "scaled"
-  local isscaled : list indscale in props
-  if (`isscaled') {
-    local scale ""
-  }
-  else {
-    local scale "noscale"
   }
   local boot "bootstrap"
   local isboot : list boot in props
@@ -1310,19 +1307,6 @@ program FIMIX, rclass
     display as error "currently the FIMIX-PLS implementation doesn't allow for binary latent variables"
     exit
   }
-  local knnimp "knn"
-  local isknnimp : list knnimp in props
-  local meanimp "mean"
-  local ismeanimp : list meanimp in props
-  if (`isknnimp') {
-    local missing "knn"
-  }
-  else if (`ismeanimp') {
-    local missing "mean"
-  }
-  else {
-    local missing ""
-  }
   if ("`restart'" == "") {
     local restart = 10
   }
@@ -1330,108 +1314,54 @@ program FIMIX, rclass
     display as error "the 'numclass' option must include one value for FIMIX-PLS"
     exit
   }
+  if (`varfloor' < 0) {
+    display as error "'varfloor()' option requires a nonnegative value"
+    exit 198
+  }
+  if (`maxiter' < 0) {
+    display as error "'maxiter()' option requires a nonnegative value"
+    exit 198
+  }
+  if (("`nointercept'" != "") & ("`countintercepts'" != "")) {
+    display as error "options 'nointercept' and 'countintercepts' cannot be combined"
+    exit 198
+  }
+  if ("`postprob'" != "") {
+    if ("`groups'" != "") {
+      display as error "option 'postprob()' is not allowed with 'groups()'"
+      exit 198
+    }
+    if (`: word count `postprob'' != 1) {
+      display as error "the 'postprob()' option must include a single word"
+      exit 198
+    }
+    capture confirm name `postprob'`numclass'
+    if (_rc) {
+      display as error "'`postprob'' is not a valid variable name stub"
+      exit 198
+    }
+  }
+  local intercept = ("`nointercept'" == "")
+  local countint = ("`countintercepts'" != "")
+  
+  /* FIMIX-PLS requires a recursive structural model */
+  tempname isrec
+  mata: st_numscalar("`isrec'", plssem_fimix_isrec(st_matrix("e(adj_struct)")))
+  if (!`isrec') {
+    display as error "FIMIX-PLS requires a recursive (acyclic) structural model"
+    exit 198
+  }
   
   tempvar __touse__
   quietly generate byte `__touse__' = e(sample)
   quietly count if `__touse__'
   local N = r(N)
 
-  if ("`missing'" != "") {
-    /* Save original data set */
-    local allindicators = e(mvs)
-    tempname original_data
-    local tempnamelist "`tempnamelist' `original_data'"
-    mata: `original_data' = st_data(., "`: list uniq allindicators'", "`__touse__'")
-    
-    /* Recovery of missing values */
-    // record the storage types and recast to double, so that the imputed
-    // values are stored exactly [[SV 11Dec2026]]
-    local origvars : list uniq allindicators
-    local origtypes ""
-    foreach var of local origvars {
-      local origtypes "`origtypes' `: type `var''"
-      quietly recast double `var'
-    }
-    mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
-      st_matrix("e(imputed_data)"))
-  }
-
-  /* Parse global model e(cmdline) */
-  local cmdline = e(cmdline)
-  local trash
-  gettoken cmdline options : cmdline, parse(",")
-  gettoken trash options : options, parse(",")
-
-  local mm_start = strpos(`"`cmdline'"', "(")
-  if (strpos(`"`cmdline'"', "if")) {
-    local mm_end = strpos(`"`cmdline'"', "if") - `mm_start' - 1
-  }
-  else {
-    local mm_end = strlen(`"`cmdline'"')
-  }
-  local mm = substr(`"`cmdline'"', `mm_start', `mm_end')
-  local mm : list clean mm
-
-  tokenize `"`options'"', parse(")")
-  local tok_i = 1
-  while (substr(`"``tok_i''"', 1, 3) != "str") & (`"``tok_i''"' != "") {
-    local ++tok_i
-  }
-  local sm_full = `"``tok_i''"' + ")"
-  tokenize `"``tok_i''"', parse("(")
-  local sm = `"`3'"'
-  local sm : list clean sm
-  local options : list options - sm_full
-  local options : list clean options
-
-  // the following code doesn't work
-  /*
-  tokenize `"`options'"', parse(")")
-  local tok_i = 1
-  while (substr(`"``tok_i''"', 1, 3) != "dig") & (`"``tok_i''"' != "") {
-    local ++tok_i
-  }
-  local options_digits = `"``tok_i''"' + ")"
-  local options : list options - options_digits
-  local options : list clean options
-  */
-  if (`israwsum') {
-    local options "tol(`e(tolerance)') wscheme("
-  }
-  else {
-    local options "tol(`e(tolerance)') maxiter(`e(maxiter)') wscheme("
-  }
-  local ws_centroid "centroid"
-  local ws_factorial "factorial"
-  local ws_path "path"
-  if (`: list ws_centroid in props') {
-    local scheme "centroid"
-  }
-  else if (`: list ws_factorial in props') {
-    local scheme "factorial"
-  }
-  else if (`: list ws_path in props') {
-    local scheme "path"
-  }
-  local options "`options'`scheme')"
-  if ("`e(binarylvs)'" != "") {
-    local options "`options' binary(`e(binarylvs)')"
-  }
-  
   /* Set temporary variables */
-  local allindicators = e(mvs)
   local alllatents = e(lvs)
-  local allreflective = e(reflective)
-  local num_ind : word count `allindicators'
-  local num_lv : word count `alllatents'
-  tempname endo
-  local tempnamelist "`tempnamelist' `endo'"
-  mata: `endo' = colsum(st_matrix("e(adj_struct)"))
-  mata: `endo' = (`endo' :> 0)
-  foreach var in `allindicators' {
-    local allstdindicators "`allstdindicators' std`var'"
-  }
-  local allstdindicators : list clean allstdindicators
+  mata: st_local("endolvs", ///
+    invtokens(select(tokens("`alllatents'"), colsum(st_matrix("e(adj_struct)")) :> 0)))
+  local nendo : word count `endolvs'
 
   /* Run the FIMIX-PLS algorithm */
   tempname res_fimix
@@ -1440,44 +1370,47 @@ program FIMIX, rclass
     capture noisily {
       mata: `res_fimix' = ///
         plssem_fimix( ///
-          st_data(., "`alllatents'"), ///        note: `__touse__' not used here
+          st_data(., "`alllatents'"), ///        rows selected in Mata using `__touse__'
           st_matrix("e(adj_struct)"), ///
           "`__touse__'", ///
           strtoreal("`numclass'"), ///
-          strtoreal("`maxiter'"), ///
-          strtoreal("`stop'"), ///
+          `maxiter', ///
+          `stop', ///
           strtoreal("`restart'"), ///
           strtoreal("`seed'"), ///
-          1, 0)
-      
-      mata: st_local("iter", strofreal(`res_fimix'.niter))
-      mata: st_local("rN0", strofreal(`res_fimix'.rN0))
-      mata: st_local("rN_lte_5", strofreal(`res_fimix'.rN_lte_5))
-      mata: st_local("fimix_ll", strofreal(max(`res_fimix'.ll)))
+          1, 0, `intercept', `varfloor', `countint')
     }
     if (_rc != 0) {
-      if (mod(`iter', 5) == 0) {
-        display as error " aborting"
-      }
-      else {
-        display as error "aborting"
-      }
-      if (_rc == 409) {
-        display as error "at least one indicator has zero variance in one iteration"
-      }
-      else {
-        display as error "something went wrong in the FIMIX-PLS calculations"
-      }
-      display as error "try reducing the number of classes " _continue
-      display as error "or relaxing the stopping criteria"
-      exit
+      local rc = _rc
+      display as error "something went wrong in the FIMIX-PLS calculations"
+      capture mata: cleanup(st_local("tempnamelist"))
+      exit `rc'
     }
+    mata: st_local("n_failed", strofreal(`res_fimix'.n_failed))
+    if (`n_failed' == `restart') {
+      display as error "all the `restart' EM repetitions failed (empty segment, " _continue
+      display as error "singular weighted regression or non-finite log-likelihood)"
+      display as error "try reducing the number of classes or increasing the number of repetitions"
+      capture mata: cleanup(st_local("tempnamelist"))
+      exit 430
+    }
+    mata: st_local("iter", strofreal(`res_fimix'.niter))
+    mata: st_local("converged", strofreal(`res_fimix'.converged))
+    mata: st_local("rN0", strofreal(`res_fimix'.rN0))
+    mata: st_local("rN_lte_5", strofreal(`res_fimix'.rN_lte_5))
+    mata: st_local("degenerate", strofreal(`res_fimix'.degenerate))
+    mata: st_local("degen_why", `res_fimix'.degen_why)
+    mata: st_local("n_degenerate", strofreal(`res_fimix'.n_degenerate))
+    mata: st_local("ll_nondeg", strofreal(`res_fimix'.ll_nondeg, "%21.0g"))
+    mata: st_local("fimix_ll", strofreal(`res_fimix'.ic[8, 1], "%21.0g"))
   }
   else {
     display
     display as text "Computing FIMIX-PLS solution with..."
     
-    tempname ic_groups ic_tmp
+    tempname ic_groups ic_tmp deg_groups fail_groups
+    local deg_list ""
+    local fail_list ""
     foreach g of numlist `groups' {
       if (`g' == 1) {
         display as text "  --> " as result `g' as text " group  " _continue
@@ -1488,40 +1421,34 @@ program FIMIX, rclass
       capture noisily {
         mata: `res_fimix' = ///
           plssem_fimix( ///
-            st_data(., "`alllatents'"), ///      note: `__touse__' not used here
+            st_data(., "`alllatents'"), ///      rows selected in Mata using `__touse__'
             st_matrix("e(adj_struct)"), ///
             "`__touse__'", ///
             `g', ///
-            strtoreal("`maxiter'"), ///
-            strtoreal("`stop'"), ///
+            `maxiter', ///
+            `stop', ///
             strtoreal("`restart'"), ///
             strtoreal("`seed'"), ///
-            0, 1)
-        
-        mata: st_local("iter", strofreal(`res_fimix'.niter))
-        mata: st_local("rN0", strofreal(`res_fimix'.rN0))
-        mata: st_local("rN_lte_5", strofreal(`res_fimix'.rN_lte_5))
-        mata: st_local("fimix_ll", strofreal(max(`res_fimix'.ll)))
+            0, 1, `intercept', `varfloor', `countint')
       }
       if (_rc != 0) {
-        if (mod(`iter', 5) == 0) {
-          display as error " aborting"
-        }
-        else {
-          display as error "aborting"
-        }
-        if (_rc == 409) {
-          display as error "at least one indicator has zero variance in one iteration"
-        }
-        else {
-          display as error "something went wrong in the FIMIX-PLS calculations"
-        }
-        display as error "try relaxing the stopping criteria"
-        exit
+        local rc = _rc
+        display as error "something went wrong in the FIMIX-PLS calculations"
+        capture mata: cleanup(st_local("tempnamelist"))
+        exit `rc'
       }
-      
+      mata: st_local("n_failed", strofreal(`res_fimix'.n_failed))
+      mata: st_local("degenerate", strofreal(`res_fimix'.degenerate))
+      if (`n_failed' == `restart') {
+        local fail_list "`fail_list' `g'"
+      }
+      else if (`degenerate' == 1) {
+        local deg_list "`deg_list' `g'"
+      }
       mata: st_matrix("`ic_tmp'", `res_fimix'.ic)
       matrix `ic_groups' = (nullmat(`ic_groups'), `ic_tmp')
+      matrix `deg_groups' = (nullmat(`deg_groups'), `degenerate')
+      matrix `fail_groups' = (nullmat(`fail_groups'), `n_failed')
       local ic_cn "`ic_cn' `g'"
     }
   }
@@ -1530,6 +1457,7 @@ program FIMIX, rclass
   /* Display results */
   local skip1 = 1
   local skip3 = 3
+  local icnames "AIC AIC3 AIC4 BIC CAIC HQ MDL5 LnL EN NFI NEC NECsp"
   
   if ("`groups'" == "") {
     tempname tmp strb nonmiss alllen numeff
@@ -1568,8 +1496,7 @@ program FIMIX, rclass
       matrix `alllen'[`j', 1] = `nm_len' + 2
     }
 
-    tempname results_n results_p results_ic tmp_mat
-    local nind : word count `allindicators'
+    tempname results_n results_p results_ic results_a results_v results_r2
     forvalues k = 1/`numclass' {
       local grp_cn `grp_cn' "Class_`k'"
     }
@@ -1593,11 +1520,17 @@ program FIMIX, rclass
       }
     }
     
+    if ("`standardized'" != "") {
+      local pathmember "path_std"
+    }
+    else {
+      local pathmember "path"
+    }
     tempname fimixclassfreq fimixrho
     mata: st_matrix("`fimixclassfreq'", `res_fimix'.classfreq)
     mata: st_matrix("`fimixrho'", `res_fimix'.rho)
     forvalues k = 1/`numclass' {
-      mata: st_matrix("`tmp'", `res_fimix'.path[`k', 1].mat)
+      mata: st_matrix("`tmp'", `res_fimix'.`pathmember'[`k', 1].mat)
       matrix `strb' = vec(`tmp')
 
       matrix `results_n'[1, 1 + `k'] = `fimixclassfreq'[`k', 1]
@@ -1613,12 +1546,32 @@ program FIMIX, rclass
       }
     }
     
+    mata: st_matrix("`results_a'", `res_fimix'.intercepts)
+    mata: st_matrix("`results_v'", `res_fimix'.resvar)
+    mata: st_matrix("`results_r2'", `res_fimix'.r2)
+    foreach m in `results_a' `results_v' `results_r2' {
+      matrix rownames `m' = `endolvs'
+      matrix colnames `m' = `grp_cn'
+    }
+    
     mata: st_matrix("`results_ic'", `res_fimix'.ic)
-    matrix rownames `results_ic' = "AIC" "AIC3" "AIC4" "BIC" "CAIC" "HQ" ///
-                                   "MDL5" "LnL" "EN" "NFI" "NEC"
+    matrix rownames `results_ic' = `icnames'
     matrix colnames `results_ic' = "Value"
     
     mkheader, digits(5) fimix_it(`iter') fimix_ll(`fimix_ll')
+    display as text "FIMIX-PLS stopping criterion: " as result ///
+      string(`stop', "%9.2e")
+    display as text "FIMIX-PLS repetitions: " as result `restart' ///
+      as text " (failed: " as result `n_failed' as text ", degenerate: " ///
+      as result `n_degenerate' as text ")"
+    if (`intercept') {
+      local intlbl "yes"
+    }
+    else {
+      local intlbl "no"
+    }
+    display as text "Segment-specific intercepts: " as result "`intlbl'" ///
+      as text "; residual variance lower bound: " as result `varfloor'
     
     tempname maxlen
     mata: st_numscalar("`maxlen'", max(st_matrix("`alllen'")))
@@ -1631,33 +1584,66 @@ program FIMIX, rclass
       title(`title') firstcolwidth(``maxlen'') colwidth(`colw') hlines(3) ///
       novlines total rebus fimix
 
-    local title "Path coefficients"
+    if ("`standardized'" != "") {
+      local title "Path coefficients (segments: weighted-standardized)"
+    }
+    else {
+      local title "Path coefficients (segments: unstandardized)"
+    }
     local firstcollbl ""
     mktable, matrix(`results_p') digits(`digits') firstcolname(`firstcollbl') ///
       title(`title') firstcolwidth(``maxlen'') colwidth(`colw') hlines(`neff') ///
       novlines total
     
+    if (`intercept') {
+      local title "Intercepts"
+      mktable, matrix(`results_a') digits(`digits') firstcolname(`firstcollbl') ///
+        title(`title') firstcolwidth(``maxlen'') colwidth(`colw') ///
+        hlines(`nendo') novlines
+    }
+    local title "Residual variances"
+    mktable, matrix(`results_v') digits(`digits') firstcolname(`firstcollbl') ///
+      title(`title') firstcolwidth(``maxlen'') colwidth(`colw') ///
+      hlines(`nendo') novlines
+    local title "R-squared"
+    mktable, matrix(`results_r2') digits(`digits') firstcolname(`firstcollbl') ///
+      title(`title') firstcolwidth(``maxlen'') colwidth(`colw') ///
+      hlines(`nendo') novlines
+    
     local title "Fit indices"
     local firstcollbl ""
+    local colw_ic = max(13, `digits' + 10)
     mktable, matrix(`results_ic') digits(`digits') firstcolname(`firstcollbl') ///
-      title(`title') firstcolwidth(``maxlen'') colwidth(`colw') hlines(11) ///
-      novlines total
+      title(`title') firstcolwidth(``maxlen'') colwidth(`colw_ic') ///
+      hlines(12) novlines total
   }
   else {
-    matrix rownames `ic_groups' = "AIC" "AIC3" "AIC4" "BIC" "CAIC" "HQ" ///
-                                  "MDL5" "LnL" "EN" "NFI" "NEC"
+    matrix rownames `ic_groups' = `icnames'
     matrix colnames `ic_groups' = `ic_cn'
+    matrix colnames `deg_groups' = `ic_cn'
+    matrix colnames `fail_groups' = `ic_cn'
 
     local colw = max(11, `digits' + 5)
     local title "FIMIX-PLS comparison"
     local firstcollbl "Groups"
     mktable, matrix(`ic_groups') digits(`digits') firstcolname(`firstcollbl') ///
-      title(`title') firstcolwidth(8) colwidth(`colw') hlines(11) ///
+      title(`title') firstcolwidth(8) colwidth(`colw') hlines(12) ///
       novlines total
+    local deg_list : list clean deg_list
+    local fail_list : list clean fail_list
+    if ("`deg_list'" != "") {
+      local deg_list : subinstr local deg_list " " ", ", all
+      display as error "note: degenerate solutions for groups = `deg_list' " _continue
+      display as error "(see help plssem_postestimation)"
+    }
+    if ("`fail_list'" != "") {
+      local fail_list : subinstr local fail_list " " ", ", all
+      display as error "note: all the EM repetitions failed for groups = `fail_list'"
+    }
   }
   /* End of display */
 
-  /* Save final classification */
+  /* Save final classification and posterior probabilities */
   if ("`groups'" == "") {
     capture drop `name'
     quietly generate int `name' = .
@@ -1665,50 +1651,83 @@ program FIMIX, rclass
     local now "`c(current_date)', `c(current_time)'"
     local now : list clean now
     label variable `name' "FIMIX-PLS classification [`now']"
-  }
-  
-  /* Clean up */
-  if ("`missing'" != "") {
-    mata: st_store(., tokens("`: list uniq allindicators'"), "`__touse__'", ///
-      `original_data')
-    // restore the original storage types [[SV 11Dec2026]]
-    local k_ot = 1
-    foreach var of local origvars {
-      local ot : word `k_ot' of `origtypes'
-      capture quietly recast `ot' `var'
-      local ++k_ot
+    if ("`postprob'" != "") {
+      forvalues k = 1/`numclass' {
+        capture drop `postprob'`k'
+        quietly generate double `postprob'`k' = .
+        mata: st_store(., "`postprob'`k'", "`__touse__'", `res_fimix'.P[., `k'])
+        label variable `postprob'`k' "FIMIX-PLS posterior probability of class `k' [`now']"
+      }
     }
   }
   
   /* Return values */
   if ("`groups'" == "") {
     return scalar nclasses = `numclass'
-    tempname ll ll_c ll_restart
+    return scalar iterations = `iter'
+    return scalar converged = `converged'
+    return scalar degenerate = `degenerate'
+    return scalar n_degenerate = `n_degenerate'
+    return scalar n_failed = `n_failed'
+    return scalar ll_nondeg = `ll_nondeg'
+    return scalar rN0 = `rN0'
+    return scalar rN_lte_5 = `rN_lte_5'
+    return scalar varfloor = `varfloor'
+    return scalar intercept = `intercept'
+    return local degenerate_why "`degen_why'"
+    tempname ll ll_c ll_restart status rho freq
     mata: st_matrix("`ll'", `res_fimix'.ll)
     mata: st_matrix("`ll_c'", `res_fimix'.ll_c)
     mata: st_matrix("`ll_restart'", `res_fimix'.ll_restart)
+    mata: st_matrix("`status'", `res_fimix'.status)
+    matrix `rho' = `fimixrho'
+    matrix colnames `rho' = `grp_cn'
+    matrix `freq' = `fimixclassfreq''
+    matrix colnames `freq' = `grp_cn'
+    return matrix status_restart `status'
     return matrix loglik_restart `ll_restart'
     return matrix loglik_c `ll_c'
     return matrix loglik `ll'
+    return matrix r2 `results_r2'
+    return matrix resvar `results_v'
+    if (`intercept') {
+      return matrix intercepts `results_a'
+    }
+    return matrix path `results_p'
+    return matrix classfreq `freq'
+    return matrix rho `rho'
     return matrix fitindices `results_ic'
   }
   else {
+    return matrix n_failed `fail_groups'
+    return matrix degenerate `deg_groups'
     return matrix fitindices `ic_groups'
   }
   
-  /* Maximum number of iterations reached */
+  /* Warnings */
   if ("`groups'" == "") {
-    if (real("`rN0'")) {
-      display as error "warning: at least one class is empty"
+    if (`degenerate') {
+      display as error "warning: the reported solution is degenerate: `degen_why'"
+      if ("`ll_nondeg'" != ".") {
+        display as error "         best log-likelihood among non-degenerate " _continue
+        display as error "repetitions: " string(`ll_nondeg', "%12.`digits'f")
+      }
+      else {
+        display as error "         no repetition gave a non-degenerate solution"
+      }
     }
     if (real("`rN_lte_5'")) {
       display as error "warning: too few observations (5 or less) assigned to a single class"
     }
-  }
-  if (`iter' > `maxiter') {
-    display as error "warning: FIMIX-PLS algorithm did not converge"
-    display as error "         the solution provided may not be acceptable; " _continue
-    display as error "try relaxing the stopping criteria"
+    if (`n_failed' > 0) {
+      display as error "note: `n_failed' of `restart' EM repetitions failed " _continue
+      display as error "and were excluded"
+    }
+    if (!`converged') {
+      display as error "warning: FIMIX-PLS algorithm did not converge"
+      display as error "         the solution provided may not be acceptable; " _continue
+      display as error "try relaxing the stopping criteria"
+    }
   }
 
   /* Clean up */

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.6.3  10Oct2024}{...}
+{* *! version 0.6.4  13Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
 {viewerjumpto "Postestimation commands" "plssem postestimation##description"}{...}
@@ -11,6 +11,7 @@
 {viewerjumpto "estat ic stored results" "plssem postestimation##results_ic"}{...}
 {viewerjumpto "estat fit stored results" "plssem postestimation##results_fit"}{...}
 {viewerjumpto "estat blindfolding stored results" "plssem postestimation##results_blind"}{...}
+{viewerjumpto "estat unobshet (FIMIX-PLS) stored results" "plssem postestimation##results_fimix"}{...}
 {viewerjumpto "predict" "plssem postestimation##syntax_predict"}{...}
 {viewerjumpto "predict options" "plssem postestimation##options_predict"}{...}
 {viewerjumpto "predict stored results" "plssem postestimation##results_predict"}{...}
@@ -123,7 +124,9 @@ Display the assessment for the presence of unobserved heterogeneity
 {opt d:endrogram} {opt maxit:er(#)} {opt s:top(#)}  {opt t:est} {opt r:eps(#)}
 {opt res:tart(#)} {opth gr:oups(numlist)} {opt pop:size(#)} {opt numg:en(#)}
 {opt pm:ut(#)} {opt pt:ransf(#)} {opt maxitg:as(#)} {opt se:ed(#)}
-{opt p:lot} {cmdab:name(}{it:varname}{cmd:)} {opt dig:its(#)}]
+{opt p:lot} {cmdab:name(}{it:varname}{cmd:)} {opt dig:its(#)}
+{opt noint:ercept} {opt count:intercepts} {opt varf:loor(#)}
+{cmdab:post:prob(}{it:stub}{cmd:)} {opt stand:ardized}]
 
 
 {marker htmt}{...}
@@ -224,8 +227,49 @@ of the equations in the structural part of a PLS-SEM model. With the
 assesses the presence of unobserved heterogeneity in the fitted PLS-SEM model
 using the {it:methodname} approach. Currently, the REBUS-PLS
 ({help plssem_postestimation##Trinchera2007:Trinchera 2007}), FIMIX-PLS
-({help plssem_postestimation##Hahnetal2002:Hahn et al. 2007}) and PLS-GAS
+({help plssem_postestimation##Hahnetal2002:Hahn et al. 2002}) and PLS-GAS
 ({help plssem_postestimation##Ringleetal2014:Ringle et al. 2014}) approaches are implemented.
+
+{pstd} {it:FIMIX-PLS}. Given the latent variable scores of the global model, standardized
+on the estimation sample to mean 0 and variance 1 with divisor N (as in SmartPLS), FIMIX-PLS
+fits a finite mixture of the inner model: in segment k (k = 1,...,K), with mixture weight
+rho_k, each endogenous latent variable is regressed on its predictors with a segment-specific
+intercept, path coefficients and residual variance; the residuals are independent normal
+(diagonal covariance matrix), so that the log-likelihood includes the full normal constant.
+Since the model is recursive (non-recursive structural models are not allowed), no Jacobian
+term is needed. The parameters are estimated by maximum likelihood with the EM algorithm
+({help plssem_postestimation##Hahnetal2002:Hahn et al. 2002};
+{help plssem_postestimation##Sarstedtetal2011:Sarstedt et al. 2011}): the E-step computes the
+posterior membership probabilities (with the log-sum-exp device), the M-step the weighted
+least squares regressions of each equation with the posteriors as weights. The residual
+variances are bounded below by {opt varfloor(#)}. Each repetition starts from posterior
+probabilities drawn from a Dirichlet(1,...,1) distribution and stops when the absolute
+change of the complete log-likelihood is below {opt stop(#)} (as in SmartPLS); a final
+E-step with the final parameters gives the reported posteriors, classification and
+entropy-based indices. The reported solution is the repetition with the largest
+log-likelihood; the segments are sorted by size (decreasing mixture weight).
+
+{pstd} A repetition {it:fails} (and is excluded) when it cannot be completed: a segment
+with no weight, a singular weighted regression or a non-finite log-likelihood. A completed
+repetition is {it:degenerate} when (a) a segment is empty (maximum posterior classification),
+(b) a segment is smaller than the number of its own parameters (rho_k N < paths + variances
++ intercepts), or (c) a residual variance is at the lower bound {opt varfloor(#)}.
+Degenerate solutions are kept (as in SmartPLS) but flagged with a warning, which also
+reports the log-likelihood of the best non-degenerate repetition. Mixture likelihoods
+have many local maxima: use many repetitions ({opt restart(#)}), especially when K > 2.
+
+{pstd} The number of parameters used by the information criteria is
+(K - 1) + K R + K Q, where R is the number of structural paths and Q the number of
+endogenous latent variables, i.e. the intercepts are not counted (as in SmartPLS) unless
+{opt countintercepts} is specified. Two normalized entropy criteria are reported: {cmd:NEC},
+the criterion of {help plssem_postestimation##CeleuxSoromenho1996:Celeux and Soromenho (1996)},
+ES/(lnL_K - lnL_1), where ES is the entropy of the posteriors and lnL_1 the log-likelihood
+of the one-segment model, and {cmd:NECsp} = ES/ln(K) = N(1 - EN), which is the quantity
+SmartPLS reports as NEC. The segment-specific path coefficients displayed are the
+(unstandardized) weighted least squares estimates on the standardized scores, i.e. the
+maximum likelihood estimates; with {opt standardized} they are rescaled by the
+posterior-weighted standard deviations. They differ from the segment path coefficients and
+R-squared values reported by SmartPLS, whose computation is not documented.
 
 {pstd} {cmd:estat htmt}
 assesses discriminant validity using heterotrait-monotrait ratios of correlations; both
@@ -324,7 +368,9 @@ chosen.
 {phang}
 {opt maxiter(#)},
 an option used with {cmd:estat unobshet}, allows to set the maximum number
-of iterations the REBUS-PLS algorithm runs; default is {cmd:50}.
+of iterations the REBUS-PLS algorithm runs (default is {cmd:50}) or the
+maximum number of EM iterations in each FIMIX-PLS repetition (default is
+{cmd:30000}).
 
 {phang}
 {opt stop(#)},
@@ -351,8 +397,10 @@ only when {cmd: method(rebus)} is chosen.
 {phang}
 {opt restart(#)},
 an option used with {cmd:estat unobshet} when the FIMIX-PLS method is chosen,
-allows to set the number of EM algortihm runs in the estimation of the
-mixture model's parameters; default is {cmd:10}.
+allows to set the number of EM algorithm runs (repetitions) in the estimation of
+the mixture model's parameters, each from random starting posteriors; default
+is {cmd:10}. Larger values are recommended: on the ECSI data with K = 3 the best
+non-degenerate maximum is reached by fewer than 1% of the random starts.
 
 {phang}
 {opth groups(numlist)},
@@ -363,7 +411,41 @@ compare them using a set of fit indices, namely Akaike's information criterion
 Bayesian information criterion (BIC), consistent AIC (CAIC),
 Hannan-Quinn criterion (HQ), minimum description length with factor 5 (MDL5),
 log-likelihood (LnL), entropy statistic (EN), non-fuzzy index (NFI),
-normalized entropy criterion (NEC).
+normalized entropy criterion (NEC) and its SmartPLS version (NECsp). Group numbers
+whose solution is degenerate, or for which all the repetitions failed, are
+listed below the table.
+
+{phang}
+{opt nointercept},
+an option used with {cmd:estat unobshet} when the FIMIX-PLS method is chosen,
+excludes the segment-specific intercepts from the inner model regressions
+(intercepts are included by default).
+
+{phang}
+{opt countintercepts},
+an option used with {cmd:estat unobshet} when the FIMIX-PLS method is chosen,
+counts the K Q intercepts in the number of parameters used by the information
+criteria (by default they are not counted, as in SmartPLS).
+
+{phang}
+{opt varfloor(#)},
+an option used with {cmd:estat unobshet} when the FIMIX-PLS method is chosen,
+sets the lower bound for the segment-specific residual variances; default is
+{cmd:0.001} (as in SmartPLS). The bound keeps the likelihood bounded when a
+segment fits a few units exactly.
+
+{phang}
+{opt postprob(stub)},
+an option used with {cmd:estat unobshet} when the FIMIX-PLS method is chosen,
+creates the variables {it:stub}1, ..., {it:stub}K containing the posterior
+membership probabilities of the reported solution (existing variables with
+these names are replaced). Not allowed with {opt groups()}.
+
+{phang}
+{opt standardized},
+an option used with {cmd:estat unobshet} when the FIMIX-PLS method is chosen,
+displays the segment path coefficients rescaled by the posterior-weighted
+standard deviations of the latent variables.
 
 {phang}
 {opt popsize(#)},
@@ -633,6 +715,50 @@ are not saved in the data set.
 {p2colreset}{...}
 
 
+{marker results_fimix}{...}
+{title:Stored results for estat unobshet, method(fimix)}
+
+{pstd}
+{cmd:estat unobshet, method(fimix)} stores the following in {cmd:r()}:
+
+{synoptset 24 tabbed}{...}
+{p2col 5 24 28 2: Scalars}{p_end}
+{synopt:{cmd:r(nclasses)}}number of classes (segments) K{p_end}
+{synopt:{cmd:r(iterations)}}number of EM iterations of the reported repetition{p_end}
+{synopt:{cmd:r(converged)}}1 if the reported repetition converged, 0 otherwise{p_end}
+{synopt:{cmd:r(degenerate)}}1 if the reported solution is degenerate, 0 otherwise{p_end}
+{synopt:{cmd:r(n_degenerate)}}number of degenerate repetitions{p_end}
+{synopt:{cmd:r(n_failed)}}number of failed repetitions{p_end}
+{synopt:{cmd:r(ll_nondeg)}}best log-likelihood among the non-degenerate repetitions{p_end}
+{synopt:{cmd:r(rN0)}}1 if a class is empty, 0 otherwise{p_end}
+{synopt:{cmd:r(rN_lte_5)}}1 if a class has 5 observations or less, 0 otherwise{p_end}
+{synopt:{cmd:r(varfloor)}}lower bound for the residual variances{p_end}
+{synopt:{cmd:r(intercept)}}1 if segment-specific intercepts are estimated, 0 otherwise{p_end}
+
+{p2col 5 24 28 2: Macros}{p_end}
+{synopt:{cmd:r(degenerate_why)}}degeneracy conditions of the reported solution{p_end}
+
+{p2col 5 24 28 2: Matrices}{p_end}
+{synopt:{cmd:r(fitindices)}}information criteria and fit indices{p_end}
+{synopt:{cmd:r(rho)}}mixture weights{p_end}
+{synopt:{cmd:r(classfreq)}}class frequencies (maximum posterior classification){p_end}
+{synopt:{cmd:r(path)}}path coefficients (global model and segments, as displayed){p_end}
+{synopt:{cmd:r(intercepts)}}segment-specific intercepts (unless {opt nointercept}){p_end}
+{synopt:{cmd:r(resvar)}}segment-specific residual variances{p_end}
+{synopt:{cmd:r(r2)}}segment-specific R-squared values{p_end}
+{synopt:{cmd:r(loglik)}}observed log-likelihood at each EM iteration of the reported repetition{p_end}
+{synopt:{cmd:r(loglik_c)}}complete log-likelihood at each EM iteration of the reported repetition{p_end}
+{synopt:{cmd:r(loglik_restart)}}final log-likelihood of each repetition (missing if failed){p_end}
+{synopt:{cmd:r(status_restart)}}status of each repetition (0 regular, 1 degenerate, 2 failed){p_end}
+{p2colreset}{...}
+
+{pstd}
+With {opt groups()}, {cmd:r(fitindices)} contains one column for each group number,
+and {cmd:r(degenerate)} and {cmd:r(n_failed)} are row vectors with the
+degeneracy indicator of the reported solution and the number of failed
+repetitions for each group number.
+
+
 {marker results_predict}{...}
 {title:Stored results for predict}
 
@@ -679,6 +805,7 @@ are not saved in the data set.
 
 {pstd}Assessment of unobserved heterogeneity using FIMIX-PLS{p_end}
 {phang2}{cmd:. estat unobshet, method(fimix) groups(1/5) stop(1e-5) restart(3)}{p_end}
+{phang2}{cmd:. estat unobshet, method(fimix) numclass(3) restart(100) seed(101) postprob(pr)}{p_end}
 
     {hline}
 
@@ -715,6 +842,11 @@ Cohen, J. 1988. {it:Statistical Power Analysis for the Behavioral Sciences}. Mah
 {phang}
 Geisser, S. 1974. A predictive approach to the random effects model. Biometrika, 61, 101–107.
 
+{marker CeleuxSoromenho1996}{...}
+{phang}
+Celeux, G., and Soromenho, G. 1996. An entropy criterion for assessing the number of
+clusters in a mixture model. Journal of Classification, 13, 195-212.
+
 {marker Hahnetal2002}{...}
 {phang}
 Hahn, C., Johnson, M. D., Herrmann, A., and Huber, F. 2002. Capturing Customer Heterogeneity Using a
@@ -745,6 +877,12 @@ Mehmetoglu, M., and Venturini, S. 2021. {it:Structural Equation Modelling with P
 {phang}
 Ringle, C. M., Sarstedt, M., and Schlittgen, R. 2014. Genetic algorithm segmentation
 in partial least squares structural equation modeling. OR Spectrum, 36, 251–276.
+
+{marker Sarstedtetal2011}{...}
+{phang}
+Sarstedt, M., Becker, J.-M., Ringle, C. M., and Schwaiger, M. 2011. Uncovering and
+treating unobserved heterogeneity with FIMIX-PLS: which model selection criterion
+provides an appropriate number of segments? Schmalenbach Business Review, 63, 34-62.
 
 {marker Sharma2019}{...}
 {phang}

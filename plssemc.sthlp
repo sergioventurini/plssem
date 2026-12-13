@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.6.1  29May2024}{...}
+{* *! version 0.6.4  13Dec2026}{...}
 {vieweralsosee "plssemc postestimation" "help plssemc postestimation"}{...}
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
@@ -102,7 +102,10 @@ and then the exogenous latent variable/s, e.g., {cmd:structural(LV2 LV1)}. One c
 structural relationship following the same approach. Say that we have two further latent variables
 in the model, {cmd:LV3} and {cmd:LV4}; then, in the structural part of the syntax we would type in
 {cmd:structural(LV2 LV1, LV4 LV3)} indicating that {cmd:LV4} is another endogenous LV predicted by
-{cmd:LV3}. In addition, in line with most of the Stata commands, one can fit a full PLS-PM model by
+{cmd:LV3}. Non-recursive structural models (feedback loops or reciprocal paths, e.g.
+{cmd:structural(LV2 LV1, LV1 LV2)}) can be fitted, but a warning is displayed: the path
+coefficients are estimated by OLS equation by equation, which ignores the simultaneity.
+In addition, in line with most of the Stata commands, one can fit a full PLS-PM model by
 subsetting the data directly in the syntax using the {cmd:if} and {cmd:in} qualifers.
 
 {pstd}In {cmd:plssemmat} row and column names of the adjacency matrices provided
