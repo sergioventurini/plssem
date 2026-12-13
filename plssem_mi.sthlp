@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.5.0  11Dec2026}{...}
+{* *! version 0.5.1  13Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {viewerjumpto "Syntax" "plssem_mi##syntax"}{...}
@@ -40,8 +40,8 @@ switch to the weighted Boot-MI without re-estimating):
 {cmd:plssemc_mi} [{cmd:,} {opt met:hod(bootmi|wbootmi)} {opt l:evel(#)} {it:reporting_options}]
 
 {pstd}
-The measurement and structural models are specified as in {helpb plssem}:
-{cmd:>} for reflective (mode A) and {cmd:<} for formative (mode B) blocks.
+The measurement and structural models are specified as in {helpb plssem}: {cmd:>}
+for reflective (mode A) and {cmd:<} for formative (mode B) blocks.
 
 {synoptset 28 tabbed}{...}
 {marker options_table}{...}
@@ -123,14 +123,7 @@ on the distribution of these averages
 {phang2}
 {bf:weighted Boot-MI} ({cmd:method(wbootmi)}): as Boot-MI, with the bootstrap
 replicates weighted according to the number of incomplete rows they contain
-({help plssem_mi##Venturinietal:Venturini, Mehmetoglu, and Mittner, working paper}).
-
-{pstd}
-The commands are a Stata port of the core procedures of the R package
-{bf:plssemMI} ({cmd:miboot_plsc()}, {cmd:bootmi_plsc()} and {cmd:wbootmi_plsc()}),
-which relies on {bf:mice} ({help plssem_mi##vanBuurenGroothuis2011:van Buuren and Groothuis-Oudshoorn 2011})
-and {bf:cSEM}; see {help plssem_mi##remarks:Remarks} for the details and for the
-differences. Imputation, bootstrap and pooling are carried out in Mata.
+({help plssem_mi##Venturinietal:Venturini et al., 2026}).
 
 {pstd}
 The pooled loadings and path coefficients are stored in {cmd:e(b)} with their full
@@ -251,7 +244,6 @@ Remarks are presented under the following headings:
 {phang2}{help plssem_mi##remarks_bootmi:Boot-MI and weighted Boot-MI}{p_end}
 {phang2}{help plssem_mi##remarks_adm:Admissibility}{p_end}
 {phang2}{help plssem_mi##remarks_scores:Latent variable scores}{p_end}
-{phang2}{help plssem_mi##remarks_r:Relationship with the R package plssemMI}{p_end}
 
 {marker remarks_imp}{...}
 {title:Imputation}
@@ -314,7 +306,7 @@ they need not agree exactly with the percentile intervals.
 
 {pstd}
 The weighted Boot-MI
-({help plssem_mi##Venturinietal:Venturini, Mehmetoglu, and Mittner, working paper})
+({help plssem_mi##Venturinietal:Venturini et al., 2026})
 uses the same replicates. If w_b is the number of rows of
 bootstrap sample {it:b} with at least one missing value (set to 1 if it is 0),
 the replicates are weighted by n/w_b, normalized to sum to 1; the point estimate
@@ -330,16 +322,15 @@ replicates without re-estimating, and {cmd:method(bootmi)} switches back.
 {title:Admissibility}
 
 {pstd}
-A fit is admissible when it passes the five checks of {cmd:verify()} in the
-R package {bf:cSEM}: the weights converged, no loading exceeds 1 in absolute
-value, the construct correlation matrix is positive semidefinite, no
-reliability exceeds 1 and the model-implied indicator correlation matrix is
-positive semidefinite. By default, as in the R code of {bf:plssemMI}, a point
-fit (the fit of an imputed data set in MI-Boot or of an imputed bootstrap
+A fit is admissible when it passes the following five checks: the weights converged,
+no loading exceeds 1 in absolute value, the construct correlation matrix is positive
+semidefinite, no reliability exceeds 1 and the model-implied indicator correlation
+matrix is positive semidefinite. By default, as in the R code of {bf:plssemMI}, a
+point fit (the fit of an imputed data set in MI-Boot or of an imputed bootstrap
 sample in Boot-MI) is discarded only when its weights do not converge; with
 {cmd:admissible(all)} the inadmissible point fits are discarded as well. The
-discarded fits are counted in {cmd:e(n_failed_plsc)}. Inadmissible bootstrap draws in MI-Boot
-are handled according to {opt inadmissible()} and counted, by imputation, in
+discarded fits are counted in {cmd:e(n_failed_plsc)}. Inadmissible bootstrap draws in
+MI-Boot are handled according to {opt inadmissible()} and counted, by imputation, in
 {cmd:e(n_failed_boot)}. With PLSc in small samples inadmissible solutions are
 not rare: discarding them, as {cmd:admissible(all)} does for the point fits and
 {opt inadmissible()} for the bootstrap draws, makes the results conditional on
@@ -362,33 +353,9 @@ additional imputations of the original data, carried out after the bootstrap
 loop (so that the estimates are the same whether or not the scores are
 computed). As in {cmd:plssem}, the scores of each fit are standardized
 (raw sums with {opt rawsum}), and they are averaged as they are: the averaged
-scores have mean zero but a variance that may be slightly smaller than 1.
-{helpb predict} and the {cmd:plssem} postestimation commands are not available
+scores have mean zero but a variance that may be slightly smaller than 1. {helpb predict}
+and the {cmd:plssem} postestimation commands are not available
 after {cmd:plssem_mi} and {cmd:plssemc_mi}.
-
-{marker remarks_r}{...}
-{title:Relationship with the R package plssemMI}
-
-{pstd}
-The procedures follow {cmd:miboot_plsc()}, {cmd:bootmi_plsc()} and
-{cmd:wbootmi_plsc()}, with the following differences:
-
-{phang2}
-o results do not coincide draw by draw with those of R, because the random-number
-generators differ; they agree in distribution;{p_end}
-{phang2}
-o PLS and PLSc are fitted with the {cmd:plssem}/{cmd:plssemc} algorithm and
-defaults (e.g. tolerance 1e-7 rather than cSEM's 1e-5);{p_end}
-{phang2}
-o point fits are discarded, as in R, only when the weights do not converge;
-{cmd:admissible(all)} discards the inadmissible ones as well;{p_end}
-{phang2}
-o bootstrap samples of Boot-MI whose fits all fail are discarded, and the
-counts w_b stay aligned with the remaining samples;{p_end}
-{phang2}
-o the outer weights are pooled as in R but stored separately
-({cmd:e(outerweights)}, {cmd:e(ow_se)}, {cmd:e(ow_ci)}), not in {cmd:e(b)}.{p_end}
-
 
 {marker examples}{...}
 {title:Examples}
@@ -551,7 +518,7 @@ imputation. {it:Statistics in Medicine} 37: 2252-2266.
 
 {marker Venturinietal}{...}
 {phang}
-Venturini, S., Mehmetoglu, M., and Mittner, M. Multiple imputation in partial
+Venturini, S., Mehmetoglu, M., and Mittner, M. 2026. Multiple imputation in partial
 least squares structural equation modeling: A methodological proposal and
 simulation-based evaluation. Working paper.
 
