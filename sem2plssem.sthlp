@@ -2,6 +2,9 @@
 {* *! version 0.1.2  14Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
+{vieweralsosee "lavaan2plssem" "help lavaan2plssem"}{...}
+{vieweralsosee "csem2plssem" "help csem2plssem"}{...}
+{vieweralsosee "smartpls2plssem" "help smartpls2plssem"}{...}
 {vieweralsosee "[SEM] Builder" "help sembuilder"}{...}
 {viewerjumpto "Syntax" "sem2plssem##syntax"}{...}
 {viewerjumpto "Description" "sem2plssem##description"}{...}

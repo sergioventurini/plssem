@@ -16,20 +16,24 @@ d Author: Mehmet Mehmetoglu, Department of Psychology, Norwegian University of S
 d Support: email mehmetm@svt.ntnu.no
 d
 F _plssem_mi.ado
+F csem2plssem.ado
+F csem2plssem.sthlp
 F ecsimobi.dta
+F lavaan2plssem.ado
+F lavaan2plssem.sthlp
 F lplssem.mlib
 F mkheader_mi.ado
 F mkheader.ado
+F mktable_ci.ado
 F mktable_corr.ado
 F mktable_indirect.ado
 F mktable_mediate.ado
 F mktable.ado
-F mktable_ci.ado
 F plssem_estat.ado
 F plssem_mi.ado
 F plssem_mi.sthlp
-F plssem_p.ado
 F plssem_postestimation.sthlp
+F plssem_p.ado
 F plssem.ado
 F plssem.pkg
 F plssem.sthlp
@@ -43,4 +47,7 @@ F plssemmat.ado
 F plssemplot.ado
 F plssemplot.sthlp
 F sem2plssem.ado
+F sem2plssem.sthlp
+F smartpls2plssem.ado
+F smartpls2plssem.sthlp
 F workout2.dta
