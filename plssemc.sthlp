@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.6.4  13Dec2026}{...}
+{* *! version 0.6.5  14Dec2026}{...}
 {vieweralsosee "plssemc postestimation" "help plssemc postestimation"}{...}
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
@@ -107,6 +107,20 @@ in the model, {cmd:LV3} and {cmd:LV4}; then, in the structural part of the synta
 coefficients are estimated by OLS equation by equation, which ignores the simultaneity.
 In addition, in line with most of the Stata commands, one can fit a full PLS-PM model by
 subsetting the data directly in the syntax using the {cmd:if} and {cmd:in} qualifers.
+
+{pstd}The scores of each latent variable are stored in a new variable with the same name as the
+latent variable. Therefore a latent variable cannot be named as one of its indicators, nor as
+any other variable in the data: in both cases {cmd:plssemc} stops with error r(110), and the
+data are left unchanged (rename the latent variable, or drop or rename the variable). The only
+exception is a variable holding the scores of a previous fit (i.e., whose label begins with
+"Scores of {it:LV} latent variable"), which is replaced by the new scores, so that a model can be
+fitted again. The same holds for the interactions of latent variables (e.g., {cmd:LV1*LV2}
+creates the latent variable {cmd:LV1LV2}) and for {cmd:plssemcmat}.
+Similarly, the product indicators of an interaction are stored in variables named by joining
+the names of the two indicators (e.g., {cmd:mpgweight} for {cmd:mpg} and {cmd:weight}): an existing
+variable with that name is replaced only if it holds the same product indicator of a previous fit
+(i.e., its label begins with "Product indicator mpg*weight"); otherwise, and whenever the name is
+also that of an indicator of the model, {cmd:plssemc} stops with error r(110).
 
 {pstd}In {cmd:plssemmat} row and column names of the adjacency matrices provided
 are used in the output. Note that, no matter whether {cmd:plssemc} or {cmd:plssemmat}

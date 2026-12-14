@@ -1,5 +1,5 @@
-*!plssemc version 0.6.4
-*!Written 13Dec2026
+*!plssemc version 0.6.5
+*!Written 14Dec2026
 *!Written by Sergio Venturini and Mehmet Mehmetoglu
 *!The following code is distributed under GNU General Public License version 3 (GPL-3)
 
@@ -188,12 +188,6 @@ program Estimate_c, eclass byable(recall)
           display as error "missing ="
           error 197
         }
-        if (_byindex() == 1) {  // this provides the LVs predictions when by'd
-          capture confirm new variable ``tok_i''
-          if (_rc == 110) {
-            capture quietly drop ``tok_i''
-          }
-        }
         local LV`j' ``tok_i''
       }
       else {
@@ -219,6 +213,12 @@ program Estimate_c, eclass byable(recall)
   
   local allindicators : list clean allindicators
   local alllatents : list clean alllatents
+  if (_byindex() == 1) {  // the LVs scores are stored in variables named as the LVs
+    // a variable named as a LV is dropped only if it holds the scores of a
+    // previous fit (ISSUE 23) [[SV 14Dec2026]]
+    mata: plssem_lvname_check("`alllatents'", "`allindicators'", "plssemc")
+  }
+  local blockindicators "`allindicators'"  // before adding product indicators
   /* End of parsing the blocks */
   
   /* Parse the binary() option */
@@ -483,10 +483,7 @@ program Estimate_c, eclass byable(recall)
 
             local internm = "`var1'`var2'"
             if (_byindex() == 1) {  // this provides the LVs predictions when by'd
-              capture confirm new variable `internm'
-              if (_rc == 110) {
-                capture quietly drop `internm'
-              }
+              mata: plssem_lvname_check("`internm'", "`allindicators'", "plssemc")
             }
 
             // Add the interaction to the list of LVs
@@ -527,11 +524,12 @@ program Estimate_c, eclass byable(recall)
                   }
                   local indnm = "`ind1'`ind2'"
                   if (_byindex() == 1) {  // this provides the indicators when by'd
-                    capture confirm new variable `indnm'
-                    if (_rc == 110) {
-                      capture quietly drop `indnm'
-                    }
+                    // [[SV 14Dec2026]] an existing variable is replaced only if
+                    // it holds the same product indicator of a previous fit
+                    mata: plssem_prodind_check("`indnm'", "`ind1'", "`ind2'", ///
+                      "`blockindicators'", "plssemc")
                     quietly generate double `indnm' = `ind1'*`ind2' if `touse'
+                    label variable `indnm' "Product indicator `ind1'*`ind2' (plssemc)"
                   }
                   else {
                     quietly replace `indnm' = `ind1'*`ind2' if `touse'

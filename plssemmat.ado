@@ -1,5 +1,5 @@
-*!plssemmat version 0.6.2
-*!Written 13Dec2026
+*!plssemmat version 0.6.3
+*!Written 14Dec2026
 *!Written by Sergio Venturini and Mehmet Mehmetoglu
 *!The following code is distributed under GNU General Public License version 3 (GPL-3)
 
@@ -236,6 +236,11 @@ program Estimate_mat, eclass byable(recall) properties(mi)
           selectindex(st_matrix("`adj_meas'")[., `j'])]))
     local i`LV`j'' `i`j''
     local ++j
+  }
+  if (_byindex() == 1) {  // the LVs scores are stored in variables named as the LVs
+    // a variable named as a LV is dropped only if it holds the scores of a
+    // previous fit (ISSUE 23 of plssem.do) [[SV 14Dec2026]]
+    mata: plssem_lvname_check("`alllatents'", "`allindicators'", "plssemmat")
   }
   /* End parsing the adjacency matrices */
   
