@@ -1,0 +1,50 @@
+---
+title: "References"
+nocite: |
+  @*
+---
+
+## How to cite plssem
+
+If you use `plssem` in published work, please cite the article that describes the
+package [@VenturiniMehmetoglu2019] and, for the methods and their use in Stata and R,
+the book [@MehmetogluVenturini2021]:
+
+> Venturini, S., & Mehmetoglu, M. (2019). plssem: A Stata package for structural equation
+> modeling with partial least squares. *Journal of Statistical Software*, *88*(8), 1–35.
+> <https://doi.org/10.18637/jss.v088.i08>
+>
+> Mehmetoglu, M., & Venturini, S. (2021). *Structural equation modelling with partial
+> least squares using Stata and R*. Chapman and Hall/CRC.
+> <https://doi.org/10.1201/9780429170362>
+
+```bibtex
+@article{VenturiniMehmetoglu2019,
+  author  = {Venturini, Sergio and Mehmetoglu, Mehmet},
+  title   = {{plssem}: A {Stata} Package for Structural Equation Modeling with Partial Least Squares},
+  journal = {Journal of Statistical Software},
+  year    = {2019},
+  volume  = {88},
+  number  = {8},
+  pages   = {1--35},
+  doi     = {10.18637/jss.v088.i08}
+}
+
+@book{MehmetogluVenturini2021,
+  author    = {Mehmetoglu, Mehmet and Venturini, Sergio},
+  title     = {Structural Equation Modelling with Partial Least Squares Using {Stata} and {R}},
+  publisher = {Chapman and Hall/CRC},
+  year      = {2021},
+  doi       = {10.1201/9780429170362}
+}
+```
+
+## Methodological background
+
+The works cited in the `plssem` help files: the PLS algorithm and its consistent version,
+ordinal and robust PLS, mediation, model assessment, unobserved heterogeneity, and the
+combination of multiple imputation and the bootstrap. The complete BibTeX file is
+[`references.bib`](https://github.com/sergioventurini/plssem/blob/master/website/references.bib).
+
+::: {#refs}
+:::

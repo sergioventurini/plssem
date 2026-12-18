@@ -1,0 +1,68 @@
+---
+title: "Example 4: mediation"
+subtitle: "Direct, indirect and total effects with bootstrap inference"
+---
+
+**Goal.** Decompose the effects of `Attractive` on `Muscle` and `Weight` into a direct
+part and a part mediated by `Appearance`, and test the indirect effects.
+
+## Model
+
+The model of [Example 1](ex1_basic.qmd) plus the direct paths
+*Attractive → Muscle* and *Attractive → Weight*, so that `Appearance` can act as a
+partial or complete mediator. The measurement results, unchanged in substance, are
+suppressed with `nomeastable nodiscrimtable`.
+
+{{< include _out/ex4_mediation-estimate.out.md >}}
+
+## Decomposition of the total effects
+
+{{< include _out/ex4_mediation-total.out.md >}}
+
+- The total effect of `Attractive` on `Muscle` (0.144) is almost entirely indirect
+  (0.131); the direct path is 0.014 with p = 0.841.
+- For `Weight`, the direct (−0.179, p = 0.010) and indirect (0.133) effects have opposite
+  signs and nearly cancel out: the total effect is −0.046. A small total effect can hide
+  two sizeable effects of opposite sign.
+
+## Testing the indirect effects
+
+[`estat indirect`](../reference/estat.qmd#estat-indirect) with 500 bootstrap
+replications:
+
+{{< include _out/ex4_mediation-indirect.out.md >}}
+
+- Both indirect effects are about 0.13, and none of the three 95% confidence intervals
+  includes zero for either effect.
+
+## Mediation analysis
+
+[`estat mediate`](../reference/estat.qmd#estat-mediate) for *Attractive → Appearance →
+Muscle*, with the approach of @Zhaoetal2010 (`zlc`) and the ratios of the indirect effect
+to the total (`rit`) and direct (`rid`) effects:
+
+{{< include _out/ex4_mediation-mediate.out.md >}}
+
+- Following @BaronKenny1986 the mediation is classified as complete, and following
+  @Zhaoetal2010 as indirect-only: the indirect effect is significant and the direct one
+  is not.
+- The ratios should be read with care: RID divides by a direct effect close to zero
+  (0.014), hence its large value; RIT is more stable when, as here, the direct and
+  indirect effects have the same sign.
+- For `Weight`, the direct and indirect effects are both significant and of opposite
+  sign, which @Zhaoetal2010 call *competitive* mediation.
+- Like any mediation analysis of cross-sectional data, these results describe the fitted
+  model; reading them causally requires assumptions that the data cannot check
+  [@VanderWeele2015].
+
+::: {.callout-note}
+Bootstrap results depend on the seed and on the number of replications. The examples
+use 500 replications to run quickly; more are advisable for published results.
+:::
+
+## The do-file
+
+{{< include _out/ex4_mediation.code.md >}}
+
+Download: [`ex4_mediation.do`](do/ex4_mediation.do) · full log:
+[`ex4_mediation.out.txt`](do/ex4_mediation.out.txt)

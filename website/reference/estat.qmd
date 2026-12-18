@@ -1,0 +1,210 @@
+---
+title: "estat"
+subtitle: "Postestimation statistics after plssem and plssemc"
+---
+
+The `estat` subcommands below are available after [`plssem`](plssem.qmd) and, except
+`estat mediate` and `estat unobshet`, after [`plssemc`](plssemc.qmd). They are not
+available after [`plssem_mi`](plssem_mi.qmd). The table is that of
+`help plssem postestimation`:
+
+{{< include _gen/plssem_postestimation/commands_table.md >}}
+
+[Example 2](../examples/ex2_assessment.qmd) runs the assessment subcommands and
+[Example 4](../examples/ex4_mediation.qmd) the mediation ones, with output.
+
+## estat indirect {#estat-indirect}
+
+*Indirect effects.* Estimates up to five standardized indirect effects at a time, each specified as *dependent mediator independent*, and tests them with the Sobel *z* statistic [@Sobel1982] or, with `boot()`, with the bootstrap, reporting normal, percentile and bias-corrected confidence intervals. Available after `plssem` and `plssemc`.
+
+### Syntax
+
+{{< include _gen/plssem_postestimation/estat_indirect_syntax.md >}}
+
+### Options
+
+{{< include _gen/plssem_postestimation/estat_indirect_options.md >}}
+
+### Stored results
+
+{{< include _gen/plssem_postestimation/estat_indirect_results.md >}}
+
+## estat total {#estat-total}
+
+*Total effects.* Decomposes the total effect of each latent variable on the others into its direct and (overall) indirect part; `plot` draws a bar chart of the decomposition. Available after `plssem` and `plssemc`.
+
+### Syntax
+
+{{< include _gen/plssem_postestimation/estat_total_syntax.md >}}
+
+### Options
+
+{{< include _gen/plssem_postestimation/estat_total_options.md >}}
+
+## estat mediate {#estat-mediate}
+
+*Mediation analysis.* Analyses the mediation of one independent variable on one dependent variable through one mediator: the indirect effect is tested with the Sobel, delta-method and bootstrap approaches, and the result is classified following @BaronKenny1986, as adjusted by @Iacobuccietal2007, and, with `zlc`, following @Zhaoetal2010. `rit` and `rid` add the ratios of the indirect effect to the total and to the direct effect. Available after `plssem` only.
+
+### Syntax
+
+{{< include _gen/plssem_postestimation/estat_mediate_syntax.md >}}
+
+### Options
+
+{{< include _gen/plssem_postestimation/estat_mediate_options.md >}}
+
+### Stored results
+
+{{< include _gen/plssem_postestimation/estat_mediate_results.md >}}
+
+## estat vif {#estat-vif}
+
+*Variance inflation factors.* Computes the variance inflation factors of the predictors in each equation of the structural model, to check for collinearity among the latent variables. Not available for models fitted with `boot()`. Available after `plssem` and `plssemc`.
+
+### Syntax
+
+{{< include _gen/plssem_postestimation/estat_vif_syntax.md >}}
+
+### Options
+
+{{< include _gen/plssem_postestimation/estat_vif_options.md >}}
+
+## estat unobshet {#estat-unobshet}
+
+*Unobserved heterogeneity.* Looks for unobserved heterogeneity, i.e. latent segments of observations with different structural models, with REBUS-PLS (the default), FIMIX-PLS [@Hahnetal2002; @Sarstedtetal2011] or PLS-GAS [@Ringleetal2014]. Not available for models fitted with `boot()`. Available after `plssem` only.
+
+### Syntax
+
+{{< include _gen/plssem_postestimation/estat_unobshet_syntax.md >}}
+
+### Options
+
+{{< include _gen/plssem_postestimation/estat_unobshet_options.md >}}
+
+### Methods and details
+
+From the help file:
+
+{{< include _gen/plssem_postestimation/estat_unobshet_description.md >}}
+
+### Stored results (FIMIX-PLS)
+
+{{< include _gen/plssem_postestimation/estat_unobshet_results.md >}}
+
+<!-- TODO(Sergio): the syntax shows method() as required, but the option text and the code (plssem_estat.ado, syntax [, Method(string) ...]) make it optional with default rebus. -->
+
+## estat htmt {#estat-htmt}
+
+*Heterotrait-monotrait ratios.* Assesses discriminant validity with the heterotrait-monotrait ratio of correlations, in its original form (HTMT, arithmetic means of the correlations) and in the form based on geometric means (HTMT2). Available after `plssem` and `plssemc`.
+
+### Syntax
+
+{{< include _gen/plssem_postestimation/estat_htmt_syntax.md >}}
+
+### Options
+
+{{< include _gen/plssem_postestimation/estat_htmt_options.md >}}
+
+### Stored results
+
+{{< include _gen/plssem_postestimation/estat_htmt_results.md >}}
+
+<!-- TODO(Sergio): plssem_estat.ado also accepts an option `all` for estat htmt, not documented in the help file (not shown here). -->
+
+## estat ci {#estat-ci}
+
+*Confidence intervals.* Computes confidence intervals for the loadings and the path coefficients: normal (`standard_z`), *t* with *n* − 1 degrees of freedom (`standard_t`), percentile (`percentile`) or bias-corrected (`bc`). The percentile and bias-corrected intervals use the bootstrap replications of a model fitted with `boot()`. Available after `plssem` and `plssemc`.
+
+### Syntax
+
+{{< include _gen/plssem_postestimation/estat_ci_syntax.md >}}
+
+### Options
+
+{{< include _gen/plssem_postestimation/estat_ci_options.md >}}
+
+### Stored results
+
+{{< include _gen/plssem_postestimation/estat_ci_results.md >}}
+
+<!-- TODO(Sergio): the help file lists e(level) and e(ci_type) under the r() results of estat ci. -->
+
+## estat f2 {#estat-f2}
+
+*Effect sizes.* Computes Cohen's $f^2$ effect size [@Cohen1988] of each predictor in each structural equation. Available after `plssem` and `plssemc`.
+
+### Syntax
+
+{{< include _gen/plssem_postestimation/estat_f2_syntax.md >}}
+
+### Options
+
+{{< include _gen/plssem_postestimation/estat_f2_options.md >}}
+
+### Stored results
+
+{{< include _gen/plssem_postestimation/estat_f2_results.md >}}
+
+## estat ic {#estat-ic}
+
+*Information criteria.* Computes, for each structural equation separately, the model selection criteria discussed by @Sharmaetal2019: AIC, AICc, AICu, BIC, FPE, HQ and HQc. Available after `plssem` and `plssemc`.
+
+### Syntax
+
+{{< include _gen/plssem_postestimation/estat_ic_syntax.md >}}
+
+### Options
+
+{{< include _gen/plssem_postestimation/estat_ic_options.md >}}
+
+### Stored results
+
+{{< include _gen/plssem_postestimation/estat_ic_results.md >}}
+
+## estat fit {#estat-fit}
+
+*Distance and fit measures.* Measures the discrepancy between the empirical and the model-implied indicator correlation matrices (geodesic, squared Euclidean and maximum likelihood distances) and reports fit indices such as the chi-squared statistic, CFI, GFI, NFI, NNFI, RMSEA, RMS theta and SRMR [see @Henseler2021]. Available after `plssem` and `plssemc`.
+
+### Syntax
+
+{{< include _gen/plssem_postestimation/estat_fit_syntax.md >}}
+
+### Options
+
+{{< include _gen/plssem_postestimation/estat_fit_options.md >}}
+
+### Stored results
+
+{{< include _gen/plssem_postestimation/estat_fit_results.md >}}
+
+## estat blindfolding {#estat-blindfolding}
+
+*Blindfolding.* Computes the cross-validated redundancy $Q^2$ [@Geisser1974; @Stone1974] of the endogenous latent variables, and the corresponding $q^2$ effect sizes, by the blindfolding procedure with the omission distance given in `distance()`. Available after `plssem` and `plssemc`.
+
+### Syntax
+
+{{< include _gen/plssem_postestimation/estat_blindfolding_syntax.md >}}
+
+### Options
+
+{{< include _gen/plssem_postestimation/estat_blindfolding_options.md >}}
+
+### Stored results
+
+{{< include _gen/plssem_postestimation/estat_blindfolding_results.md >}}
+
+## Examples
+
+These are the examples of `help plssem postestimation`.
+
+{{< include _gen/plssem_postestimation/examples.md >}}
+
+## See also
+
+[`plssem`](plssem.qmd) · [`plssemc`](plssemc.qmd) · [`predict`](predict.qmd) · [`plssemplot`](plssemplot.qmd)
+
+Sources of this page:
+[`plssem_postestimation.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssem_postestimation.sthlp)
+(version 0.6.4, 13 Dec 2026) and
+[`plssemc_postestimation.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssemc_postestimation.sthlp)
+(version 0.6.3, 10 Oct 2024).

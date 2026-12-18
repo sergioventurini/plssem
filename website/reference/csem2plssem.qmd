@@ -1,0 +1,47 @@
+---
+title: "csem2plssem"
+subtitle: "Translate a call to cSEM::csem() in an R script into a plssem command"
+---
+
+## Syntax
+
+{{< include _gen/csem2plssem/syntax.md >}}
+
+## Options
+
+{{< include _gen/csem2plssem/options_table.md >}}
+
+### Option details
+
+{{< include _gen/csem2plssem/options.md >}}
+
+## Description
+
+`csem2plssem` reads an R script without running it, picks a call to `cSEM::csem()`, and writes the `plssem` or `plssemc` command that estimates the same model with the same settings.
+
+{{< include _gen/csem2plssem/description.md >}}
+
+## Reading the script
+
+{{< include _gen/csem2plssem/script.md >}}
+
+## Arguments of csem()
+
+{{< include _gen/csem2plssem/arguments.md >}}
+
+## Stored results
+
+{{< include _gen/csem2plssem/results.md >}}
+
+## Examples
+
+{{< include _gen/csem2plssem/examples.md >}}
+
+## See also
+
+[`lavaan2plssem`](lavaan2plssem.qmd) · [`plssem`](plssem.qmd) · [`plssemc`](plssemc.qmd) ·
+[Translators](index.qmd#translators)
+
+Source of this page:
+[`csem2plssem.sthlp`](https://github.com/sergioventurini/plssem/blob/master/csem2plssem.sthlp)
+(help file version 0.1.0, 14 Dec 2026).

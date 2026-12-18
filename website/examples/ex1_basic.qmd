@@ -1,0 +1,64 @@
+---
+title: "Example 1: a basic reflective model"
+subtitle: "Fitting a PLS-SEM model and reading the output"
+---
+
+**Goal.** Fit a model with four reflective constructs and read each part of the output
+of [`plssem`](../reference/plssem.qmd).
+
+## Data and model
+
+The `workout2` data (shipped with `plssem`) contain the answers of 246 people, on
+six-point scales, to questions on why they work out and on how they describe themselves.
+Four latent variables are measured by 2–3 items each:
+
+| Latent variable | Indicators |
+|---|---|
+| `Attractive` | `face sexy` |
+| `Appearance` | `body appear attract` |
+| `Muscle` | `muscle strength endur` |
+| `Weight` | `lweight calories cweight` |
+
+and the structural model is *Attractive → Appearance*, *Appearance → Muscle*,
+*Appearance → Weight*.
+
+{{< include _out/ex1_basic-data.out.md >}}
+
+## Estimation
+
+{{< include _out/ex1_basic-estimate.out.md >}}
+
+- **Sample.** 187 of the 246 observations are used: `plssem` drops the observations with
+  a missing value in any of the 11 indicators (see the `Obs` column above).
+- **Loadings.** All standardized loadings are at least 0.87, except `endur` on `Muscle`
+  (0.623), which shares less variance with its construct than the other two items.
+- **Reliability.** Cronbach's alpha ranges from 0.734 (`Muscle`) to 0.914
+  (`Appearance`); Dillon–Goldstein's rho (`DG`) and rho_A are above 0.8 for every block.
+- **Discriminant validity.** Each AVE (0.645 to 0.854) is larger than the squared
+  correlations of its construct with the others (at most 0.217), as the Fornell–Larcker
+  criterion requires.
+- **Structural model.** The three path coefficients are positive, with p-values below
+  0.001 (shown as 0.000). The adjusted R-squared values are modest (0.075 to 0.213):
+  `Attractive` explains little of the variance of `Appearance`.
+
+## Latent variable scores
+
+The scores of the latent variables are stored in new variables with the same names.
+They are standardized on the estimation sample:
+
+{{< include _out/ex1_basic-scores.out.md >}}
+
+## Path diagram
+
+{{< include _out/ex1_basic-diagram.code.md >}}
+
+::: {.stata-graph}
+![Path diagram drawn by `plssemplot, outermodel estimates`. The R-squared values in the diagram are unadjusted, whereas the output table above reports adjusted values (`r2_a`).](../assets/examples/ex1_outermodel.svg){fig-alt="Path diagram: four ovals (Attractive, Appearance, Muscle, Weight), each with its indicators in rectangles and the loadings on the arrows; path coefficients .283 (Attractive to Appearance), .466 (Appearance to Muscle) and .420 (Appearance to Weight)."}
+:::
+
+## The do-file
+
+{{< include _out/ex1_basic.code.md >}}
+
+Download: [`ex1_basic.do`](do/ex1_basic.do) · full log:
+[`ex1_basic.out.txt`](do/ex1_basic.out.txt)

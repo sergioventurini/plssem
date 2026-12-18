@@ -1,0 +1,74 @@
+---
+title: "Example 2: assessing the model"
+subtitle: "Reliability, validity, collinearity, effect sizes, fit and predictive relevance"
+---
+
+**Goal.** Run the assessment statistics of [`plssem`](../reference/plssem.qmd) and
+[`estat`](../reference/estat.qmd) on the model of [Example 1](ex1_basic.qmd).
+
+## Estimation with extra output
+
+`loadpval` adds the p-values of the loadings and `correlate(cross)` the cross loadings.
+
+{{< include _out/ex2_assessment-estimate.out.md >}}
+
+- **Loadings.** All loadings have p-values below 0.001.
+- **Cross loadings.** Every indicator correlates more with its own latent variable than
+  with any other (e.g. `endur`: 0.623 with `Muscle`, at most 0.362 with the others).
+
+## Discriminant validity: HTMT
+
+{{< include _out/ex2_assessment-htmt.out.md >}}
+
+- The largest ratio is 0.525 (`Appearance`–`Muscle`; 0.509 for HTMT2), well below the
+  thresholds of 0.85 or 0.90 commonly used to flag a lack of discriminant validity.
+
+## Collinearity: VIF
+
+{{< include _out/ex2_assessment-vif.out.md >}}
+
+- Each endogenous latent variable has a single predictor in this model, so the VIFs are
+  1 by construction. The check matters in equations with several predictors, as in
+  [Example 5](ex5_formative.qmd).
+
+## Effect sizes: Cohen's f²
+
+{{< include _out/ex2_assessment-f2.out.md >}}
+
+- By Cohen's conventional benchmarks (0.02 small, 0.15 medium, 0.35 large), the effect
+  of `Attractive` on `Appearance` (0.087) is small and those of `Appearance` on `Muscle`
+  (0.277) and `Weight` (0.215) are medium.
+
+## Information criteria
+
+{{< include _out/ex2_assessment-ic.out.md >}}
+
+- The criteria are computed equation by equation [@Sharmaetal2019]. Their values are
+  meaningful only in comparison: fit alternative specifications of the same equation and
+  prefer the one with the smallest value of the chosen criterion.
+
+## Fit measures
+
+{{< include _out/ex2_assessment-fit.out.md >}}
+
+- `estat fit` compares the model-implied and the empirical correlation matrices of the
+  indicators. Several of these indices come from covariance-based SEM; cut-off values for
+  PLS-SEM are not settled, so they are best used to compare models or to spot gross
+  misspecification [see @Henseler2021].
+
+## Predictive relevance: blindfolding
+
+The omission distance must not divide the number of observations used (187), so 7 is a
+valid choice here.
+
+{{< include _out/ex2_assessment-blindfolding.out.md >}}
+
+- All $Q^2$ values are positive (0.071 to 0.135), the usual indication that the model
+  has some predictive relevance for the indicators of the endogenous constructs.
+
+## The do-file
+
+{{< include _out/ex2_assessment.code.md >}}
+
+Download: [`ex2_assessment.do`](do/ex2_assessment.do) · full log:
+[`ex2_assessment.out.txt`](do/ex2_assessment.out.txt)

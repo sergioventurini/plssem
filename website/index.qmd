@@ -1,0 +1,67 @@
+---
+title: "plssem"
+subtitle: "Partial least squares structural equation modelling in Stata"
+toc: false
+---
+
+::: {.tagline}
+`plssem` fits partial least squares structural equation models (PLS-SEM) and their
+consistent version (PLSc) in Stata, with the core algorithms written in Mata.
+:::
+
+::: {.badges}
+[<b>version</b> 0.9.1]{.badge-plain}
+[<b>license</b> GPL-3]{.badge-plain}
+[<b>Stata</b> ≥ 17]{.badge-plain}
+[[<b>source</b> GitHub](https://github.com/sergioventurini/plssem)]{.badge-plain}
+:::
+
+## What it does
+
+- **Measurement models of both kinds.** Reflective (mode A, `LV > indicators`) and
+  formative (mode B, `LV < indicators`) blocks, single-item constructs, interactions
+  between latent variables (`LV1*LV2`, product indicators), binary latent variables
+  (`binary()`), ordinal indicators (`ordinal()`) and robust correlations
+  (`robust(spearman)`, `robust(mcd)`). See [`plssem`](reference/plssem.qmd).
+- **Consistent PLS.** [`plssemc`](reference/plssemc.qmd) corrects the latent variable
+  correlations for attenuation, using consistent reliability coefficients, and estimates
+  the path coefficients from the corrected correlations [@DijkstraHenseler2015].
+- **Inference.** Bootstrap standard errors (`boot()`), and normal, *t*, percentile and
+  bias-corrected confidence intervals with [`estat ci`](reference/estat.qmd#estat-ci).
+- **Model assessment.** Reliability (Cronbach's alpha, DG rho, rho_A), AVE and the
+  Fornell–Larcker table in the main output; HTMT and HTMT2, structural VIFs, Cohen's
+  $f^2$, information criteria, SRMR and other fit measures, and blindfolding $Q^2$ with
+  [`estat`](reference/estat.qmd).
+- **Mediation and heterogeneity.** Direct, indirect and total effects, Sobel and
+  bootstrap tests of indirect effects, Baron–Kenny and Zhao–Lynch–Chen mediation
+  analysis; multigroup comparisons (`group()`) and unobserved heterogeneity
+  (REBUS-PLS, FIMIX-PLS, PLS-GAS).
+- **Missing data, graphs and interoperability.** Multiple imputation combined with the
+  bootstrap ([`plssem_mi`](reference/plssem_mi.qmd)); path diagrams
+  ([`plssemplot`](reference/plssemplot.qmd)); export to Excel
+  ([`plssem2excel`](reference/plssem2excel.qmd)); translation of models from the SEM
+  Builder, lavaan, cSEM and SmartPLS ([translators](reference/index.qmd#translators)).
+
+## In one minute
+
+```stata
+* install from GitHub (see Install for other routes)
+net install plssem, from("https://raw.githubusercontent.com/sergioventurini/plssem/master/") replace
+
+* a model with four reflective constructs
+sysuse workout2, clear
+plssem (Attractive > face sexy) (Appearance > body appear attract) ///
+       (Muscle > muscle strength endur) (Weight > lweight calories cweight), ///
+       structural(Appearance Attractive, Muscle Appearance, Weight Appearance)
+plssemplot, outermodel estimates
+```
+
+The [Get started](getting-started.qmd) tutorial walks through a model from estimation to
+assessment; the [Examples](examples/index.qmd) show the output in full.
+
+::: {.callout-note}
+## How to cite
+
+If you use `plssem` in published work, please cite @VenturiniMehmetoglu2019 and
+@MehmetogluVenturini2021. BibTeX entries are on the [References](references.qmd) page.
+:::

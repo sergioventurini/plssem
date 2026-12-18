@@ -1,0 +1,51 @@
+---
+title: "plssemplot"
+subtitle: "Graph results from plssem: path diagrams, loadings plots and more"
+---
+
+## Syntax
+
+{{< include _gen/plssemplot/syntax.md >}}
+
+## Options
+
+{{< include _gen/plssemplot/options_table.md >}}
+
+### Option details
+
+{{< include _gen/plssemplot/options.md >}}
+
+## Description
+
+`plssemplot` graphs the results of the last `plssem` or `plssemc` estimation. Two options
+draw path diagrams: `innermodel` (latent variables and structural paths) and `outermodel`
+(the full model, indicators included); both can show the estimates and their
+significance, in a monochrome style meant for publication or in a SmartPLS-like style.
+The other options produce bar plots of the loadings and cross loadings, scatterplot
+matrices of indicators or of latent variable scores, and the convergence path of the
+outer weights. The path diagrams are also available after
+[`plssem_mi`](plssem_mi.qmd) and `plssemc_mi`.
+
+::: {.stata-graph}
+![The workout model of Example 1, drawn by `plssemplot, outermodel estimates`.](../assets/examples/ex1_outermodel.svg){fig-alt="Path diagram with four latent variables (Attractive, Appearance, Muscle, Weight) drawn as ovals, their indicators as rectangles, and arrows labelled with loadings and path coefficients; R-squared values under the endogenous variables."}
+:::
+
+## Path diagrams
+
+{{< include _gen/plssemplot/diagrams.md >}}
+
+## Examples
+
+These are the examples of the help file; the diagrams in [Example 1](../examples/ex1_basic.qmd)
+and [Example 5](../examples/ex5_formative.qmd) were drawn with `plssemplot`.
+
+{{< include _gen/plssemplot/examples.md >}}
+
+## See also
+
+[`plssem`](plssem.qmd) · [`plssemc`](plssemc.qmd) · [`estat`](estat.qmd) ·
+[`plssem2excel`](plssem2excel.qmd)
+
+Source of this page:
+[`plssemplot.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssemplot.sthlp)
+(help file version 0.0.2, 12 Dec 2026).

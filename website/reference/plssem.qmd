@@ -1,0 +1,69 @@
+---
+title: "plssem"
+subtitle: "Partial least squares structural equation modelling (PLS-SEM)"
+---
+
+## Syntax
+
+{{< include _gen/plssem/syntax.md >}}
+
+## Options
+
+{{< include _gen/plssem/options_table.md >}}
+
+### Option details
+
+{{< include _gen/plssem/options.md >}}
+
+## Description
+
+`plssem` estimates a structural equation model by partial least squares (PLS path
+modelling), following the algorithm of @Wold1975 and @Lohmoller1989. Each latent variable
+is approximated by a weighted composite of its indicators. The weights are found
+iteratively, by alternating an outer approximation (the composite of each block) with an
+inner approximation (a combination of the neighbouring composites, according to the
+weighting scheme in `wscheme()`), until they converge. Then the loadings and outer
+weights are estimated (stage 2) and the path coefficients are obtained by ordinary least
+squares regressions among the latent variable scores (stage 3).
+
+Indicators are standardized by default (`noscale` turns this off). Observations with a
+missing value in an indicator are excluded unless `missing()` imputes them; for multiple
+imputation see [`plssem_mi`](plssem_mi.qmd). Bootstrap standard errors are obtained with
+`boot()`. `plssemmat` fits the same models, specified through adjacency matrices instead
+of the equation-like syntax.
+
+For consistent PLS (PLSc), which corrects the path coefficients for the measurement error
+of reflective blocks, see [`plssemc`](plssemc.qmd).
+
+### Specifying the model
+
+{{< include _gen/plssem/syntax_remarks.md >}}
+
+## Postestimation
+
+After `plssem` you can use the [`estat`](estat.qmd) subcommands (all of them),
+[`predict`](predict.qmd), [`plssemplot`](plssemplot.qmd) and
+[`plssem2excel`](plssem2excel.qmd).
+
+## Stored results
+
+{{< include _gen/plssem/results.md >}}
+
+## Examples
+
+These are the examples of the help file. The [Examples](../examples/index.qmd) section
+shows complete analyses with their output, in particular
+[a basic model](../examples/ex1_basic.qmd) and
+[a formative block with bootstrap](../examples/ex5_formative.qmd).
+
+{{< include _gen/plssem/examples.md >}}
+
+## See also
+
+[`plssemc`](plssemc.qmd) · [`plssem_mi`](plssem_mi.qmd) · [`estat`](estat.qmd) ·
+[`predict`](predict.qmd) · [`plssemplot`](plssemplot.qmd) ·
+[`plssem2excel`](plssem2excel.qmd) · [`sem2plssem`](sem2plssem.qmd)
+
+Source of this page:
+[`plssem.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssem.sthlp)
+(help file version 0.6.5, 14 Dec 2026).

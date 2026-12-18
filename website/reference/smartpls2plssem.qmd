@@ -1,0 +1,42 @@
+---
+title: "smartpls2plssem"
+subtitle: "Translate a SmartPLS 3 or SmartPLS 4 report into a plssem command"
+---
+
+## Syntax
+
+{{< include _gen/smartpls2plssem/syntax.md >}}
+
+## Options
+
+{{< include _gen/smartpls2plssem/options_table.md >}}
+
+### Option details
+
+{{< include _gen/smartpls2plssem/options.md >}}
+
+## Description
+
+`smartpls2plssem` reads a SmartPLS report exported to Excel and writes the `plssem` or `plssemc` command that reproduces the model and the algorithm settings.
+
+{{< include _gen/smartpls2plssem/description.md >}}
+
+## Translation
+
+{{< include _gen/smartpls2plssem/rules.md >}}
+
+## Stored results
+
+{{< include _gen/smartpls2plssem/results.md >}}
+
+## Examples
+
+{{< include _gen/smartpls2plssem/examples.md >}}
+
+## See also
+
+[`plssem`](plssem.qmd) · [`plssemc`](plssemc.qmd) · [Translators](index.qmd#translators)
+
+Source of this page:
+[`smartpls2plssem.sthlp`](https://github.com/sergioventurini/plssem/blob/master/smartpls2plssem.sthlp)
+(help file version 0.1.0, 14 Dec 2026).

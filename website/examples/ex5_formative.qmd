@@ -1,0 +1,79 @@
+---
+title: "Example 5: a formative block and bootstrap inference"
+subtitle: "The ECSI model with a formative measure of perceived quality"
+---
+
+**Goal.** Fit a model that mixes reflective and formative blocks, obtain bootstrap
+standard errors, and examine the outer weights of the formative block and the
+confidence intervals of all coefficients.
+
+## Data and model
+
+The `ecsimobi` data (shipped with `plssem`) adapt the European Customer Satisfaction
+Index (ECSI) to the mobile phone market; 250 respondents, 24 items used here. Seven latent variables
+are linked by twelve paths (see the diagram below). `Quality` is measured in a formative
+way (`Quality < PERQ1-PERQ7`): its indicators are taken to form the construct rather than
+to reflect it. `Complaints` has a single indicator.
+
+## Estimation with 500 bootstrap replications
+
+{{< include _out/ex5_formative-estimate.out.md >}}
+
+- **Reflective blocks.** Most loadings are above 0.6, with one clear exception: `CUSL2`
+  loads 0.202 on `Loyalty`. The reliability of `Expectation` is low (Cronbach's alpha
+  0.452, rho_A 0.461).
+- **Formative block.** For `Quality`, the table shows loadings (the correlations of the
+  indicators with the composite); the quality of a formative block is judged from its
+  weights, below.
+- **Structural model.** With bootstrap p-values, nine of the twelve paths are significant
+  at the 5% level; the exceptions are *Expectation → Satisfaction* (0.052),
+  *Expectation → Value* (0.039) and *Complaints → Loyalty* (0.067). `Satisfaction` has the
+  highest adjusted R-squared (0.694).
+
+## Outer weights of the formative block
+
+{{< include _out/ex5_formative-weights.out.md >}}
+
+- `PERQ1` and `PERQ7` have the largest weights (0.341 and 0.367, 4.4 and 5.5 times
+  their standard errors). The weights of `PERQ2`, `PERQ5` and `PERQ6` are less than 1.6 times their
+  standard errors.
+- A small weight does not mean that an indicator is irrelevant: these indicators still
+  correlate 0.57–0.71 with the composite (loadings in the next table). Dropping
+  formative indicators changes the meaning of the construct, so it is a substantive
+  decision, not only a statistical one.
+
+## Confidence intervals
+
+{{< include _out/ex5_formative-ci.out.md >}}
+
+::: {.callout-note}
+The first line of this output reads "Partial least squares (PLSc) SEM", although the
+model was fitted with `plssem` (PLS). The title is fixed in the code of `estat ci`; it
+has been reported.
+:::
+
+<!-- TODO(Sergio): plssem_estat.ado line 2829 prints "Partial least squares (PLSc) SEM" for estat ci after plssem. Remove the callout above once fixed and the example re-run. -->
+
+- The percentile intervals agree with the bootstrap p-values: the three non-significant
+  paths have intervals that include zero, and so does the loading of `CUSL2`
+  (−0.010 to 0.387).
+
+## Path diagram
+
+{{< include _out/ex5_formative-diagram.code.md >}}
+
+::: {.stata-graph}
+![Structural model drawn by `plssemplot, innermodel stars`: stars mark the significance of the path coefficients (bootstrap p-values), dashed grey arrows the non-significant paths.](../assets/examples/ex5_innermodel.svg){fig-alt="Path diagram of the ECSI model with seven ovals: Image, Expectation, Quality, Value, Satisfaction, Complaints and Loyalty. Arrows carry path coefficients with significance stars; three arrows are dashed and grey."}
+:::
+
+::: {.callout-note}
+Bootstrap results depend on the seed and on the number of replications. The examples
+use 500 replications to run quickly; more are advisable for published results.
+:::
+
+## The do-file
+
+{{< include _out/ex5_formative.code.md >}}
+
+Download: [`ex5_formative.do`](do/ex5_formative.do) · full log:
+[`ex5_formative.out.txt`](do/ex5_formative.out.txt)

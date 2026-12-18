@@ -1,0 +1,74 @@
+---
+title: "Installation"
+---
+
+## Requirements
+
+`plssem` requires **Stata 17 or later** (as stated in the package file
+[`plssem.pkg`](https://github.com/sergioventurini/plssem/blob/master/plssem.pkg)). The
+Mata library shipped with the package, `lplssem.mlib`, is compiled with Stata 17 and
+cannot be loaded by earlier versions. The examples on this site run with no other
+user-written package installed.
+
+<!-- TODO(Sergio): the .ado files declare `version 15.1` while plssem.pkg requires Stata 17.0; the page follows plssem.pkg. -->
+
+## From GitHub (recommended)
+
+The current release, 0.9.1, is distributed through the
+[GitHub repository](https://github.com/sergioventurini/plssem). Install it with Stata's
+`net` command:
+
+```stata
+net install plssem, from("https://raw.githubusercontent.com/sergioventurini/plssem/master/") replace
+```
+
+This installs the commands, their help files, the Mata library and the two example
+datasets (`workout2` and `ecsimobi`, loaded with `sysuse`).
+
+Alternatively, with the [`github`](https://haghish.github.io/github/) package by
+E. F. Haghish:
+
+```stata
+net install github, from("https://haghish.github.io/github/")
+github install sergioventurini/plssem
+```
+
+## From SSC
+
+An older version of `plssem` is also on the
+[SSC archive](https://ideas.repec.org/c/boc/bocode/s458291.html)
+(distribution date 31 May 2024, Stata 14.2):
+
+```stata
+ssc install plssem
+```
+
+::: {.callout-warning}
+The SSC version predates many of the features documented on this site (among others
+`plssem_mi`, `plssem2excel`, the model translators and the current path diagrams of
+`plssemplot`). Install from GitHub to get the current release.
+:::
+
+## Updating and checking the version
+
+To update, run the `net install` command above again: the `replace` option overwrites
+the installed files. (`ado update` checks packages against the site they were installed
+from.)
+
+To see which version is installed and where:
+
+```stata
+which plssem
+ado describe plssem
+```
+
+`which` prints the version line of `plssem.ado` (for example `*!plssem version 0.6.5`);
+note that the individual commands carry their own version numbers, distinct from the
+package release number (0.9.1). The package release history is on the [News](news.qmd)
+page.
+
+## Uninstalling
+
+```stata
+ado uninstall plssem
+```

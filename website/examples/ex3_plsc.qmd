@@ -1,0 +1,45 @@
+---
+title: "Example 3: consistent PLS"
+subtitle: "plssemc versus plssem on the same model"
+---
+
+**Goal.** Fit the model of [Example 1](ex1_basic.qmd) with PLS and with consistent PLS
+([`plssemc`](../reference/plssemc.qmd)) and compare the estimates.
+
+PLS estimates each latent variable by a weighted sum of its indicators. When the
+indicators of a reflective block are seen as measures of a common factor with
+measurement error, these composites are not perfectly reliable, and the correlations
+among them, hence the path coefficients, are attenuated. PLSc corrects the correlations
+with consistent reliability coefficients [@DijkstraHenseler2015].
+
+## PLS
+
+{{< include _out/ex3_plsc-pls.out.md >}}
+
+## Consistent PLS
+
+{{< include _out/ex3_plsc-plsc.out.md >}}
+
+## Comparison of the path coefficients
+
+{{< include _out/ex3_plsc-compare.out.md >}}
+
+- **Paths.** All three path coefficients are larger with PLSc (0.330, 0.528, 0.455 against
+  0.283, 0.466, 0.420), as expected once the attenuation due to measurement error is
+  removed.
+- **Loadings.** The PLSc loadings are corrected too and spread out more: `muscle` rises
+  to 0.978 while `strength` and `endur` fall to 0.657 and 0.433.
+- **Reliability.** Cronbach's alpha and rho_A are the same in the two fits; the
+  Dillon–Goldstein rho, which depends on the loadings, is lower with PLSc.
+- **Inference.** Without `boot()`, `plssemc` reports no p-values for the path
+  coefficients (see the note under the table); add `boot(#)` for bootstrap inference.
+- Which estimator is appropriate depends on how the constructs are conceived: PLSc for
+  reflective constructs understood as common factors, PLS when the constructs are
+  composites.
+
+## The do-file
+
+{{< include _out/ex3_plsc.code.md >}}
+
+Download: [`ex3_plsc.do`](do/ex3_plsc.do) · full log:
+[`ex3_plsc.out.txt`](do/ex3_plsc.out.txt)

@@ -1,0 +1,62 @@
+---
+title: "Examples"
+toc: false
+---
+
+Complete analyses, from simple to advanced. Every example uses data shipped with
+`plssem` (`sysuse workout2` or `sysuse ecsimobi`), and all output was produced by running
+the do-file with Stata 17; each page links to its do-file and full log.
+
+::: {.grid}
+
+::: {.g-col-12 .g-col-md-6}
+::: {.example-card}
+### [1. A basic reflective model](ex1_basic.qmd)
+Fit a model with four reflective constructs and read the output: loadings, reliability,
+discriminant validity, path coefficients, scores and the path diagram.
+:::
+:::
+
+::: {.g-col-12 .g-col-md-6}
+::: {.example-card}
+### [2. Assessing the model](ex2_assessment.qmd)
+Cross loadings, HTMT, VIF, Cohen's $f^2$, information criteria, fit measures and
+blindfolding $Q^2$.
+:::
+:::
+
+::: {.g-col-12 .g-col-md-6}
+::: {.example-card}
+### [3. Consistent PLS](ex3_plsc.qmd)
+`plssemc` versus `plssem` on the same model: how the correction for attenuation changes
+loadings and paths.
+:::
+:::
+
+::: {.g-col-12 .g-col-md-6}
+::: {.example-card}
+### [4. Mediation](ex4_mediation.qmd)
+Direct, indirect and total effects; bootstrap tests of indirect effects; Baron–Kenny and
+Zhao–Lynch–Chen classification.
+:::
+:::
+
+::: {.g-col-12 .g-col-md-6}
+::: {.example-card}
+### [5. A formative block and the bootstrap](ex5_formative.qmd)
+The ECSI model with a formative construct: outer weights, bootstrap standard errors,
+confidence intervals and a diagram with significance stars.
+:::
+:::
+
+::: {.g-col-12 .g-col-md-6}
+::: {.example-card}
+### [6. Missing data](ex6_missing.qmd)
+Multiple imputation and bootstrap with `plssem_mi`, tests on pooled estimates, and a
+comparison with complete-case analysis.
+:::
+:::
+
+:::
+
+New to `plssem`? Start with the [Get started](../getting-started.qmd) tutorial.

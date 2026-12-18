@@ -1,0 +1,53 @@
+---
+title: "predict"
+subtitle: "Fitted values and residuals after plssem and plssemc"
+---
+
+## Syntax
+
+{{< include _gen/plssem_postestimation/predict_syntax.md >}}
+
+## Description
+
+{{< include _gen/plssem_postestimation/predict_description.md >}}
+
+After `plssem` or `plssemc`, `predict` computes the fitted values and the residuals of
+the reflective indicators (measurement model) and of the endogenous latent variables
+(structural model), and stores them in new variables. It is not available after
+[`plssem_mi`](plssem_mi.qmd).
+
+## Options
+
+{{< include _gen/plssem_postestimation/predict_options.md >}}
+
+::: {.callout-note}
+The option details above are copied from the help file, which spells the two options
+`nooouter` and `nooinner`. The options are `noouter` and `noinner`, as in the syntax
+diagram.
+:::
+
+<!-- TODO(Sergio): fix the spelling `nooouter`/`nooinner` in the Options section of plssem_postestimation.sthlp and plssemc_postestimation.sthlp. -->
+
+## Stored results
+
+{{< include _gen/plssem_postestimation/predict_results.md >}}
+
+## Example
+
+From `help plssem postestimation`:
+
+```stata
+sysuse workout2, clear
+plssem (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)
+predict, xb residuals
+describe *_hat *_res
+```
+
+## See also
+
+[`plssem`](plssem.qmd) · [`plssemc`](plssemc.qmd) · [`estat`](estat.qmd)
+
+Source of this page:
+[`plssem_postestimation.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssem_postestimation.sthlp)
+and
+[`plssemc_postestimation.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssemc_postestimation.sthlp).

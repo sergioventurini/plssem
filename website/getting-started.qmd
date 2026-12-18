@@ -1,0 +1,95 @@
+---
+title: "Get started"
+subtitle: "One model, from estimation to assessment, in five minutes"
+---
+
+This tutorial assumes that `plssem` is [installed](installation.qmd). All the output
+below was produced by Stata 17 running the do-file
+[`gs_tutorial.do`](examples/do/gs_tutorial.do).
+
+## The data and the model
+
+The `workout2` dataset ships with `plssem`. It contains the answers of 246 people to a
+questionnaire on why they work out and on how they describe themselves; every item is
+measured on a six-point scale, and some answers are missing (see the `Obs` column
+below). We use eight items to measure three latent variables (constructs):
+
+| Latent variable | Indicators | Meaning |
+|---|---|---|
+| `Attractive` | `face sexy` | self-perceived attractiveness |
+| `Appearance` | `body appear attract` | working out to improve one's appearance |
+| `Muscle` | `muscle strength endur` | working out to build muscle |
+
+and the structural model *Attractive → Appearance → Muscle*.
+
+{{< include examples/_out/gs_tutorial-data.out.md >}}
+
+## Fitting the model
+
+A `plssem` command has two parts. The **measurement model** is a list of blocks in
+parentheses, one for each latent variable: `(LV > indicators)` for a reflective block,
+`(LV < indicators)` for a formative one. The **structural model** goes in the
+`structural()` option: each equation lists the dependent latent variable first, then its
+predictors, and equations are separated by commas.
+
+{{< include examples/_out/gs_tutorial-estimate.out.md >}}
+
+How to read the output:
+
+- **Header.** 189 observations are used: by default `plssem` drops the observations
+  with a missing value in any indicator. The algorithm converged in a few iterations
+  (the `Iteration` lines).
+- **Measurement model.** The standardized loadings of the indicators on their latent
+  variables, with three reliability measures for each block (Cronbach's alpha,
+  Dillon–Goldstein's rho and rho_A). All loadings are above 0.6, and all reliabilities
+  above 0.7.
+- **Discriminant validity.** The squared correlations between latent variables are
+  compared with each block's average variance extracted (AVE): here every AVE exceeds
+  the squared correlations in its row (the Fornell–Larcker criterion).
+- **Structural model.** The standardized path coefficients, with p-values in
+  parentheses (here computed without bootstrap; add `boot(#)` for bootstrap standard
+  errors), and the adjusted R-squared (`r2_a`) of each endogenous latent variable.
+
+The latent variable scores are saved as new variables named after the latent variables
+(`Attractive`, `Appearance`, `Muscle`), so they can be used in further analyses.
+
+## Drawing the model
+
+[`plssemplot`](reference/plssemplot.qmd) draws the path diagram of the fitted model.
+The diagram shows the (unadjusted) R-squared values.
+
+{{< include examples/_out/gs_tutorial-diagram.code.md >}}
+
+::: {.stata-graph}
+![Path diagram of the structural model drawn by `plssemplot, innermodel estimates`: Attractive points to Appearance (path coefficient .288), which points to Muscle (.464).](assets/examples/gs_innermodel.svg){fig-alt="Path diagram with three ovals, Attractive, Appearance and Muscle, connected by arrows labelled with the path coefficients .288 and .464; R-squared values are shown under Appearance and Muscle."}
+:::
+
+## Assessing discriminant validity
+
+After estimation, the [`estat`](reference/estat.qmd) subcommands assess the model.
+`estat htmt` computes the heterotrait-monotrait ratios of correlations, a commonly used
+alternative to the Fornell–Larcker criterion:
+
+{{< include examples/_out/gs_tutorial-htmt.out.md >}}
+
+All ratios are well below the thresholds usually suggested in the literature (0.85 or
+0.90).
+
+## An indirect effect
+
+`Attractive` affects `Muscle` only through `Appearance` in this model. `estat indirect`
+estimates the indirect effect and tests it with the Sobel test (add `boot(#)` for a
+bootstrap test):
+
+{{< include examples/_out/gs_tutorial-indirect.out.md >}}
+
+## Where to go next
+
+- [Example 2](examples/ex2_assessment.qmd) covers the other assessment statistics
+  (VIF, $f^2$, information criteria, fit measures, blindfolding).
+- [Example 4](examples/ex4_mediation.qmd) analyses mediation with bootstrap inference.
+- The [Reference](reference/index.qmd) documents every command and option.
+
+The complete do-file:
+
+{{< include examples/_out/gs_tutorial.code.md >}}

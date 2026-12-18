@@ -1,0 +1,87 @@
+---
+title: "plssem_mi and plssemc_mi"
+subtitle: "Multiple imputation and bootstrap inference for PLS-SEM and PLSc with incomplete data"
+---
+
+## Syntax
+
+{{< include _gen/plssem_mi/syntax.md >}}
+
+## Options
+
+{{< include _gen/plssem_mi/options_table.md >}}
+
+### Option details
+
+{{< include _gen/plssem_mi/options.md >}}
+
+## Description
+
+`plssem_mi` (PLS) and `plssemc_mi` (consistent PLS) fit a PLS-SEM model to data with
+missing values in the indicators. They work on the incomplete data in memory: the missing
+values are imputed internally by chained equations (predictive mean matching or Bayesian
+linear regression, as in the R package mice; @vanBuurenGroothuis2011), and multiple
+imputation is combined with the bootstrap in one of three ways, chosen with the required
+option `method()`:
+
+- **MI-Boot** (`method(miboot)`): impute the data *m* times, bootstrap each completed data
+  set, and pool with Rubin's rules [@Rubin1987];
+- **Boot-MI** (`method(bootmi)`): bootstrap the incomplete data, impute each bootstrap
+  sample *m* times and average the estimates; inference uses the distribution of the
+  averages [@SchomakerHeumann2018; @Brandetal2019; @BartlettHughes2020];
+- **weighted Boot-MI** (`method(wbootmi)`): Boot-MI with bootstrap replicates weighted by
+  the number of incomplete rows they contain.
+
+<!-- TODO(Sergio): the weighted Boot-MI is from Venturini, Mehmetoglu and Mittner (2026, working paper); it is cited in the remarks below as in plssem_mi.sthlp, but it is not listed in the bibliography until you confirm. -->
+
+The pooled loadings and path coefficients are posted in `e(b)` and `e(V)`, so `test`,
+`lincom` and `nlcom` work after estimation. [Example 6](../examples/ex6_missing.qmd)
+shows a complete analysis.
+
+::: {.callout-warning}
+`predict` and the `estat` subcommands are not available after `plssem_mi` and
+`plssemc_mi`. The path diagrams of [`plssemplot`](plssemplot.qmd) and
+[`plssem2excel`](plssem2excel.qmd) are.
+:::
+
+## Remarks
+
+### Imputation
+
+{{< include _gen/plssem_mi/remarks_imp.md >}}
+
+### MI-Boot
+
+{{< include _gen/plssem_mi/remarks_miboot.md >}}
+
+### Boot-MI and weighted Boot-MI
+
+{{< include _gen/plssem_mi/remarks_bootmi.md >}}
+
+### Admissibility
+
+{{< include _gen/plssem_mi/remarks_adm.md >}}
+
+### Latent variable scores
+
+{{< include _gen/plssem_mi/remarks_scores.md >}}
+
+## Stored results
+
+{{< include _gen/plssem_mi/results.md >}}
+
+## Examples
+
+These are the examples of the help file; [Example 6](../examples/ex6_missing.qmd) runs
+the first one, with output.
+
+{{< include _gen/plssem_mi/examples.md >}}
+
+## See also
+
+[`plssem`](plssem.qmd) · [`plssemc`](plssemc.qmd) · [`plssemplot`](plssemplot.qmd) ·
+[`plssem2excel`](plssem2excel.qmd)
+
+Source of this page:
+[`plssem_mi.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssem_mi.sthlp)
+(help file version 0.5.1, 13 Dec 2026).

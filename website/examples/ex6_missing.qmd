@@ -1,0 +1,68 @@
+---
+title: "Example 6: missing data and multiple imputation"
+subtitle: "plssem_mi with MI-Boot, compared with complete-case analysis"
+---
+
+**Goal.** Fit the ECSI model to data with missing values using multiple imputation
+combined with the bootstrap ([`plssem_mi`](../reference/plssem_mi.qmd)), test hypotheses
+on the pooled estimates, and compare with the complete-case fit.
+
+## Data
+
+We delete about 10% of the values of the indicators of `Expectation`, `Image` and
+`Value`, completely at random (the example of `help plssem_mi`, with a different seed).
+
+{{< include _out/ex6_missing-data.out.md >}}
+
+## MI-Boot
+
+With `method(miboot)` the data are imputed 10 times (`add(10)`), each completed data set
+is bootstrapped 200 times (`boot(200)`), and the results are pooled with Rubin's rules
+[@Rubin1987]. All indicators of the model are reflective here.
+
+{{< include _out/ex6_missing-miboot.out.md >}}
+
+- All 250 observations are used, and all 10 imputations gave converged fits.
+- The pooled table reports, for each parameter, the degrees of freedom and the fraction
+  of missing information (FMI). The FMI is essentially zero for the blocks without
+  missing values (`Satisfaction`, `Loyalty`, `Quality`) and reaches 0.21 for the paths
+  that involve `Expectation`.
+- Very large degrees of freedom (e.g. `1.0e+08`) arise when the between-imputation
+  variance is close to zero: the *t* reference distribution is then practically normal.
+
+## Tests on the pooled estimates
+
+The pooled estimates and their covariance matrix are posted in `e(b)` and `e(V)`, so
+Stata's `test`, `lincom` and `nlcom` can be used:
+
+{{< include _out/ex6_missing-tests.out.md >}}
+
+- The effects of `Image` and `Quality` on `Satisfaction` differ (chi-squared = 9.55,
+  p = 0.002).
+- The total effect of `Satisfaction` on `Loyalty`, direct plus through `Complaints`, is
+  0.527 (standard error 0.088).
+
+## For comparison: complete cases only
+
+{{< include _out/ex6_missing-listwise.out.md >}}
+
+- Dropping incomplete observations leaves only 90 of the 250 observations, although each
+  indicator misses only about 10% of its values.
+- Several estimates differ markedly from the MI-Boot ones, e.g. *Satisfaction → Loyalty*
+  (0.117 against 0.494) and *Image → Loyalty* (0.574 against 0.186). As the values were
+  deleted completely at random, the complete-case estimates are not biased in principle;
+  the differences mainly reflect the much larger sampling variability of a sample of 90.
+  This is a single simulated data set, so no general conclusion should be drawn from it.
+
+::: {.callout-note}
+`add(10)` and `boot(200)` keep the running time short. For
+published results use more imputations and bootstrap draws; the defaults are `add(30)`
+and `boot(500)`.
+:::
+
+## The do-file
+
+{{< include _out/ex6_missing.code.md >}}
+
+Download: [`ex6_missing.do`](do/ex6_missing.do) · full log:
+[`ex6_missing.out.txt`](do/ex6_missing.out.txt)

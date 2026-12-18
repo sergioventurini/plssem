@@ -1,0 +1,51 @@
+---
+title: "plssem2excel"
+subtitle: "Export the results of a PLS-SEM model to an Excel workbook"
+---
+
+## Syntax
+
+{{< include _gen/plssem2excel/syntax.md >}}
+
+## Options
+
+{{< include _gen/plssem2excel/options_table.md >}}
+
+{{< include _gen/plssem2excel/syntax_remarks.md >}}
+
+### Option details
+
+{{< include _gen/plssem2excel/options.md >}}
+
+## Description
+
+`plssem2excel` writes the results of the PLS-SEM model in memory to an `.xlsx` workbook
+with a fixed layout: a summary sheet (model specification, settings, fit and the path
+diagram), a measurement-model sheet and a structural-model sheet, plus optional sheets
+with descriptive statistics, latent variable scores and bootstrap replicates. Numbers are
+stored as numbers, with a note under each table on how its inference was obtained. In
+Stata's graphical interface the estimation commands end their output with an
+**Export results to Excel** link that runs `plssem2excel, dialog`.
+
+{{< include _gen/plssem2excel/description.md >}}
+
+## Remarks
+
+{{< include _gen/plssem2excel/remarks.md >}}
+
+## Stored results
+
+{{< include _gen/plssem2excel/results.md >}}
+
+## Examples
+
+{{< include _gen/plssem2excel/examples.md >}}
+
+## See also
+
+[`plssem`](plssem.qmd) · [`plssemc`](plssemc.qmd) · [`plssem_mi`](plssem_mi.qmd) ·
+[`plssemplot`](plssemplot.qmd) · [`estat`](estat.qmd)
+
+Source of this page:
+[`plssem2excel.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssem2excel.sthlp)
+(help file version 0.1.0, 18 Dec 2026).

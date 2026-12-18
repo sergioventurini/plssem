@@ -1,0 +1,42 @@
+---
+title: "lavaan2plssem"
+subtitle: "Translate a model written in lavaan syntax into a plssem command"
+---
+
+## Syntax
+
+{{< include _gen/lavaan2plssem/syntax.md >}}
+
+## Options
+
+{{< include _gen/lavaan2plssem/options_table.md >}}
+
+### Option details
+
+{{< include _gen/lavaan2plssem/options.md >}}
+
+## Description
+
+`lavaan2plssem` turns a model written in lavaan syntax (also used by cSEM), given in a text file or inline, into the equivalent `plssem` or `plssemc` command.
+
+{{< include _gen/lavaan2plssem/description.md >}}
+
+## Translation rules
+
+{{< include _gen/lavaan2plssem/rules.md >}}
+
+## Stored results
+
+{{< include _gen/lavaan2plssem/results.md >}}
+
+## Examples
+
+{{< include _gen/lavaan2plssem/examples.md >}}
+
+## See also
+
+[`plssem`](plssem.qmd) · [`plssemc`](plssemc.qmd) · [Translators](index.qmd#translators)
+
+Source of this page:
+[`lavaan2plssem.sthlp`](https://github.com/sergioventurini/plssem/blob/master/lavaan2plssem.sthlp)
+(help file version 0.1.0, 14 Dec 2026).
