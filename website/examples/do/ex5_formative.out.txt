@@ -1,0 +1,201 @@
+. * Example 5: a formative block and bootstrap inference (ECSI model)
+. * plssem website, https://sergioventurini.github.io/plssem/
+. clear all
+
+. version 17
+
+. set seed 12345
+
+. set linesize 130
+
+.
+. * --- chunk: estimate ---
+. * Quality is measured in a formative way (<), the other blocks in a reflective way (>)
+. sysuse ecsimobi, clear
+(European Customer Satisfaction Index (ECSI) adapted to the mobile phone market)
+
+. plssem (Expectation > CUEX1-CUEX3) (Satisfaction > CUSA1-CUSA3) (Complaints > CUSCO) ///
+>        (Loyalty > CUSL1-CUSL3) (Image > IMAG1-IMAG5) (Quality < PERQ1-PERQ7)        ///
+>        (Value > PERV1-PERV2),                                                       ///
+>        structural(Expectation Image, Quality Expectation, Value Expectation Quality, ///
+>                   Satisfaction Value Quality Image Expectation,                     ///
+>                   Complaints Satisfaction, Loyalty Complaints Satisfaction Image)   ///
+>        wscheme(path) boot(500) seed(12345) nodiscrimtable
+
+PLS-SEM --> Bootstrap replications (500)
+----+--- 1 ---+--- 2 ---+--- 3 ---+--- 4 ---+--- 5
+..................................................    50
+..................................................   100
+..................................................   150
+..................................................   200
+..................................................   250
+..................................................   300
+..................................................   350
+..................................................   400
+..................................................   450
+..................................................   500
+
+Iteration 1: outer weights rel. diff. = 3.15e+00
+Iteration 2: outer weights rel. diff. = 1.23e-01
+Iteration 3: outer weights rel. diff. = 7.18e-03
+Iteration 4: outer weights rel. diff. = 1.29e-03
+Iteration 5: outer weights rel. diff. = 7.90e-05
+Iteration 6: outer weights rel. diff. = 1.15e-05
+Iteration 7: outer weights rel. diff. = 1.12e-06
+Iteration 8: outer weights rel. diff. = 1.11e-07
+Iteration 9: outer weights rel. diff. = 1.59e-08
+
+Partial least squares SEM                       Number of obs       =     250
+                                                Average R-squared   =     0.39348
+                                                Average communality =     0.59767
+Weighting scheme: path                          Absolute GoF        =     0.47223
+Tolerance: 1.00e-07                             Relative GoF        =     0.48716
+Initialization: indsum                          Average redundancy  =     0.28579
+
+Measurement model - Standardized loadings
+-----------------------------------------------------------------------------------------------------------------------
+              |  Reflective:    Reflective:    Reflective:    Reflective:    Reflective:     Formative:    Reflective:
+              |  Expectation   Satisfaction     Complaints        Loyalty          Image        Quality          Value
+--------------+--------------------------------------------------------------------------------------------------------
+        CUEX1 |        0.770
+        CUEX2 |        0.684
+        CUEX3 |        0.616
+        CUSA1 |                       0.792
+        CUSA2 |                       0.848
+        CUSA3 |                       0.857
+        CUSCO |                                      1.000
+        CUSL1 |                                                     0.820
+        CUSL2 |                                                     0.202
+        CUSL3 |                                                     0.915
+        IMAG1 |                                                                    0.745
+        IMAG2 |                                                                    0.599
+        IMAG3 |                                                                    0.576
+        IMAG4 |                                                                    0.769
+        IMAG5 |                                                                    0.744
+        PERQ1 |                                                                                   0.841
+        PERQ2 |                                                                                   0.571
+        PERQ3 |                                                                                   0.789
+        PERQ4 |                                                                                   0.707
+        PERQ5 |                                                                                   0.704
+        PERQ6 |                                                                                   0.706
+        PERQ7 |                                                                                   0.851
+        PERV1 |                                                                                                  0.902
+        PERV2 |                                                                                                  0.940
+--------------+--------------------------------------------------------------------------------------------------------
+     Cronbach |        0.452          0.779          1.000          0.472          0.723                         0.824
+           DG |        0.733          0.871          1.000          0.722          0.819                         0.918
+        rho_A |        0.461          0.789          1.000          0.746          0.740          1.000          0.855
+-----------------------------------------------------------------------------------------------------------------------
+
+Structural model - Standardized path coefficients (Bootstrap)
+--------------------------------------------------------------------------------------------------------
+     Variable |  Expectation   Satisfaction     Complaints        Loyalty        Quality          Value
+--------------+-----------------------------------------------------------------------------------------
+  Expectation |                       0.052                                        0.557          0.039
+              |                     (0.287)                                      (0.000)        (0.616)
+ Satisfaction |                                      0.528          0.485
+              |                                    (0.000)        (0.000)
+   Complaints |                                                     0.067
+              |                                                   (0.245)
+        Image |        0.504          0.161                         0.196
+              |      (0.000)        (0.002)                       (0.014)
+      Quality |                       0.562                                                       0.579
+              |                     (0.000)                                                     (0.000)
+        Value |                       0.170
+              |                     (0.003)
+--------------+-----------------------------------------------------------------------------------------
+         r2_a |        0.251          0.694          0.276          0.450          0.307          0.357
+--------------------------------------------------------------------------------------------------------
+ p-values in parentheses
+
+.
+. * --- chunk: weights ---
+. * outer weights of the formative block, with their bootstrap standard errors
+. matrix ow = e(outerweights)
+
+. matrix se = e(ow_se)
+
+. matrix Q = ow["PERQ1".."PERQ7", "Formative:Quality"], se["PERQ1".."PERQ7", "Formative:Quality"]
+
+. matrix colnames Q = weight std_err
+
+. matrix list Q, format(%6.3f)
+
+Q[7,2]
+        Formative:  Formative:
+           weight     std_err
+PERQ1       0.341       0.077
+PERQ2       0.059       0.060
+PERQ3       0.192       0.062
+PERQ4       0.135       0.059
+PERQ5       0.099       0.064
+PERQ6       0.072       0.063
+PERQ7       0.367       0.067
+
+.
+. * --- chunk: ci ---
+. estat ci, type(percentile)
+
+Partial least squares (PLSc) SEM
+
+Confidence intervals for model's coefficients
+Standard error estimation method: bootstrap
+Confidence interval method: percentile
+Number of obs: 250
+
+Measurement model - Standardized loadings
+-------------------------------------------------------------------------
+                Effect | Coefficient   Std. err.    Lower CI    Upper CI
+-----------------------+-------------------------------------------------
+  Expectation -> CUEX1 |       0.770       0.052       0.645       0.848
+  Expectation -> CUEX2 |       0.684       0.091       0.474       0.816
+  Expectation -> CUEX3 |       0.616       0.074       0.459       0.747
+ Satisfaction -> CUSA1 |       0.792       0.030       0.729       0.842
+ Satisfaction -> CUSA2 |       0.848       0.022       0.801       0.886
+ Satisfaction -> CUSA3 |       0.857       0.016       0.824       0.886
+   Complaints -> CUSCO |       1.000       0.000       1.000       1.000
+      Loyalty -> CUSL1 |       0.820       0.042       0.716       0.884
+      Loyalty -> CUSL2 |       0.202       0.101      -0.010       0.387
+      Loyalty -> CUSL3 |       0.915       0.012       0.890       0.933
+        Image -> IMAG1 |       0.745       0.042       0.645       0.804
+        Image -> IMAG2 |       0.599       0.057       0.465       0.697
+        Image -> IMAG3 |       0.576       0.063       0.435       0.677
+        Image -> IMAG4 |       0.769       0.046       0.661       0.841
+        Image -> IMAG5 |       0.744       0.031       0.681       0.804
+      Quality <- PERQ1 |       0.841       0.035       0.761       0.895
+      Quality <- PERQ2 |       0.571       0.066       0.426       0.682
+      Quality <- PERQ3 |       0.789       0.045       0.688       0.862
+      Quality <- PERQ4 |       0.707       0.055       0.593       0.809
+      Quality <- PERQ5 |       0.704       0.060       0.571       0.805
+      Quality <- PERQ6 |       0.706       0.072       0.558       0.836
+      Quality <- PERQ7 |       0.851       0.032       0.776       0.900
+        Value -> PERV1 |       0.902       0.019       0.856       0.931
+        Value -> PERV2 |       0.940       0.007       0.924       0.952
+-------------------------------------------------------------------------
+ confidence level: 95%
+
+Structural model - Standardized path coefficients
+-------------------------------------------------------------------------------
+                      Effect | Coefficient   Std. err.    Lower CI    Upper CI
+-----------------------------+-------------------------------------------------
+        Image -> Expectation |       0.504       0.058       0.396       0.616
+ Expectation -> Satisfaction |       0.052       0.049      -0.053       0.138
+       Image -> Satisfaction |       0.161       0.052       0.080       0.274
+     Quality -> Satisfaction |       0.562       0.059       0.445       0.675
+       Value -> Satisfaction |       0.170       0.056       0.057       0.273
+  Satisfaction -> Complaints |       0.528       0.054       0.428       0.638
+     Satisfaction -> Loyalty |       0.485       0.088       0.286       0.633
+       Complaints -> Loyalty |       0.067       0.058      -0.040       0.191
+            Image -> Loyalty |       0.196       0.079       0.055       0.352
+      Expectation -> Quality |       0.557       0.054       0.456       0.668
+        Expectation -> Value |       0.039       0.078      -0.101       0.195
+            Quality -> Value |       0.579       0.078       0.412       0.714
+-------------------------------------------------------------------------------
+ confidence level: 95%
+
+.
+. * --- chunk: diagram ---
+. plssemplot, innermodel stars
+
+. graph export "../../assets/examples/ex5_innermodel.svg", replace
+file ../../assets/examples/ex5_innermodel.svg saved as SVG format
