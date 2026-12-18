@@ -2,6 +2,7 @@
 {* *! version 0.5.1  13Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
+{vieweralsosee "plssem2excel" "help plssem2excel"}{...}
 {viewerjumpto "Syntax" "plssem_mi##syntax"}{...}
 {viewerjumpto "Description" "plssem_mi##description"}{...}
 {viewerjumpto "Options" "plssem_mi##options"}{...}
@@ -87,6 +88,7 @@ for reflective (mode A) and {cmd:<} for formative (mode B) blocks.
 {synopt:{opt nostruct:table}}suppress the structural model table{p_end}
 {synopt:{opt loadp:val}}display the p-values of the loadings{p_end}
 {synopt:{opt stat:s}}summary statistics of the indicators (observed values){p_end}
+{synopt:{cmd:no}{cmdab:excel:link}}do not show the {bf:Export results to Excel} link at the end of the output; see {helpb plssem2excel}{p_end}
 {synoptline}
 {p 4 6 2}* {opt method()} is required.{p_end}
 {p 4 6 2}{opt binary()}, interaction terms, {opt missing()}, {opt k()}, {opt group()},
@@ -227,8 +229,8 @@ proportional to the loadings.
 {dlgtab:Reporting}
 
 {phang}
-{opt digits()}, {opt noheader}, {opt nomeastable}, {opt nostructtable} and
-{opt loadpval} are as in {helpb plssem}. {opt stats} displays summary
+{opt digits()}, {opt noheader}, {opt nomeastable}, {opt nostructtable},
+{opt loadpval} and {opt noexcellink} are as in {helpb plssem}. {opt stats} displays summary
 statistics of the observed values of the indicators, including the number of
 missing values.
 

@@ -32,6 +32,14 @@ program plssem, byable(onecall)
     else {
       Display, `old_options' `nostructural'
     }
+    // link to export the results to Excel [[SV 18Dec2026]]
+    if (`"`options'"' == "") local options `"`old_options'"'
+    local 0 `", `options'"'
+    capture syntax [, noHEADer noMEAStable noSTRUCTtable noEXCELlink * ]
+    if ((!_rc) & ("`excellink'" == "")) {
+      capture findfile plssem2excel.ado
+      if (!_rc) plssem2excel, showlink `header' `meastable' `structtable'
+    }
     exit
   }
   
@@ -73,7 +81,7 @@ program Estimate, eclass byable(recall) properties(mi)
     MAXiter(integer 100) MISsing(string) k(numlist integer >0 max=1) ///
     INIT(string) DIGits(integer 3) noHEADer noMEAStable noDISCRIMtable ///
     noSTRUCTtable LOADPval STATs GRoup(string) CORRelate(string) RAWsum ///
-    noSCale CONVcrit(string) ORDinal(varlist) ROBust(string) noCLeanup ]
+    noSCale CONVcrit(string) ORDinal(varlist) ROBust(string) noCLeanup noEXCELlink ]
   
   /* Options:
      --------
@@ -1271,6 +1279,8 @@ program Estimate, eclass byable(recall) properties(mi)
   ereturn local estat_cmd "plssem_estat"
   ereturn local cmdline "plssem `cmdline'"
   ereturn local cmd "plssem"
+  mata: st_local("plssem_id", plssem_xl_newid())
+  ereturn local plssem_id "`plssem_id'"
   if ("`boot'" == "") {
     ereturn local vce "ols"
   }
@@ -1420,6 +1430,12 @@ program Estimate, eclass byable(recall) properties(mi)
     display as error "equation by equation, ignoring the simultaneity"
   }
   
+  /* Link to export the results to Excel [[SV 18Dec2026]] */
+  if (("`excellink'" == "") & ("`group'" == "") & (!_by() | _bylastcall())) {
+    capture findfile plssem2excel.ado
+    if (!_rc) plssem2excel, showlink `header' `meastable' `structtable'
+  }
+
   /* Clean up */
   foreach var in `allstdindicators' {
     capture quietly drop `var'
@@ -1455,7 +1471,7 @@ program Compare, eclass sortpreserve
     MAXiter(integer 100) MISsing(string) k(numlist integer >0 max=1) ///
     INIT(string) DIGits(integer 3) noHEADer noMEAStable noDISCRIMtable ///
     noSTRUCTtable LOADPval STATs GRoup(string) CORRelate(string) RAWsum ///
-    noSCale CONVcrit(string) ORDinal(varlist) ROBust(string) noCLeanup ]
+    noSCale CONVcrit(string) ORDinal(varlist) ROBust(string) noCLeanup noEXCELlink ]
   
   /* Options:
      --------
@@ -2363,6 +2379,12 @@ program Compare, eclass sortpreserve
   }
   
   
+  /* Link to export the results to Excel [[SV 18Dec2026]] */
+  if ("`excellink'" == "") {
+    capture findfile plssem2excel.ado
+    if (!_rc) plssem2excel, showlink
+  }
+
   /* Return values */
   // nothing!
 end

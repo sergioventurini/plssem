@@ -32,7 +32,7 @@
 {synopt:{cmdab:in:nermodel}}path diagram of the structural (inner) model{p_end}
 {synopt:{cmdab:out:ermodel}}path diagram of the full model: latent variables and their indicators{p_end}
 {synopt:{opth st:ats(syntax##description_of_varlist:varname)}}produce the scatterplot matrix for the indicators of the selected
-	latent variables{p_end}
+ latent variables{p_end}
 {synopt:{cmdab:sc:ores}}produce the scatterplot matrix of the latent variables scores{p_end}
 {synopt:{cmdab:c:rossloadings}}plot the model's cross loadings{p_end}
 {synopt:{cmdab:l:oadings}}plot the model's outer loadings{p_end}
@@ -104,7 +104,7 @@ their indicators and the structural paths. See {help plssemplot##diagrams:Path d
 {opt plssemplot, outerweights} produces a diagram showing the evolution over time of the
 outer weights for the estimated  model. This diagram is useful for assessing convergence of
 the estimation algorithm.
- 
+
 {phang}
 {opt plssemplot, scores} provides the scatterplot matrix of the scores for the
 latent variables defined in the PLS-SEM model.

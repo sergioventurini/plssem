@@ -35,15 +35,15 @@ The following postestimation commands are of special interest after
 {p2coldent:Command}Description{p_end}
 {synoptline}
 {synopt:{helpb plssem postestimation##indirect:estat indirect}}estimation and
-	inference for indirect effects{p_end}
+ inference for indirect effects{p_end}
 {synopt:{helpb plssem postestimation##total:estat total}}decomposition of
-	total effects{p_end}
+ total effects{p_end}
 {synopt:{helpb plssem postestimation##mediate:estat mediate}}testing of
-	a mediation effect{p_end}
+ a mediation effect{p_end}
 {p2coldent:* {helpb plssem postestimation##vif:estat vif}}variance inflation
-	factors for the structural model equations sample{p_end}
+ factors for the structural model equations sample{p_end}
 {p2coldent:* {helpb plssem postestimation##unobshet:estat unobshet}}unobserved
-	heterogeneity assessment{p_end}
+ heterogeneity assessment{p_end}
 {synopt:{helpb plssem postestimation##htmt:estat htmt}}heterotrait-monotrait
   ratio of correlations for assessing discriminant validity{p_end}
 {synopt:{helpb plssem postestimation##ci:estat ci}}confidence intervals
@@ -308,7 +308,7 @@ computes the Q2 and q2 values ({help plssem_postestimation##Geisser1974:Geisser 
 predictive relevance. These measures are obtained by using the blindfolding procedure
 for a specified omission distance.
 
- 
+
 {marker options_estat}{...}
 {title:Options for estat}
 

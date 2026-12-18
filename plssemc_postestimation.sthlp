@@ -33,11 +33,11 @@ The following postestimation commands are of special interest after
 {p2coldent:Command}Description{p_end}
 {synoptline}
 {synopt:{helpb plssemc postestimation##indirect:estat indirect}}estimation and
-	inference for indirect effects{p_end}
+ inference for indirect effects{p_end}
 {synopt:{helpb plssemc postestimation##total:estat total}}decomposition of
-	total effects{p_end}
+ total effects{p_end}
 {p2coldent:* {helpb plssemc postestimation##vif:estat vif}}variance inflation
-	factors for the structural model equations sample{p_end}
+ factors for the structural model equations sample{p_end}
 {synopt:{helpb plssemc postestimation##htmt:estat htmt}}heterotrait-monotrait
   ratio of correlations for assessing discriminant validity{p_end}
 {synopt:{helpb plssemc postestimation##ci:estat ci}}confidence intervals
@@ -171,7 +171,7 @@ bootstrap results, the sub-option {cmd:seed(#)} can further be added. Confidence
 the level of confidence interval, the sub-option {cmd:level(#)} can be added. To change the
 number of decimals used to display the model estimates, you can change the default ({cmd:3})
 to any other value by adding the sub-option {cmd:digits(#)}.
- 
+
 {pstd}
 {cmd:estat total}
 produces the decomposition of the total effects into standardized direct and indirect effects.
@@ -220,7 +220,7 @@ computes the Q2 and q2 values ({help plssemc_postestimation##Geisser1974:Geisser
 predictive relevance. These measures are obtained by using the blindfolding procedure
 for a specified omission distance.
 
- 
+
 {marker options_estat}{...}
 {title:Options for estat}
 

@@ -7,7 +7,7 @@ d KW: SEM
 d
 d Requires: Stata version 17.0
 d
-d Distribution-Date: 20261214
+d Distribution-Date: 20261218
 d
 d Author: Sergio Venturini, Department of Economics and Social Sciences, Università Cattolica del Sacro Cuore, Cremona, Italy
 d Support: email sergio.venturini@unicatt.it
@@ -35,6 +35,8 @@ F plssem_mi.sthlp
 F plssem_postestimation.sthlp
 F plssem_p.ado
 F plssem.ado
+F plssem2excel.ado
+F plssem2excel.sthlp
 F plssem.pkg
 F plssem.sthlp
 F plssemc_estat.ado

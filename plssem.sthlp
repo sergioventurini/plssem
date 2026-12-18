@@ -4,6 +4,7 @@
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {vieweralsosee "sem2plssem" "help sem2plssem"}{...}
+{vieweralsosee "plssem2excel" "help plssem2excel"}{...}
 {viewerjumpto "Syntax" "plssem##syntax"}{...}
 {viewerjumpto "Description" "plssem##description"}{...}
 {viewerjumpto "Options" "plssem##options"}{...}
@@ -65,6 +66,7 @@ and P the number of latent variables in the model).
 {synopt:{cmd:no}{cmdab:discrim:table}}suppress display of discriminant validity table{p_end}
 {synopt:{cmd:no}{cmdab:struct:table}}suppress display of structural model estimates table{p_end}
 {synopt:{opt loadp:val}}show the outer loadings' p-values{p_end}
+{synopt:{cmd:no}{cmdab:excel:link}}do not show the {bf:Export results to Excel} link at the end of the output; see {helpb plssem2excel}{p_end}
 {synopt:{opt stat:s}}print a table of summary statistics for the indicators{p_end}
 {synopt:{opt gr:oup()}}perform multigroup analysis; see {help plssem##options:{it:Options}} for details{p_end}
 {synopt:{opt corr:elate()}}report the correlation among indicators, latent variables and cross loadings; see {help plssem##options:{it:Options}} for details{p_end}
@@ -141,7 +143,7 @@ often considered as an alternative to the commonly known covariance-based struct
 modeling (COV-SEM). {bf:plssem} is developed in line with the algorithm provided by 
 {help plssem##Wold1975:Wold (1975)} and {help plssem##Lohmoller1989:Lohmöller (1989)}. {bf:plssem} can be used for modeling the relationship 
 among single-item observed variables too and not only for latent variable modeling.
- 
+
 {pstd} The algorithm used to estimate a PLS-SEM model consists basically of three sequential stages
 of estimation (see {help plssem##Lohmoller1989:Lohmöller 1989}). In the first stage, latent variable scores are estimated for each
 case. Using these scores, in the second stage, measurement model parameters (weights/loadings)
@@ -206,12 +208,17 @@ suppresses discriminant validity assessment section of the output.
 
 {phang}{opt nomeastable}
 suppresses measurement model section of the output. 
- 
+
 {phang}{opt nostructtable}
 suppresses structural model section of the output. 
 
 {phang}{opt loadpval}
 shows the table of loadings' p-values. 
+
+{phang}{opt noexcellink}
+does not show the {bf:Export results to Excel} link at the end of the output
+(the link runs {helpb plssem2excel}; it is shown only in interactive sessions
+of Stata's graphical interface). 
 
 {phang}{opt stats}
 displays some summary statistics (mean, standard deviations, etc.) for the original

@@ -32,6 +32,14 @@ program plssemcmat, byable(onecall)
     else {
       Display_c_mat, `old_options' `nostructural'
     }
+    // link to export the results to Excel [[SV 18Dec2026]]
+    if (`"`options'"' == "") local options `"`old_options'"'
+    local 0 `", `options'"'
+    capture syntax [, noHEADer noMEAStable noSTRUCTtable noEXCELlink * ]
+    if ((!_rc) & ("`excellink'" == "")) {
+      capture findfile plssem2excel.ado
+      if (!_rc) plssem2excel, showlink `header' `meastable' `structtable'
+    }
     exit
   }
   
@@ -73,7 +81,7 @@ program Estimate_c_mat, eclass byable(recall)
     MAXiter(integer 100) MISsing(string) k(numlist integer >0 max=1) ///
     INIT(string) DIGits(integer 3) noHEADer noMEAStable noDISCRIMtable ///
     noSTRUCTtable LOADPval STATs GRoup(string) CORRelate(string) RAWsum ///
-    noSCale CONVcrit(string) ORDinal(varlist) ROBust(string) noCLeanup ]
+    noSCale CONVcrit(string) ORDinal(varlist) ROBust(string) noCLeanup noEXCELlink ]
   
   /* Options:
      --------
@@ -1099,6 +1107,9 @@ program Estimate_c_mat, eclass byable(recall)
   ereturn local estat_cmd "plssemc_estat"
   ereturn local cmdline "plssemc `cmdline'"
   ereturn local cmd "plssemc"
+  ereturn local cmd2 "plssemcmat"
+  mata: st_local("plssem_id", plssem_xl_newid())
+  ereturn local plssem_id "`plssem_id'"
   if ("`boot'" == "") {
     ereturn local vce "ols"
   }
@@ -1161,7 +1172,7 @@ program Estimate_c_mat, eclass byable(recall)
     ereturn matrix sqcorr = `sqcorr'
     ereturn matrix relcoef = `relcoef'
   }
-  ereturn matrix adj_meas = `adj_meas'
+  ereturn matrix adj_meas = `adj_meas', copy  // copy: adj_meas names the user's own matrix
   ereturn matrix cross_loadings_se = `xloadings_se'
   if ("`boot'" != "") {
     ereturn matrix cross_loadings_bs = `xloadings_bs'
@@ -1248,6 +1259,12 @@ program Estimate_c_mat, eclass byable(recall)
     display as error "equation by equation, ignoring the simultaneity"
   }
   
+  /* Link to export the results to Excel [[SV 18Dec2026]] */
+  if (("`excellink'" == "") & ("`group'" == "") & (!_by() | _bylastcall())) {
+    capture findfile plssem2excel.ado
+    if (!_rc) plssem2excel, showlink `header' `meastable' `structtable'
+  }
+
   /* Clean up */
   foreach var in `allstdindicators' {
     capture quietly drop `var'
@@ -1283,7 +1300,7 @@ program Compare_c_mat, eclass sortpreserve
     MAXiter(integer 100) MISsing(string) k(numlist integer >0 max=1) ///
     INIT(string) DIGits(integer 3) noHEADer noMEAStable noDISCRIMtable ///
     noSTRUCTtable LOADPval STATs GRoup(string) CORRelate(string) RAWsum ///
-    noSCale CONVcrit(string) ORDinal(varlist) ROBust(string) noCLeanup ]
+    noSCale CONVcrit(string) ORDinal(varlist) ROBust(string) noCLeanup noEXCELlink ]
   
   /* Options:
      --------
@@ -2201,6 +2218,12 @@ program Compare_c_mat, eclass sortpreserve
   }
   
   
+  /* Link to export the results to Excel [[SV 18Dec2026]] */
+  if ("`excellink'" == "") {
+    capture findfile plssem2excel.ado
+    if (!_rc) plssem2excel, showlink
+  }
+
   /* Return values */
   // nothing!
 end

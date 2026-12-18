@@ -41,7 +41,7 @@ program _plssem_mi_estimate, eclass
     ORDinal(varlist) noSCale RAWsum STATs noDOTs DIGits(integer 3) ///
     noHEADer noMEAStable noDISCRIMtable noSTRUCTtable LOADPval ///
     BINary(string) MISsing(string) k(string) GRoup(string) ///
-    CORRelate(string) MIOptions(string) MIDisplay noCLeanup ]
+    CORRelate(string) MIOptions(string) MIDisplay noCLeanup noEXCELlink ]
 
   /* Options:
      --------
@@ -444,6 +444,8 @@ program _plssem_mi_estimate, eclass
   mata: st_local("cmdl", strtrim(st_local("0")))
   ereturn local cmdline `"`cmdname' `cmdl'"'
   ereturn local cmd "`cmdname'"
+  mata: st_local("plssem_id", plssem_xl_newid())
+  ereturn local plssem_id "`plssem_id'"
 
   _plssem_mi_display, digits(`digits') `header' `meastable' ///
     `structtable' `loadpval' `stats'
@@ -455,12 +457,18 @@ program _plssem_mi_estimate, eclass
     display as error _skip(9) "the path coefficients are estimated by OLS " _continue
     display as error "equation by equation, ignoring the simultaneity"
   }
+
+  /* Link to export the results to Excel [[SV 18Dec2026]] */
+  if ("`excellink'" == "") {
+    capture findfile plssem2excel.ado
+    if (!_rc) plssem2excel, showlink `header' `meastable' `structtable'
+  }
 end
 
 program _plssem_mi_replay, eclass
   version 15.1
   syntax [, METhod(string) Level(cilevel) DIGits(integer 3) noHEADer ///
-    noMEAStable noDISCRIMtable noSTRUCTtable LOADPval STATs ]
+    noMEAStable noDISCRIMtable noSTRUCTtable LOADPval STATs noEXCELlink ]
 
   local method = strlower(strtrim("`method'"))
   local curmethod "`e(method)'"
@@ -521,10 +529,19 @@ program _plssem_mi_replay, eclass
       ereturn local method "`method'"
     }
     ereturn scalar level = `level'
+    // the results have changed: new identifier [[SV 18Dec2026]]
+    mata: st_local("plssem_id", plssem_xl_newid())
+    ereturn local plssem_id "`plssem_id'"
   }
 
   _plssem_mi_display, digits(`digits') `header' `meastable' `structtable' ///
     `loadpval' `stats'
+
+  /* Link to export the results to Excel [[SV 18Dec2026]] */
+  if (("`excellink'" == "") & !strpos(`"`e(cmdline)'"', "noexcel")) {
+    capture findfile plssem2excel.ado
+    if (!_rc) plssem2excel, showlink `header' `meastable' `structtable'
+  }
 end
 
 program _plssem_mi_display
