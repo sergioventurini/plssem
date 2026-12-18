@@ -392,8 +392,12 @@ program plssem2excel, rclass
       exit 608
     }
   }
-  capture noisily mata: plssem_xl_export()
+  capture noisily XLio
   local rc = _rc
+  if (!`rc') {
+    capture noisily mata: plssem_xl_export()
+    local rc = _rc
+  }
   if ((!`rc') & ("`picfile'" != "")) {
     PicSize `"`using'"' `"`picfile'"'
   }
@@ -473,4 +477,64 @@ program ShowLink
   if ("`id'" == "") exit
   display
   display as text `"{stata plssem2excel, dialog resultsid(`id'):Export results to Excel}"'
+end
+
+
+program XLio
+  /* Compiles plssem_xlio_do(), the only Mata code of plssem2excel that uses
+     Stata's xl() class; the routines in lplssem.mlib call xl() through it
+     (see plssem_xlio_*() in plssem_excel.mata).
+
+     Why it is compiled here, at run time: Mata code that mentions xl() is
+     tied to the build of xl() of the Stata that compiled it, so a library
+     built with Stata 17 that used xl() directly failed in Stata 18 and 19
+     (error 3021, "class compiled at different times"). Mata functions
+     defined inside an ado-file are private to it and cannot be called from
+     the library, so the code is written to a temporary do-file and run; it
+     is recompiled at every call (it takes a few milliseconds), so a stale
+     copy from an older version of this command is never used. */
+  version 15.1
+
+  tempname fh
+  tempfile src
+  capture mata: mata drop plssem_xlio_do()
+  quietly file open `fh' using `"`src'"', write text replace
+  file write `fh' `"version 15.1"' _n
+  file write `fh' `"mata:"' _n
+  file write `fh' `"transmorphic matrix plssem_xlio_do(string scalar m, transmorphic matrix a,"' _n
+  file write `fh' `"  transmorphic matrix b, transmorphic matrix c, transmorphic matrix d)"' _n
+  file write `fh' `"{"' _n
+  file write `fh' `"  external class xl scalar plssem_xlio_B"' _n
+  file write `fh' `"  if (m == "new") plssem_xlio_B = xl()"' _n
+  file write `fh' `"  else if (m == "get_sheets") return(plssem_xlio_B.get_sheets())"' _n
+  file write `fh' `"  else if (m == "close_book") {"' _n
+  file write `fh' `"    plssem_xlio_B.close_book()"' _n
+  file write `fh' `"    rmexternal("plssem_xlio_B")"' _n
+  file write `fh' `"  }"' _n
+  file write `fh' `"  else if (m == "load_book") plssem_xlio_B.load_book(a)"' _n
+  file write `fh' `"  else if (m == "set_mode") plssem_xlio_B.set_mode(a)"' _n
+  file write `fh' `"  else if (m == "add_sheet") plssem_xlio_B.add_sheet(a)"' _n
+  file write `fh' `"  else if (m == "delete_sheet") plssem_xlio_B.delete_sheet(a)"' _n
+  file write `fh' `"  else if (m == "set_sheet") plssem_xlio_B.set_sheet(a)"' _n
+  file write `fh' `"  else if (m == "create_book") plssem_xlio_B.create_book(a, b, c)"' _n
+  file write `fh' `"  else if (m == "put_string") plssem_xlio_B.put_string(a, b, c)"' _n
+  file write `fh' `"  else if (m == "put_number") plssem_xlio_B.put_number(a, b, c)"' _n
+  file write `fh' `"  else if (m == "put_picture") plssem_xlio_B.put_picture(a, b, c)"' _n
+  file write `fh' `"  else if (m == "set_number_format") plssem_xlio_B.set_number_format(a, b, c)"' _n
+  file write `fh' `"  else if (m == "set_font_bold") plssem_xlio_B.set_font_bold(a, b, c)"' _n
+  file write `fh' `"  else if (m == "set_font_italic") plssem_xlio_B.set_font_italic(a, b, c)"' _n
+  file write `fh' `"  else if (m == "set_horizontal_align") plssem_xlio_B.set_horizontal_align(a, b, c)"' _n
+  file write `fh' `"  else if (m == "set_top_border") plssem_xlio_B.set_top_border(a, b, c)"' _n
+  file write `fh' `"  else if (m == "set_bottom_border") plssem_xlio_B.set_bottom_border(a, b, c)"' _n
+  file write `fh' `"  else if (m == "set_left_border") plssem_xlio_B.set_left_border(a, b, c)"' _n
+  file write `fh' `"  else if (m == "set_right_border") plssem_xlio_B.set_right_border(a, b, c)"' _n
+  file write `fh' `"  else if (m == "set_column_width") plssem_xlio_B.set_column_width(a, b, c)"' _n
+  file write `fh' `"  else if (m == "set_font") plssem_xlio_B.set_font(a, b, c, d)"' _n
+  file write `fh' `"  else if (m == "set_fill_pattern") plssem_xlio_B.set_fill_pattern(a, b, c, d)"' _n
+  file write `fh' `"  else _error(3498, "plssem_xlio_do(): unknown method " + m)"' _n
+  file write `fh' `"  return(J(0, 0, .))"' _n
+  file write `fh' `"}"' _n
+  file write `fh' `"end"' _n
+  file close `fh'
+  quietly run `"`src'"'
 end
