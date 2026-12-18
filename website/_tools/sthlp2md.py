@@ -123,10 +123,15 @@ class Gen:
                 j = i
                 while j < len(blocks) and blocks[j].kind in ("synopt", "p2coldent", "syntab", "group"):
                     j += 1
-                is_results = any(x.kind == "group" for x in blocks[i:j])
-                out.append(self.table(self.rows_from(blocks[i:j]),
-                                      "results-table" if is_results else "opt-table", self.stem,
-                                      ("Result", "Description") if is_results else ("Option", "Description")))
+                run = blocks[i:j]
+                is_results = any(x.kind == "group" for x in run)
+                head = ("Result", "Description") if is_results else ("Option", "Description")
+                if run[0].kind == "p2coldent" and "{" not in run[0].col1:
+                    # '{p2coldent :Command}Description' is a header row
+                    head = (run[0].col1.strip(), re.sub(r"\{p_end\}", "", run[0].text).strip())
+                    run = run[1:]
+                out.append(self.table(self.rows_from(run),
+                                      "results-table" if is_results else "opt-table", self.stem, head))
                 i = j
                 continue
             if b.kind == "p2col":
@@ -296,7 +301,7 @@ class Gen:
         sec = {m or slug(t): (t, bl) for t, m, bl in self.secs}
         # commands table
         t, bl = sec["description"]
-        self.out["commands_table"] = self.render_flow(bl)
+        self.out["commands_table"] = self.render_flow(bl).replace("opt-table", "cmd-table")
         # option paragraphs: name -> [(subs mentioned, smcl text)]
         opt_par = {}
         for b in sec["options_estat"][1]:

@@ -1,0 +1,74 @@
+/*-- scss:defaults --*/
+// plssem website palette, dark mode (CLAUDE.md, Section 8).
+// The navbar keeps the petrol background of the light mode (white text on the
+// dark-mode primary #5FB3B3 would fail the contrast check).
+$pal-primary:       #5FB3B3;  // teal
+$pal-accent:        #E3B341;  // mustard
+$pal-link-hover:    #E3B341;
+$pal-background:    #0F1A1C;
+$pal-surface:       #18272A;
+$pal-body-text:     #E4EBEA;
+$pal-muted:         #93A5A7;
+$pal-border:        #2C3E41;
+$pal-link:          #5FB3B3;
+$pal-navbar-bg:     #14505C;
+$pal-navbar-fg:     #FFFFFF;
+$pal-navbar-accent: #E3B341;
+
+$primary:   $pal-primary;
+$secondary: $pal-muted;
+$success:   #6FBF95;
+$info:      $pal-primary;
+$warning:   $pal-accent;
+$danger:    #E58C8C;
+$light:     $pal-surface;
+$dark:      $pal-body-text;
+
+$body-bg:           $pal-background;
+$body-color:        $pal-body-text;
+$text-muted:        $pal-muted;
+$border-color:      $pal-border;
+$link-color:        $pal-link;
+$link-hover-color:  $pal-link-hover;
+$link-decoration:   none;
+$link-hover-decoration: underline;
+
+$navbar-bg:         $pal-navbar-bg;
+$navbar-fg:         $pal-navbar-fg;
+$navbar-hl:         $pal-navbar-fg;
+$footer-bg:         $pal-surface;
+$footer-fg:         $pal-muted;
+$sidebar-bg:        $pal-background;
+$toc-color:         $pal-muted;
+
+$code-bg:           $pal-surface;
+$code-color:        $pal-primary;
+$code-block-bg:     $pal-surface;
+$code-block-border-left: $pal-primary;
+$code-block-border-left-style: solid;
+$code-block-border-left-size: 3px;
+
+$callout-color-note:      $pal-primary;
+$callout-color-tip:       #6FBF95;
+$callout-color-warning:   $pal-accent;
+$callout-color-important: #E58C8C;
+$callout-color-caution:   $pal-accent;
+
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+$font-family-monospace:  ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+$headings-color:         $pal-primary;
+$headings-font-weight:   600;
+
+/*-- scss:rules --*/
+// palette as CSS custom properties, used by styles.css
+:root {
+  --pal-primary: #{$pal-primary};
+  --pal-accent: #{$pal-accent};
+  --pal-link-hover: #{$pal-link-hover};
+  --pal-background: #{$pal-background};
+  --pal-surface: #{$pal-surface};
+  --pal-body-text: #{$pal-body-text};
+  --pal-muted: #{$pal-muted};
+  --pal-border: #{$pal-border};
+  --pal-navbar-accent: #{$pal-navbar-accent};
+}

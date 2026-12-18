@@ -292,7 +292,7 @@ def blocks(text):
                 remainder = line[j + 1:]
                 if name in ("synopt", "p2coldent", "p2col") and not re.match(r"^\d", rest):
                     cur = Block(name)
-                    cur.col1 = rest
+                    cur.col1 = rest[1:] if rest.startswith(":") else rest  # '{synopt :x}' 
                     cur.text = remainder
                 elif name == "p2col":  # group label: {p2col 5 24 28 2: Scalars}
                     cur = Block("group", text=rest.split(":", 1)[-1].strip())

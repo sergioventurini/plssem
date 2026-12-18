@@ -673,10 +673,9 @@
       "options": [
         "Command",
         "estat",
-        ":Command",
-        ":predict",
-        ":xb",
-        ":residuals"
+        "predict",
+        "xb",
+        "residuals"
       ],
       "stored_results": [
         "r(indirect)",
@@ -875,10 +874,9 @@
       "options": [
         "Command",
         "estat",
-        ":Command",
-        ":predict",
-        ":xb",
-        ":residuals"
+        "predict",
+        "xb",
+        "residuals"
       ],
       "stored_results": [
         "e(level)",

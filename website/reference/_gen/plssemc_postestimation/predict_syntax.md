@@ -9,8 +9,8 @@
 <thead><tr><th>Statistic</th><th>Description</th></tr></thead>
 <tbody>
 <tr class="opt-group"><th colspan="2" scope="colgroup">:Main</th></tr>
-<tr><td class="opt">:<code>xb</code></td><td>linear predictions</td></tr>
-<tr><td class="opt">:<code><u>res</u>iduals</code></td><td>residuals</td></tr>
+<tr><td class="opt"><code>xb</code></td><td>linear predictions</td></tr>
+<tr><td class="opt"><code><u>res</u>iduals</code></td><td>residuals</td></tr>
 </tbody>
 </table>
 ```

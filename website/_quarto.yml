@@ -1,0 +1,98 @@
+project:
+  type: website
+  output-dir: ../docs
+  render:
+    - "*.qmd"
+    - "reference/*.qmd"
+    - "examples/*.qmd"
+  resources:
+    - "examples/do/*.do"
+    - "examples/do/*.out.txt"
+
+website:
+  title: "plssem"
+  description: "Partial least squares structural equation modelling (PLS-SEM) and consistent PLS in Stata"
+  site-url: https://sergioventurini.github.io/plssem/
+  repo-url: https://github.com/sergioventurini/plssem
+  repo-subdir: website
+  repo-branch: master
+  repo-actions: [issue, source]
+  search: true
+  page-navigation: true
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: installation.qmd
+        text: Install
+      - href: getting-started.qmd
+        text: Get started
+      - href: reference/index.qmd
+        text: Reference
+      - href: examples/index.qmd
+        text: Examples
+      - href: references.qmd
+        text: References
+      - href: news.qmd
+        text: News
+    right:
+      - icon: github
+        href: https://github.com/sergioventurini/plssem
+        aria-label: plssem on GitHub
+  sidebar:
+    - id: reference
+      title: Reference
+      style: docked
+      contents:
+        - reference/index.qmd
+        - section: Estimation
+          contents:
+            - reference/plssem.qmd
+            - reference/plssemc.qmd
+            - reference/plssem_mi.qmd
+        - section: Postestimation
+          contents:
+            - reference/estat.qmd
+            - reference/predict.qmd
+            - reference/plssemplot.qmd
+            - reference/plssem2excel.qmd
+        - section: Translators
+          contents:
+            - reference/sem2plssem.qmd
+            - reference/lavaan2plssem.qmd
+            - reference/csem2plssem.qmd
+            - reference/smartpls2plssem.qmd
+    - id: examples
+      title: Examples
+      style: docked
+      contents:
+        - examples/index.qmd
+        - examples/ex1_basic.qmd
+        - examples/ex2_assessment.qmd
+        - examples/ex3_plsc.qmd
+        - examples/ex4_mediation.qmd
+        - examples/ex5_formative.qmd
+        - examples/ex6_missing.qmd
+  page-footer:
+    left: "© Sergio Venturini · plssem is open-source software (GPL-3)"
+    right:
+      - icon: github
+        href: https://github.com/sergioventurini/plssem
+        aria-label: plssem on GitHub
+
+format:
+  html:
+    theme:
+      light: [flatly, theme-light.scss]   # flatly only for layout; all colours overridden
+      dark: [flatly, theme-dark.scss]
+    css: styles.css
+    toc: true
+    code-copy: true
+    code-overflow: wrap
+    highlight-style: github
+    smooth-scroll: true
+    link-external-newwindow: true
+    anchor-sections: true
+
+bibliography: references.bib
+csl: apa.csl

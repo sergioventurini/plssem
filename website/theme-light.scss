@@ -1,0 +1,73 @@
+/*-- scss:defaults --*/
+// plssem website palette, light mode (CLAUDE.md, Section 8).
+// Change colours only here and in theme-dark.scss.
+$pal-primary:       #14505C;  // deep petrol
+$pal-accent:        #B8860B;  // mustard (decorative: underlines, borders)
+$pal-link-hover:    #936B09;  // mustard darkened 20% (lightness) for 4.5:1 on the background
+$pal-background:    #F6F8F7;  // cool off-white
+$pal-surface:       #E9EFEE;
+$pal-body-text:     #1B1F23;
+$pal-muted:         #5B6B6E;
+$pal-border:        #C9D3D2;
+$pal-link:          #14505C;
+$pal-navbar-bg:     #14505C;
+$pal-navbar-fg:     #FFFFFF;
+$pal-navbar-accent: #C38E0C;  // mustard lightened 6% for 3:1 on the navbar
+
+$primary:   $pal-primary;
+$secondary: $pal-muted;
+$success:   #2E6B4F;
+$info:      $pal-primary;
+$warning:   $pal-accent;
+$danger:    #9B2C2C;
+$light:     $pal-surface;
+$dark:      $pal-body-text;
+
+$body-bg:           $pal-background;
+$body-color:        $pal-body-text;
+$text-muted:        $pal-muted;
+$border-color:      $pal-border;
+$link-color:        $pal-link;
+$link-hover-color:  $pal-link-hover;
+$link-decoration:   none;
+$link-hover-decoration: underline;
+
+$navbar-bg:         $pal-navbar-bg;
+$navbar-fg:         $pal-navbar-fg;
+$navbar-hl:         $pal-navbar-fg;
+$footer-bg:         $pal-surface;
+$footer-fg:         $pal-muted;
+$sidebar-bg:        $pal-background;
+$toc-color:         $pal-muted;
+
+$code-bg:           $pal-surface;
+$code-color:        $pal-primary;
+$code-block-bg:     $pal-surface;
+$code-block-border-left: $pal-primary;
+$code-block-border-left-style: solid;
+$code-block-border-left-size: 3px;
+
+$callout-color-note:      $pal-primary;
+$callout-color-tip:       #2E6B4F;
+$callout-color-warning:   $pal-accent;
+$callout-color-important: #9B2C2C;
+$callout-color-caution:   $pal-accent;
+
+$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+$font-family-monospace:  ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+$headings-color:         $pal-primary;
+$headings-font-weight:   600;
+
+/*-- scss:rules --*/
+// palette as CSS custom properties, used by styles.css
+:root {
+  --pal-primary: #{$pal-primary};
+  --pal-accent: #{$pal-accent};
+  --pal-link-hover: #{$pal-link-hover};
+  --pal-background: #{$pal-background};
+  --pal-surface: #{$pal-surface};
+  --pal-body-text: #{$pal-body-text};
+  --pal-muted: #{$pal-muted};
+  --pal-border: #{$pal-border};
+  --pal-navbar-accent: #{$pal-navbar-accent};
+}

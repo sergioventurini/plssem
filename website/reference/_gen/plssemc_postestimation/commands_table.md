@@ -3,10 +3,9 @@
 The following postestimation commands are of special interest after <code>plssemc</code>:
 
 ```{=html}
-<table class="table table-sm opt-table" data-cmd="plssemc_postestimation">
-<thead><tr><th>Option</th><th>Description</th></tr></thead>
+<table class="table table-sm cmd-table" data-cmd="plssemc_postestimation">
+<thead><tr><th>Command</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td class="opt"><code>Command</code></td><td>Description</td></tr>
 <tr><td class="opt"><a href="#estat-indirect"><code>estat indirect</code></a></td><td>estimation and inference for indirect effects</td></tr>
 <tr><td class="opt"><a href="#estat-total"><code>estat total</code></a></td><td>decomposition of total effects</td></tr>
 <tr><td class="opt"><span class="req" title="required">*</span> <a href="#estat-vif"><code>estat vif</code></a></td><td>variance inflation factors for the structural model equations sample</td></tr>
@@ -25,11 +24,10 @@ The following postestimation commands are of special interest after <code>plssem
 The following standard postestimation commands are also available:
 
 ```{=html}
-<table class="table table-sm opt-table" data-cmd="plssemc_postestimation">
-<thead><tr><th>Option</th><th>Description</th></tr></thead>
+<table class="table table-sm cmd-table" data-cmd="plssemc_postestimation">
+<thead><tr><th>Command</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td class="opt"><code>:Command</code></td><td>Description</td></tr>
-<tr><td class="opt">:<a href="predict.html"><code>predict</code></a></td><td>fitted values and residuals</td></tr>
+<tr><td class="opt"><a href="predict.html"><code>predict</code></a></td><td>fitted values and residuals</td></tr>
 </tbody>
 </table>
 ```
