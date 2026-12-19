@@ -1,6 +1,7 @@
 project:
   type: website
-  output-dir: ../docs
+  output-dir: _site            # mirrored into ../docs by _tools/publish_docs.py
+  post-render: python3 _tools/publish_docs.py
   render:
     - "*.qmd"
     - "reference/*.qmd"
@@ -93,6 +94,9 @@ format:
     smooth-scroll: true
     link-external-newwindow: true
     anchor-sections: true
+    html-table-processing: none       # keep the generated option tables verbatim
+    syntax-definitions:
+      - assets/stata.xml
 
 bibliography: references.bib
 csl: apa.csl

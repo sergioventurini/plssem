@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE language SYSTEM "language.dtd">
+<!-- Minimal Stata syntax definition for the plssem website (used by Pandoc's
+     highlighter through syntax-definitions in _quarto.yml). -->
+<language name="Stata" section="Scientific" version="1" kateversion="5.0"
+          extensions="*.do;*.ado" casesensitive="1" author="plssem website" license="GPL-3">
+  <highlighting>
+    <list name="commands">
+      <item>plssem</item><item>plssemc</item><item>plssemmat</item><item>plssemcmat</item>
+      <item>plssem_mi</item><item>plssemc_mi</item><item>plssemplot</item><item>plssem2excel</item>
+      <item>sem2plssem</item><item>lavaan2plssem</item><item>csem2plssem</item><item>smartpls2plssem</item>
+      <item>estat</item><item>predict</item>
+      <item>sysuse</item><item>use</item><item>webuse</item><item>save</item><item>clear</item>
+      <item>generate</item><item>gen</item><item>replace</item><item>drop</item><item>keep</item>
+      <item>foreach</item><item>forvalues</item><item>while</item><item>if</item><item>else</item>
+      <item>in</item><item>of</item><item>varlist</item><item>quietly</item><item>noisily</item><item>capture</item>
+      <item>set</item><item>version</item><item>matrix</item><item>list</item><item>display</item>
+      <item>summarize</item><item>codebook</item><item>describe</item><item>test</item><item>lincom</item>
+      <item>nlcom</item><item>misstable</item><item>graph</item><item>export</item><item>net</item>
+      <item>install</item><item>ado</item><item>update</item><item>uninstall</item><item>which</item>
+      <item>github</item><item>ssc</item><item>do</item><item>log</item><item>using</item>
+      <item>import</item><item>delimited</item><item>mvdecode</item><item>estimates</item><item>store</item>
+      <item>preserve</item><item>restore</item><item>local</item><item>global</item><item>by</item>
+      <item>bysort</item><item>sort</item><item>count</item><item>tabulate</item><item>regress</item>
+      <item>exit</item><item>mata</item><item>end</item>
+    </list>
+    <contexts>
+      <context name="Normal" attribute="Normal Text" lineEndContext="#stay">
+        <DetectChar char="*" attribute="Comment" context="LineComment" firstNonSpace="true"/>
+        <StringDetect String="///" attribute="Comment" context="LineComment"/>
+        <Detect2Chars char="/" char1="/" attribute="Comment" context="LineComment"/>
+        <Detect2Chars char="/" char1="*" attribute="Comment" context="BlockComment" beginRegion="Comment"/>
+        <Detect2Chars char="`" char1="&quot;" attribute="String" context="CompoundString"/>
+        <DetectChar char="&quot;" attribute="String" context="String"/>
+        <RegExpr String="`[A-Za-z0-9_]+'" attribute="Variable" context="#stay"/>
+        <RegExpr String="\$\{?[A-Za-z_][A-Za-z0-9_]*\}?" attribute="Variable" context="#stay"/>
+        <keyword String="commands" attribute="Keyword" context="#stay"/>
+        <Float attribute="Number" context="#stay"/>
+        <Int attribute="Number" context="#stay"/>
+      </context>
+      <context name="LineComment" attribute="Comment" lineEndContext="#pop"/>
+      <context name="BlockComment" attribute="Comment" lineEndContext="#stay">
+        <Detect2Chars char="*" char1="/" attribute="Comment" context="#pop" endRegion="Comment"/>
+      </context>
+      <context name="String" attribute="String" lineEndContext="#pop">
+        <DetectChar char="&quot;" attribute="String" context="#pop"/>
+      </context>
+      <context name="CompoundString" attribute="String" lineEndContext="#pop">
+        <Detect2Chars char="&quot;" char1="'" attribute="String" context="#pop"/>
+      </context>
+    </contexts>
+    <itemDatas>
+      <itemData name="Normal Text" defStyleNum="dsNormal"/>
+      <itemData name="Keyword" defStyleNum="dsKeyword"/>
+      <itemData name="Comment" defStyleNum="dsComment"/>
+      <itemData name="String" defStyleNum="dsString"/>
+      <itemData name="Variable" defStyleNum="dsVariable"/>
+      <itemData name="Number" defStyleNum="dsDecVal"/>
+    </itemDatas>
+  </highlighting>
+  <general>
+    <comments>
+      <comment name="singleLine" start="//"/>
+      <comment name="multiLine" start="/*" end="*/"/>
+    </comments>
+    <keywords casesensitive="1"/>
+  </general>
+</language>

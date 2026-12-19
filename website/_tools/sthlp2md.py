@@ -96,9 +96,8 @@ class Gen:
                 no = ""
                 if c1.startswith("[{cmd:no}]"):
                     no, c1 = "[<code>no</code>]", c1[len("[{cmd:no}]"):]
-                col1 = self.html.render(c1)
-                if "<code>" not in col1 and "<a " not in col1:
-                    col1 = "<code>" + col1 + "</code>"
+                # one code span for the whole cell (no gaps around italic arguments)
+                col1 = "<code>" + self.html.render(c1, in_code=True) + "</code>"
                 desc = self.html.render(r[2]).strip()
                 desc = re.sub(r"\s*\n\s*", " ", desc)
                 out.append(f'<tr><td class="opt">{star}{no}{col1}</td><td>{desc}</td></tr>')
