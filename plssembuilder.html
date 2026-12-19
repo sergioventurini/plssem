@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  plssembuilder.html — page template of the plssembuilder Stata command (plssem package)
+  version 15.1 (minimum Stata version of the package)
+
+  Draw a PLS-SEM model and save it as data (JSON, format "plssembuilder" version 1,
+  see the appendix of help plssembuilder). Estimate writes the model to the
+  Downloads folder as a request (plssem_<session>_estimate.json): plssembuilder,
+  waiting in Stata, reads it, validates it, writes the plssem/plssemc command itself
+  and runs it. Save model saves the model file only. Nothing executable leaves
+  this page.
+
+  Stata fills in the block between the lines @@DATA_BEGIN@@ and @@DATA_END@@ in the
+  script (variables of the dataset in memory, session id, initial model). Opened
+  by itself the page runs in demo mode with the variables of ecsimobi.
+
+  Self-contained: no external libraries, fonts or network requests.
+  Script sections: 1 data from Stata, 2 constants and state, 3 model file
+  (read/write), 4 geometry, 5 automatic sides and auto-layout, 6 drawing,
+  7 panels, 8 command and checks, 9 editing operations, 10 canvas interaction,
+  11 files, 12 keyboard and start-up.
+-->
+<head>
+<meta charset="utf-8">
+<title>plssembuilder</title>
+<style>
+  :root {
+    --bg: #f3f4f6;
+    --panel: #ffffff;
+    --border: #d4d7dd;
+    --text: #1f2328;
+    --muted: #6a717c;
+    --accent: #1f5fa8;        /* selection, primary buttons */
+    --accent-soft: #e6eefa;
+    --warn: #9a6700;
+    --warn-soft: #fff6dc;
+    --err: #b42318;
+    --err-soft: #fdecea;
+    --ok: #1a7f37;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font: 13px/1.35 var(--sans); color: var(--text); background: var(--bg);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    grid-template-columns: 230px minmax(0, 1fr) 290px;
+    grid-template-areas:
+      "toolbar toolbar toolbar"
+      "vars    canvas  props"
+      "cmd     cmd     cmd"
+      "status  status  status";
+  }
+  [hidden] { display: none !important; }
+
+  /* ---------------- toolbar ---------------- */
+  /* two rows of buttons; the second starts under the first button (New) */
+  #toolbar {
+    grid-area: toolbar; display: grid; grid-template-columns: auto 1fr; column-gap: 14px; row-gap: 4px;
+    align-items: center; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  #toolbar .row { grid-column: 2; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  #toolbar .brand { grid-column: 1; grid-row: 1; font-weight: 600; letter-spacing: .2px; }
+  #toolbar .brand span { color: var(--muted); font-weight: 400; }
+  .sep { width: 1px; height: 22px; background: var(--border); margin: 0 6px; }
+  button {
+    font: inherit; color: var(--text); background: #fff; border: 1px solid var(--border);
+    border-radius: 5px; padding: 4px 10px; cursor: pointer; white-space: nowrap;
+  }
+  button:hover { background: #f6f7f9; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: #1a5191; }
+  button.active { background: var(--accent-soft); border-color: #b9cff0; color: var(--accent); }
+  button:disabled { color: #a8adb5; cursor: default; background: #fff; }
+  button .k { color: var(--muted); font-size: 11px; margin-left: 4px; }
+  button.primary .k { color: #cfe0f5; }
+  .spacer { flex: 1; }
+  .menuwrap { position: relative; }
+  .menu {
+    position: absolute; top: 100%; left: 0; margin-top: 4px; z-index: 20; background: #fff;
+    border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.12);
+    padding: 4px 0; min-width: 210px;
+  }
+  .menu div { padding: 5px 12px; cursor: pointer; }
+  .menu div:hover { background: var(--accent-soft); }
+  .menu hr { border: 0; border-top: 1px solid #eceef1; margin: 4px 0; }
+
+  /* ---------------- panels ---------------- */
+  aside { background: var(--panel); overflow: auto; }
+  #vars  { grid-area: vars;  border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+  #props { grid-area: props; border-left: 1px solid var(--border); }
+  h2 {
+    font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted);
+    margin: 0; padding: 10px 12px 6px; font-weight: 600;
+  }
+  h2 .sub { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .section { border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .muted { color: var(--muted); }
+
+  /* variable list */
+  .search { margin: 0 12px 6px; }
+  .search input {
+    width: 100%; font: inherit; padding: 5px 8px; border: 1px solid var(--border); border-radius: 5px;
+  }
+  .filters { display: flex; gap: 10px; padding: 0 12px 6px; color: var(--muted); font-size: 12px; }
+  #varlist { list-style: none; margin: 0; padding: 0 0 8px; overflow: auto; flex: 1; user-select: none; }
+  #varlist li {
+    display: flex; align-items: center; gap: 6px; padding: 3px 12px; cursor: grab;
+    border-left: 3px solid transparent;
+  }
+  #varlist li:hover { background: #f6f7f9; }
+  #varlist li.sel { background: var(--accent-soft); border-left-color: var(--accent); }
+  #varlist .vn { font-family: var(--mono); font-size: 12px; }
+  #varlist .vl { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  #varlist .used .vn { color: var(--muted); }
+  #varlist .str { cursor: not-allowed; }
+  .tag {
+    font-size: 10.5px; color: var(--muted); border: 1px solid var(--border); border-radius: 9px;
+    padding: 0 6px; white-space: nowrap; max-width: 110px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hint { color: var(--muted); font-size: 12px; padding: 4px 12px 10px; }
+  #varlist .none { color: var(--muted); cursor: default; padding: 8px 12px; }
+
+  /* properties */
+  .field { padding: 4px 12px; display: grid; grid-template-columns: 92px 1fr; align-items: center; gap: 6px; }
+  .field label { color: var(--muted); }
+  .field input[type=text], .field input[type=number], .field select {
+    font: inherit; padding: 4px 6px; border: 1px solid var(--border); border-radius: 5px; width: 100%; min-width: 0;
+  }
+  .field input.mono { font-family: var(--mono); font-size: 12px; }
+  input.bad { border-color: var(--err) !important; background: var(--err-soft); }
+  .err { color: var(--err); font-size: 11.5px; padding: 0 12px 4px; }
+  .err:empty { display: none; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 5px; overflow: hidden; user-select: none; }
+  .seg span { white-space: nowrap; padding: 3px 9px; cursor: pointer; border-right: 1px solid var(--border); }
+  .seg span:last-child { border-right: 0; }
+  .seg.wide { display: flex; }
+  .seg.wide span { flex: 1; text-align: center; }
+  .seg span.on { background: var(--accent); color: #fff; }
+  .estrow { display: flex; gap: 8px; align-items: center; }
+  button.toggle { padding: 3px 10px; }
+  button.toggle.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .note { color: var(--muted); font-size: 11.5px; padding: 0 12px 4px 110px; }
+  .indlist { list-style: none; margin: 4px 12px 0; padding: 0; border: 1px solid var(--border); border-radius: 5px; }
+  .indlist li { display: flex; align-items: center; padding: 3px 6px; border-bottom: 1px solid #eceef1; font-family: var(--mono); font-size: 12px; background: #fff; }
+  .indlist li:last-child { border-bottom: 0; }
+  .indlist li.missing { color: var(--err); }
+  .indlist li .grip { color: #b4b9c1; margin-right: 6px; cursor: grab; }
+  .indlist li .x { margin-left: 6px; color: var(--muted); cursor: pointer; padding: 0 4px; }
+  .indlist li .x:hover { color: var(--err); }
+  .indlist li .ord {
+    margin-left: auto; font-family: var(--sans); font-size: 10.5px; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 9px; padding: 0 6px; cursor: pointer;
+  }
+  .indlist li .ord.on { background: var(--accent-soft); color: var(--accent); border-color: #b9cff0; }
+  .dropzone {
+    margin: 4px 12px 0; padding: 14px 8px; border: 1.5px dashed var(--border); border-radius: 5px;
+    color: var(--muted); text-align: center; font-size: 12px;
+  }
+  .check { padding: 4px 12px; display: flex; align-items: center; gap: 6px; }
+  .check.dis { color: #a8adb5; }
+  .indent { padding-left: 30px; }
+  .checks2 { display: grid; grid-template-columns: 1fr 1fr; padding: 0 0 2px; }
+  .checks2 .check { padding: 3px 12px; }
+  .checks2 .wide { grid-column: 1 / 3; }
+  .def { color: #a8adb5; font-size: 11px; margin-left: 2px; font-family: var(--mono); }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 12px 0; }
+  .btnrow button { font-size: 12px; padding: 3px 9px; }
+  .aligngrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; padding: 6px 12px 0; }
+  .aligngrid button { font-size: 12px; padding: 3px 4px; }
+  .kv { padding: 2px 12px; display: grid; grid-template-columns: 92px 1fr; gap: 6px; }
+  .kv span:first-child { color: var(--muted); }
+  .kv .mono { font-family: var(--mono); font-size: 12px; word-break: break-all; }
+  ul.tips { margin: 4px 0 0; padding: 0 12px 0 28px; color: var(--muted); font-size: 12px; }
+  ul.tips li { margin-bottom: 3px; }
+  /* collapsible option groups */
+  details { border-top: 1px solid #eceef1; }
+  summary {
+    cursor: pointer; list-style: none; padding: 7px 12px; font-weight: 600; font-size: 12.5px;
+    display: flex; align-items: center; gap: 6px; user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "▸"; color: var(--muted); font-size: 10px; width: 10px; }
+  details[open] > summary::before { content: "▾"; }
+  summary { white-space: nowrap; }
+  summary .sum {
+    margin-left: auto; font-weight: 400; color: var(--muted); font-size: 11.5px; font-family: var(--mono);
+    flex: 1 1 0; min-width: 0; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  details > :last-child { margin-bottom: 8px; }
+
+  /* ---------------- canvas ---------------- */
+  #canvas { grid-area: canvas; position: relative; overflow: hidden; background: #fff; }
+  #diagram { width: 100%; height: 100%; display: block; user-select: none; -webkit-user-select: none; touch-action: none; }
+  .zoom {
+    display: flex; background: #fff; border: 1px solid var(--border); border-radius: 6px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08); user-select: none;
+  }
+  .zoom button { border: 0; border-right: 1px solid var(--border); border-radius: 0; padding: 4px 9px; }
+  .zoom button:last-child { border-right: 0; }
+  .zoom .lvl { padding: 4px 8px; color: var(--muted); border-right: 1px solid var(--border); min-width: 50px; text-align: center; }
+  .zoom label { display: flex; align-items: center; gap: 4px; padding: 4px 9px; border-right: 1px solid var(--border); cursor: pointer; }
+  .zoom label:last-child { border-right: 0; }
+  .zoom select { font: inherit; border: 0; background: transparent; padding: 0 2px; }
+  .canvasbar { position: absolute; left: 12px; top: 10px; display: flex; gap: 8px; }
+  .canvas-hint {
+    position: absolute; left: 12px; bottom: 12px; color: var(--muted); font-size: 12px;
+    background: rgba(255,255,255,.9); padding: 3px 8px; border-radius: 5px; border: 1px solid #eceef1;
+    pointer-events: none;
+  }
+  .empty-hint {
+    position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); text-align: center;
+    color: var(--muted); pointer-events: none; line-height: 1.6;
+  }
+  .empty-hint b { color: var(--text); font-size: 15px; }
+  .banner {
+    position: absolute; top: 46px; right: 12px; background: var(--warn-soft); color: #7a5200;
+    border: 1px solid #f0d58a; border-radius: 6px; padding: 3px 10px; font-size: 12px;
+  }
+  .toast {
+    position: absolute; top: 80px; left: 50%; transform: translateX(-50%); z-index: 30;
+    background: #1f2328; color: #fff; padding: 6px 14px; border-radius: 6px; font-size: 12.5px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.2); max-width: 80%;
+  }
+  .toast.err { background: var(--err); }
+  .toast.warn { background: #7a5200; }
+
+  /* diagram (classic style of plssemplot: white shapes, black outlines) */
+  .lv ellipse { fill: #fff; stroke: #000; stroke-width: 1.4; }
+  .mv rect    { fill: #fff; stroke: #000; stroke-width: 1.1; }
+  .lv text, .mv text { font-family: Helvetica, Arial, sans-serif; text-anchor: middle; dominant-baseline: central; fill: #000; pointer-events: none; }
+  .lv text { font-size: 14px; }
+  .mv text { font-size: 12px; }
+  .lv.empty ellipse { stroke: var(--warn); stroke-dasharray: 5 3; }
+  .lv.bad text { fill: var(--err); }
+  .lv.drop ellipse, .mv.drop rect { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2; }
+  .mv.missing rect { stroke: var(--err); stroke-dasharray: 4 3; }
+  .mv.missing text { fill: var(--err); }
+  .arrow  { stroke: #000; stroke-width: 1.2; fill: none; marker-end: url(#ah); }
+  .arrow.outer { stroke-width: 1; marker-end: url(#ahs); }
+  .arrow.sel { stroke: var(--accent); stroke-width: 2; marker-end: url(#ahsel); }
+  .arrow.temp { stroke: var(--accent); stroke-dasharray: 6 4; marker-end: url(#ahsel); }
+  .hit { stroke: transparent; stroke-width: 12; fill: none; pointer-events: stroke; }
+  .selbox { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 3; pointer-events: none; }
+  .handle { fill: #fff; stroke: var(--accent); stroke-width: 1.5; pointer-events: none; }
+  .band { fill: rgba(31,95,168,.06); stroke: var(--accent); stroke-dasharray: 4 3; }
+
+  /* ---------------- command panel ---------------- */
+  #cmd {
+    grid-area: cmd; background: var(--panel); border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: minmax(0, 1fr) 320px; height: 170px;
+  }
+  #cmd .code { padding: 0 12px 10px; overflow: auto; border-right: 1px solid var(--border); }
+  #cmd .head { display: flex; align-items: center; gap: 8px; padding: 8px 0 6px; }
+  #cmd .head h2 { padding: 0; }
+  #cmd .head .muted { font-size: 12px; }
+  pre {
+    margin: 0; font: 12px/1.5 var(--mono); white-space: pre-wrap; word-break: break-word;
+    background: #f7f8fa; border: 1px solid #eceef1; border-radius: 5px; padding: 8px 10px; min-height: 36px;
+  }
+  pre .kw { color: var(--accent); font-weight: 600; }
+  pre.empty { color: var(--muted); font-family: var(--sans); }
+  #msgs { padding: 0 12px 10px; overflow: auto; }
+  #msgs ul { list-style: none; margin: 0; padding: 0; }
+  #msgs li { padding: 5px 8px; border-radius: 5px; margin-bottom: 5px; font-size: 12px; }
+  #msgs li.ok   { background: #eaf6ec; color: var(--ok); }
+  #msgs li.err  { background: var(--err-soft); color: var(--err); }
+  #msgs li.warn { background: var(--warn-soft); color: var(--warn); }
+  #msgs li.info { background: #f1f3f6; color: var(--muted); }
+
+  /* ---------------- status bar ---------------- */
+  #status {
+    grid-area: status; display: flex; gap: 18px; padding: 4px 12px; font-size: 11.5px; color: var(--muted);
+    background: #eceef1; border-top: 1px solid var(--border); white-space: nowrap; overflow: hidden;
+  }
+  #status .dirty { color: var(--warn); }
+  #status .clean { color: var(--ok); }
+  #status code { font-family: var(--mono); }
+
+  /* ---------------- help ---------------- */
+  #ask, #finished {
+    position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 60;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #ask .box, #finished .box {
+    background: #fff; border-radius: 8px; padding: 18px 22px; max-width: 460px;
+    box-shadow: 0 10px 40px rgba(0,0,0,.25);
+  }
+  #ask h3, #finished h3 { margin: 0 0 8px; font-size: 15px; }
+  #ask p, #finished p { margin: 0 0 14px; color: var(--muted); }
+  #ask .btnrow, #finished .btnrow { justify-content: flex-end; padding: 0; }
+  #ask .btnrow button, #finished .btnrow button { font-size: 13px; padding: 4px 12px; }
+  #help {
+    position: fixed; inset: 0; background: rgba(0,0,0,.3); z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #help .box {
+    background: #fff; border-radius: 8px; padding: 16px 22px; max-width: 640px; max-height: 85vh; overflow: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,.25);
+  }
+  #help h3 { margin: 0 0 8px; font-size: 15px; }
+  #help h4 { margin: 12px 0 4px; font-size: 13px; }
+  #help ul { margin: 0; padding-left: 20px; }
+  #help li { margin-bottom: 3px; }
+  kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: #f7f8fa; }
+</style>
+</head>
+<body>
+
+<!-- ======================= TOOLBAR ======================= -->
+<header id="toolbar">
+  <div class="brand">plssembuilder <span>· PLS-SEM model builder</span></div>
+  <div class="row">
+  <button id="b-new" title="Start a new, empty model">New</button>
+  <button id="b-open" title="Open a model saved as JSON (or drop the file on the page)">Open model…</button>
+  <input type="file" id="f-open" accept=".json,application/json" hidden>
+  <button id="b-save" title="Save the model to a file (reopen it with Open model)">Save model<span class="k">⌘S</span></button>
+  <button id="b-est" class="primary" title="Estimate the model in Stata">▶ Estimate<span class="k">⌘E</span></button>
+  <button id="b-stop" title="End the session: Stata stops waiting for the builder">■ Stop</button>
+  <div class="sep"></div>
+  <button id="b-undo" title="Undo">↶ Undo<span class="k">⌘Z</span></button>
+  <button id="b-redo" title="Redo">↷ Redo<span class="k">⇧⌘Z</span></button>
+  <div class="spacer"></div>
+  <button id="b-help" title="How to draw a model">?</button>
+  </div>
+  <div class="row">
+  <button id="b-add" title="Add a construct (or double-click on the canvas)">＋ Construct</button>
+  <button id="b-path" title="Path tool: drag from one construct to another (or drag from a construct's edge at any time)">→ Path</button>
+  <button id="b-layout" title="Layered left-to-right layout, as in plssemplot">Auto-layout</button>
+  <span class="menuwrap">
+    <button id="b-align" title="Align or distribute the selected constructs">Align ▾</button>
+    <div id="m-align" class="menu" hidden>
+      <div data-how="left">Align left edges</div>
+      <div data-how="center">Align centres horizontally</div>
+      <div data-how="right">Align right edges</div>
+      <hr>
+      <div data-how="top">Align top edges</div>
+      <div data-how="middle">Align centres vertically</div>
+      <div data-how="bottom">Align bottom edges</div>
+      <hr>
+      <div data-how="hdist">Distribute horizontally</div>
+      <div data-how="vdist">Distribute vertically</div>
+    </div>
+  </span>
+  <button id="b-del" title="Delete the selection">Delete<span class="k">⌫</span></button>
+  </div>
+</header>
+
+<!-- ======================= VARIABLES ======================= -->
+<aside id="vars">
+  <h2>Variables <span class="sub" id="vcount"></span></h2>
+  <div class="search"><input type="text" id="vsearch" placeholder="Search names and labels…" autocomplete="off" spellcheck="false"></div>
+  <div class="filters">
+    <label><input type="checkbox" id="vunused"> unused only</label>
+  </div>
+  <ul id="varlist"></ul>
+  <div class="hint">Drag variables onto a construct to make them its indicators (⇧/⌘-click to select several);
+    onto empty canvas to make a new construct. Double-click: add to the selected construct.</div>
+</aside>
+
+<!-- ======================= CANVAS ======================= -->
+<main id="canvas">
+  <svg id="diagram">
+    <defs>
+      <!-- alignment grid: minor lines every grid step, major lines every 5 steps -->
+      <pattern id="gminor" width="20" height="20" patternUnits="userSpaceOnUse">
+        <path id="gminor-p" d="M20,0 L0,0 L0,20" fill="none" stroke="#eef0f3" stroke-width="1"/>
+      </pattern>
+      <pattern id="gmajor" width="100" height="100" patternUnits="userSpaceOnUse">
+        <rect id="gmajor-r" width="100" height="100" fill="url(#gminor)"/>
+        <path id="gmajor-p" d="M100,0 L0,0 L0,100" fill="none" stroke="#dde1e7" stroke-width="1"/>
+      </pattern>
+      <marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9"
+              markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+      <marker id="ahs" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="7" markerHeight="7"
+              markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#000"/></marker>
+      <marker id="ahsel" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10"
+              markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f5fa8"/></marker>
+    </defs>
+    <g id="vp">
+      <rect id="gridrect" x="-20000" y="-20000" width="40000" height="40000" fill="url(#gmajor)"/>
+      <g id="l-arrows"></g>
+      <g id="l-shapes"></g>
+      <g id="l-sel"></g>
+      <g id="l-temp"></g>
+    </g>
+  </svg>
+  <div class="canvasbar">
+    <div class="zoom">
+      <label title="Show the alignment grid (⌘G)"><input type="checkbox" id="c-grid"> Grid</label>
+      <label title="Snap object centres to the grid while dragging; hold ⌥/Alt to move freely"><input type="checkbox" id="c-snap"> Snap</label>
+      <label title="Grid spacing">Size <select id="c-size"><option>10</option><option>20</option><option>40</option></select></label>
+    </div>
+    <div class="zoom">
+      <button id="z-out" title="Zoom out (⌘ + scroll, or pinch)">−</button><span class="lvl" id="z-lvl">100%</span><button id="z-in" title="Zoom in">＋</button><button id="z-fit" title="Fit the diagram">Fit</button>
+    </div>
+  </div>
+  <div class="banner" id="demo" hidden title="Run plssembuilder in Stata to use the variables of your dataset">Demo · opened outside Stata (ecsimobi variables)</div>
+  <div class="toast" id="toast" hidden></div>
+  <div class="empty-hint" id="empty-hint"><b>Empty model</b><br>Drag variables from the list onto the canvas,<br>or double-click to add a construct.</div>
+  <div class="canvas-hint">Double-click: new construct · drag from a construct's edge: path · space+drag or scroll: pan · ⌥+drag: no snapping</div>
+</main>
+
+<!-- ======================= PROPERTIES & SETTINGS ======================= -->
+<aside id="props">
+  <div id="selpanel"></div>
+
+  <div class="section" id="settings">
+    <h2>Estimation</h2>
+    <div class="field"><label>Estimator</label>
+      <div class="estrow">
+        <div class="seg" data-k="estimator"><span data-val="plssem" title="plssem">PLS</span><span data-val="plssemc" title="plssemc: consistent PLS">PLSc</span></div>
+        <button type="button" class="toggle" id="b-mga" title="Multigroup analysis: group(), with PLS or PLSc">MGA</button>
+      </div>
+    </div>
+
+    <details open id="d-mga" hidden>
+      <summary>Multigroup analysis<span class="sum" id="sum-mga"></span></summary>
+      <div class="field"><label>Grouping var</label><input type="text" class="mono" data-k="group.var" list="numvars" placeholder="type or drag a variable" spellcheck="false" autocomplete="off" title="group(): a numeric variable; drag it here from the list"></div>
+      <div class="err" id="group-err"></div>
+      <div class="field"><label>Test</label>
+        <select data-k="group.method" title="method()"><option value="normal">normal-based t-test</option><option value="permutation">permutation</option><option value="bootstrap">bootstrap (parametric)</option></select>
+      </div>
+      <div class="field indent"><label>Replications</label><input type="number" data-k="group.reps" min="2" step="1" title="reps(), for permutation and bootstrap"></div>
+      <div class="field indent"><label>Seed</label><input type="number" data-k="group.seed" min="0" step="1" placeholder="none" title="groupseed(), for permutation and bootstrap"></div>
+      <div class="field"><label>Alpha</label><input type="number" data-k="group.alpha" min="0" max="1" step="0.01" title="alpha(): significance level of the comparisons"></div>
+      <div class="check"><input type="checkbox" id="g-plot" data-k="group.plot"><label for="g-plot">Plot the group differences</label><span class="def">plot</span></div>
+      <div class="check"><input type="checkbox" id="g-uneq" data-k="group.unequal"><label for="g-uneq">Unequal variances</label><span class="def">unequal</span></div>
+      <datalist id="numvars"></datalist>
+    </details>
+
+    <details open>
+      <summary>Algorithm<span class="sum" id="sum-alg"></span></summary>
+      <div class="field"><label>Weighting</label>
+        <select data-k="wscheme" title="wscheme()"><option value="path">path</option><option value="centroid">centroid</option><option value="factorial">factorial</option></select>
+      </div>
+      <div class="field"><label>Initialization</label>
+        <select data-k="init" title="init()"><option value="indsum" title="sum of the indicators">indsum</option><option value="eigen" title="factor analysis">eigen</option></select>
+      </div>
+      <div class="field"><label>Convergence</label>
+        <select data-k="convcrit" title="convcrit()"><option value="relative">relative</option><option value="square">square</option></select>
+      </div>
+      <div class="field"><label>Tolerance</label><input type="text" class="mono" data-k="tol" data-type="num" title="tol()" spellcheck="false"></div>
+      <div class="field"><label>Max iterations</label><input type="number" data-k="maxiter" min="1" step="1" title="maxiter()"></div>
+      <div class="check"><input type="checkbox" id="s-scale" data-k="scale"><label for="s-scale">Standardize the indicators</label><span class="def">noscale</span></div>
+      <div class="check"><input type="checkbox" id="s-rawsum" data-k="rawsum"><label for="s-rawsum">Raw sums as scores</label><span class="def">rawsum</span></div>
+    </details>
+
+    <details open>
+      <summary>Bootstrap<span class="sum" id="sum-boot"></span></summary>
+      <div class="check"><input type="checkbox" id="s-boot" data-k="boot.on"><label for="s-boot">Bootstrap standard errors</label></div>
+      <div class="field indent"><label>Replications</label><input type="number" data-k="boot.reps" min="2" step="1" title="boot()"></div>
+      <div class="field indent"><label>Seed</label><input type="number" data-k="boot.seed" min="0" step="1" placeholder="none" title="seed()"></div>
+    </details>
+
+    <details>
+      <summary>Missing values &amp; correlations<span class="sum" id="sum-miss"></span></summary>
+      <div class="field"><label>Missing values</label>
+        <select data-k="missing" title="missing()"><option value="none">none (listwise)</option><option value="mean">mean imputation</option><option value="knn">k nearest neighbours</option></select>
+      </div>
+      <div class="field indent"><label>Neighbours k</label><input type="number" data-k="k" min="1" step="1" title="k(), with missing(knn)"></div>
+      <div class="field"><label>Correlations</label>
+        <select data-k="robust" title="robust()"><option value="none">Pearson</option><option value="spearman">Spearman</option><option value="mcd">robust (MCD)</option></select>
+      </div>
+      <div class="note">Ordinal indicators: tick <i>ordinal</i> in a construct's indicator list.</div>
+    </details>
+
+    <details>
+      <summary>Output<span class="sum" id="sum-out"></span></summary>
+      <div class="field"><label>Digits</label><input type="number" data-k="output.digits" min="0" max="8" step="1" title="digits()"></div>
+      <div class="checks2">
+        <div class="check"><input type="checkbox" id="o-h" data-k="output.header"><label for="o-h">Header</label></div>
+        <div class="check"><input type="checkbox" id="o-m" data-k="output.meastable"><label for="o-m">Measurement</label></div>
+        <div class="check"><input type="checkbox" id="o-d" data-k="output.discrimtable"><label for="o-d">Discriminant</label></div>
+        <div class="check"><input type="checkbox" id="o-s" data-k="output.structtable"><label for="o-s">Structural</label></div>
+        <div class="check wide"><input type="checkbox" id="o-p" data-k="output.loadpval"><label for="o-p">p-values of the loadings</label></div>
+        <div class="check wide"><input type="checkbox" id="o-t" data-k="output.stats"><label for="o-t">Summary statistics of the indicators</label></div>
+        <div class="check"><input type="checkbox" id="o-x" data-k="output.excellink"><label for="o-x">Excel link</label></div>
+      </div>
+    </details>
+
+    <details open>
+      <summary>Extra options</summary>
+      <div class="field" style="grid-template-columns:1fr"><input type="text" class="mono" data-k="extra" placeholder="e.g. correlate(mv lv cross, cutoff(.3))" spellcheck="false" autocomplete="off"></div>
+      <div class="err" id="extra-err"></div>
+      <div class="note" style="padding-left:12px">Appended to the command as typed; checked by Stata.</div>
+    </details>
+  </div>
+
+  <div class="section">
+    <h2>Estimation in Stata</h2>
+    <div class="hint" style="padding-top:2px"><b>Estimate</b> (⌘E) sends the model to Stata, which runs the command and shows
+      the results. To estimate again, click <i>Wait for the next estimation</i> in Stata’s Results window.
+      <b>Stop</b> ends the session.</div>
+  </div>
+</aside>
+
+<!-- ======================= COMMAND & MESSAGES ======================= -->
+<section id="cmd">
+  <div class="code">
+    <div class="head"><h2>Command</h2><span class="muted">preview — Stata writes the authoritative command when it loads the model</span>
+      <span class="spacer"></span><button id="b-copy">Copy</button></div>
+    <pre id="cmdtext"></pre>
+  </div>
+  <div id="msgs">
+    <div class="head" style="display:flex;padding:8px 0 6px"><h2 style="padding:0">Checks</h2></div>
+    <ul id="msglist"></ul>
+  </div>
+</section>
+
+<!-- ======================= STATUS BAR ======================= -->
+<footer id="status"></footer>
+
+<!-- ======================= HELP ======================= -->
+<div id="ask" hidden>
+  <div class="box">
+    <h3>Save the changes to the model?</h3>
+    <p>The model has changes that are not saved. Without saving, they are lost when this page is closed.</p>
+    <div class="btnrow"><button id="ask-cancel">Cancel</button><button id="ask-no">Don't save</button><button id="ask-save" class="primary">Save</button></div>
+  </div>
+</div>
+<div id="finished" hidden>
+  <div class="box">
+    <h3>Session finished</h3>
+    <p id="fin-text">Stata stops waiting for the builder as soon as it receives the request (if the browser asks
+      whether to allow the download, allow it).</p>
+    <div class="btnrow"><button id="fin-resume">Resume</button><button id="fin-close" class="primary">Close tab</button></div>
+  </div>
+</div>
+<div id="help" hidden>
+  <div class="box">
+    <h3>Drawing a model</h3>
+    <ul>
+      <li><b>Constructs</b>: double-click on empty canvas, or <i>＋ Construct</i>. Name them in the right panel.</li>
+      <li><b>Indicators</b>: drag variables from the list onto a construct (select several with ⇧-click or ⌘/Ctrl-click). Dropped on empty canvas, one variable becomes a single-item construct <code>LV_name</code>; several become a new construct.</li>
+      <li><b>Measurement</b>: mode A (reflective, construct → indicators) or B (formative, indicators → construct), in the right panel. Reorder the indicators by dragging them in the list; tick <i>ordinal</i> for ordinal indicators.</li>
+      <li><b>Structural paths</b>: drag from the edge of a construct to another construct, or switch on <i>→ Path</i> and drag from anywhere on a construct.</li>
+      <li><b>Moving</b>: drag constructs (their indicators follow) or single indicators. Drop an indicator on another construct to move it to that block. <i>Auto-layout</i> arranges everything as plssemplot does.</li>
+      <li><b>Selecting</b>: click; ⇧-click adds; drag on empty canvas selects a region.</li>
+      <li><b>Multigroup analysis</b>: switch on <i>MGA</i> next to PLS/PLSc and type or drag the grouping variable (numeric, not an indicator) into its box; the test and its options are in the same section.</li>
+    </ul>
+    <h4>Keyboard</h4>
+    <ul>
+      <li><kbd>Delete</kbd>/<kbd>⌫</kbd> delete the selection · <kbd>Esc</kbd> cancel / deselect · arrows move the selection by one grid step (⇧: five)</li>
+      <li><kbd>⌘E</kbd> estimate · <kbd>⌘Z</kbd> undo · <kbd>⇧⌘Z</kbd> or <kbd>⌘Y</kbd> redo · <kbd>⌘S</kbd> save · <kbd>⌘A</kbd> select all · <kbd>⌘G</kbd> grid (Ctrl on Windows and Linux)</li>
+      <li>Space + drag, scroll, or middle button: pan · ⌘ + scroll or pinch: zoom · ⌥/Alt while dragging: no snapping</li>
+    </ul>
+    <h4>Back to Stata</h4>
+    <p style="margin:0">Click <i>Estimate</i> (⌘E): the model goes to Stata, which is waiting for it, checks it and runs the command; the results appear in Stata’s Results window. Stata then stops waiting: click <i>Wait for the next estimation</i> there before estimating again. <i>Stop</i> ends the session: unsaved changes can be saved first, Stata stops waiting, and <i>Close tab</i> closes the page (allow the download if the browser asks). <i>Save model</i> saves the model to a file, which <i>Open model</i> (or <code>plssembuilder using</code> in Stata) reopens; it does not estimate anything. The page never runs anything: it only sends the drawing as data.</p>
+    <div class="btnrow" style="justify-content:flex-end;padding:12px 0 0"><button id="b-helpclose" class="primary">Close</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ======================================================================
+   1. DATA WRITTEN BY STATA
+   plssembuilder replaces the line between the two marker lines with
+     const DATA = {...};
+   written on one line, with "<" escaped as \u003c so that no label can end
+   the script element. Fields:
+     stata    true when written by Stata (false: demo mode)
+     session  session id; the model is saved as plssem_<session>.json
+     dataset  name of the dataset in memory; nobs: number of observations
+     vars     [[name, label, "n" numeric | "s" string, binary 1/0 (optional)], ...]
+     initial  model object to start from (format of section 3), or null
+   ====================================================================== */
+// @@DATA_BEGIN@@
+const DATA = {"stata":false,"session":"demo","dataset":"ecsimobi","nobs":250,"vars":[["CUEX1","","n"],["CUEX2","","n"],["CUEX3","","n"],["CUSA1","","n"],["CUSA2","","n"],["CUSA3","","n"],["CUSCO","","n"],["CUSL1","","n"],["CUSL2","","n"],["CUSL3","","n"],["IMAG1","","n"],["IMAG2","","n"],["IMAG3","","n"],["IMAG4","","n"],["IMAG5","","n"],["PERQ1","","n"],["PERQ2","","n"],["PERQ3","","n"],["PERQ4","","n"],["PERQ5","","n"],["PERQ6","","n"],["PERQ7","","n"],["PERV1","","n"],["PERV2","","n"]],"initial":{"format":"plssembuilder","version":1,"constructs":[{"name":"Expectation","indicators":["CUEX1","CUEX2","CUEX3"]},{"name":"Satisfaction","indicators":["CUSA1","CUSA2","CUSA3"]},{"name":"Complaints","indicators":["CUSCO"]},{"name":"Loyalty","indicators":["CUSL1","CUSL2","CUSL3"]},{"name":"Image","indicators":["IMAG1","IMAG2","IMAG3","IMAG4","IMAG5"]},{"name":"Quality","indicators":["PERQ1","PERQ2","PERQ3","PERQ4","PERQ5","PERQ6","PERQ7"]},{"name":"Value","indicators":["PERV1","PERV2"]}],"paths":[{"from":"Image","to":"Expectation"},{"from":"Expectation","to":"Quality"},{"from":"Expectation","to":"Value"},{"from":"Quality","to":"Value"},{"from":"Value","to":"Satisfaction"},{"from":"Quality","to":"Satisfaction"},{"from":"Image","to":"Satisfaction"},{"from":"Expectation","to":"Satisfaction"},{"from":"Satisfaction","to":"Complaints"},{"from":"Complaints","to":"Loyalty"},{"from":"Satisfaction","to":"Loyalty"},{"from":"Image","to":"Loyalty"}]}};
+// @@DATA_END@@
+
+/* ======================================================================
+   2. CONSTANTS AND STATE
+   ====================================================================== */
+const FORMAT = "plssembuilder", VERSION = 1;
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+const SIDES = ["left", "right", "top", "bottom"];
+const MVH = 26;                       // indicator rectangle height
+const DEFAULTS = {
+  settings: {
+    estimator: "plssem", wscheme: "path", init: "indsum", convcrit: "relative",
+    tol: 1e-7, maxiter: 100, scale: true, rawsum: false,
+    missing: "none", k: 5, robust: "none",
+    boot: { on: false, reps: 500, seed: null },
+    group: { on: false, var: "", method: "normal", reps: 100, seed: null, alpha: 0.05, plot: false, unequal: false },
+    output: { digits: 3, header: true, meastable: true, discrimtable: true,
+              structtable: true, loadpval: false, stats: false, excellink: true },
+    extra: ""
+  },
+  canvas: { grid: 20, show_grid: true, snap: true }
+};
+const ENUMS = {
+  estimator: ["plssem", "plssemc"], wscheme: ["path", "centroid", "factorial"],
+  init: ["indsum", "eigen"], convcrit: ["relative", "square"],
+  missing: ["none", "mean", "knn"], robust: ["none", "spearman", "mcd"],
+  method: ["normal", "permutation", "bootstrap"]
+};
+const RESERVED = new Set("_all _b byte _coef _cons double float if in int long _n _N _pi _pred _rc _skip strL using with".split(" "));
+
+const VARS = (DATA.vars || []).map(v => ({
+  name: String(v[0]), label: v[1] == null ? "" : String(v[1]),
+  str: v[2] === "s", bin: v.length > 3 ? v[3] : null
+}));
+const VAR = new Map(VARS.map(v => [v.name, v]));
+
+/* The model (internal form): constructs carry a numeric id, paths refer to ids.
+   { created, settings, canvas, constructs: [{id, name, mode, indicators, ordinal,
+     binary, x, y, side}], paths: [{from, to}], ipos: {var: [x, y]} }        */
+let M = null, nextId = 1;
+let SIDE = new Map();                 // resolved side of each block (id -> side)
+let loadNotes = [];                   // remarks from the last file read
+const view = { x: 40, y: 40, k: 1 };  // screen = model * k + (x, y)
+const sel = { lv: new Set(), mv: new Set(), path: new Set() };
+const selVars = new Set();
+let varAnchor = null, varOrder = [];
+let hist = [], hidx = -1, savedSnap = null, savedName = null, savedAt = null, fileHandle = null, nErrors = 0, nRequests = 0;
+let pathMode = false, spaceDown = false, drag = null, dropTarget = null;
+let draggingVars = null, indDrag = null, lastProps = "", toastTimer = null, currentCmd = "";
+
+/* ---------------- small utilities ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+const deepCopy = o => JSON.parse(JSON.stringify(o));
+const f1 = v => (Math.round(v * 10) / 10).toString();
+const pkey = p => p.from + ">" + p.to;
+const isInt = v => Number.isInteger(v);
+function nowIso() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function emptyModel() {
+  return { created: nowIso(), settings: deepCopy(DEFAULTS.settings), canvas: deepCopy(DEFAULTS.canvas),
+           constructs: [], paths: [], ipos: {} };
+}
+const byId = () => new Map(M.constructs.map(c => [c.id, c]));
+const ownerOf = v => M.constructs.find(c => c.indicators.includes(v));
+function usedMap() { const m = new Map(); M.constructs.forEach(c => c.indicators.forEach(v => m.set(v, c.name))); return m; }
+const snapV = v => Math.round(v / M.canvas.grid) * M.canvas.grid;
+const snapping = e => M.canvas.snap && !(e && e.altKey);
+function toast(msg, kind = "", ms = 3500) {
+  const t = $("#toast");
+  t.textContent = msg; t.className = "toast " + kind; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, ms);
+}
+
+/* ======================================================================
+   3. MODEL FILE: reading and writing format version 1
+   ====================================================================== */
+// copy the known keys of def from obj, checking types; notes collects problems
+function mergeKnown(def, obj, path, notes) {
+  const out = deepCopy(def);
+  if (obj == null) return out;
+  if (typeof obj !== "object" || Array.isArray(obj)) { notes.push(`${path} is not an object: defaults used`); return out; }
+  for (const k of Object.keys(def)) {
+    if (!(k in obj)) continue;
+    const d = def[k], v = obj[k], here = path + "." + k;
+    if (d !== null && typeof d === "object") out[k] = mergeKnown(d, v, here, notes);
+    else if (d === null) {                                    // seed: integer or null
+      if (v === null || typeof v === "number") out[k] = v;
+      else notes.push(`${here}: not a number, ignored`);
+    }
+    else if (typeof v !== typeof d) notes.push(`${here}: wrong type, default used`);
+    else if (ENUMS[k] && !ENUMS[k].includes(v)) notes.push(`${here}: unknown value "${v}", default used`);
+    else out[k] = v;
+  }
+  return out;
+}
+
+// file object -> {m: internal model, notes}; throws on fatal problems
+function loadModelObject(o) {
+  if (!o || typeof o !== "object" || o.format !== FORMAT)
+    throw new Error('not a plssembuilder model (the "format" field is not "plssembuilder")');
+  if (!isInt(o.version)) throw new Error('the "version" field is missing or not an integer');
+  if (o.version > VERSION)
+    throw new Error(`saved by a newer plssembuilder (format version ${o.version}; this page reads version ${VERSION}): update plssem`);
+  const notes = [], m = emptyModel();
+  if (typeof o.created === "string") m.created = o.created;
+  m.settings = mergeKnown(DEFAULTS.settings, o.settings, "settings", notes);
+  m.canvas = mergeKnown(DEFAULTS.canvas, o.canvas, "canvas", notes);
+  if (![10, 20, 40].includes(m.canvas.grid)) m.canvas.grid = 20;
+  const names = new Map(), used = new Set();
+  for (const cc of Array.isArray(o.constructs) ? o.constructs : []) {
+    if (!cc || typeof cc.name !== "string" || !cc.name) { notes.push("a construct without a name was skipped"); continue; }
+    if (names.has(cc.name)) { notes.push(`construct ${cc.name} appears twice: the second one was skipped`); continue; }
+    const inds = [];
+    for (const v of Array.isArray(cc.indicators) ? cc.indicators : []) {
+      if (typeof v !== "string") continue;
+      if (used.has(v)) { notes.push(`${v} is an indicator of two constructs: kept in the first one only`); continue; }
+      used.add(v); inds.push(v);
+    }
+    const num = v => (typeof v === "number" && isFinite(v)) ? v : null;
+    const c = {
+      id: nextId++, name: cc.name, mode: cc.mode === "B" ? "B" : "A", indicators: inds,
+      ordinal: (Array.isArray(cc.ordinal) ? cc.ordinal : []).filter(v => inds.includes(v)),
+      binary: cc.binary === true, x: num(cc.x), y: num(cc.y),
+      side: ["auto", ...SIDES].includes(cc.side) ? cc.side : "auto"
+    };
+    names.set(c.name, c.id); m.constructs.push(c);
+  }
+  const keys = new Set();
+  for (const p of Array.isArray(o.paths) ? o.paths : []) {
+    const a = p && names.get(p.from), b = p && names.get(p.to);
+    if (a == null || b == null) { notes.push(`path ${p && p.from} → ${p && p.to}: unknown construct, skipped`); continue; }
+    if (a === b) { notes.push(`path ${p.from} → ${p.to}: a construct cannot point to itself, skipped`); continue; }
+    const q = { from: a, to: b };
+    if (keys.has(pkey(q))) continue;
+    keys.add(pkey(q)); m.paths.push(q);
+  }
+  const ip = o.indicator_positions;
+  if (ip && typeof ip === "object") {
+    for (const [v, p] of Object.entries(ip)) {
+      if (used.has(v) && Array.isArray(p) && p.length === 2 && p.every(z => typeof z === "number" && isFinite(z))) m.ipos[v] = [p[0], p[1]];
+    }
+  }
+  if (o.dataset && typeof o.dataset.name === "string" && o.dataset.name && DATA.dataset && o.dataset.name !== DATA.dataset)
+    notes.push(`the model was drawn on dataset ${o.dataset.name}; the data in memory are ${DATA.dataset}`);
+  return { m, notes };
+}
+
+// internal model -> file object (format version 1)
+function toFileObject() {
+  const B = byId(), r = v => Math.round(v);
+  const ipos = {};
+  for (const [v, p] of Object.entries(M.ipos)) ipos[v] = [r(p[0]), r(p[1])];
+  return {
+    format: FORMAT, version: VERSION, session: DATA.session, created: M.created, saved: nowIso(),
+    dataset: { name: DATA.dataset || "", vars: VARS.map(v => v.name) },
+    settings: M.settings, canvas: M.canvas,
+    constructs: M.constructs.map(c => ({ name: c.name, mode: c.mode, indicators: c.indicators,
+      ordinal: c.ordinal, binary: c.binary, x: r(c.x), y: r(c.y), side: c.side })),
+    paths: M.paths.map(p => ({ from: B.get(p.from).name, to: B.get(p.to).name })),
+    indicator_positions: ipos
+  };
+}
+
+/* ---------------- undo history: snapshots of the internal model ---------------- */
+const snapshot = () => JSON.stringify([M.created, M.settings, M.canvas, M.constructs, M.paths, M.ipos]);
+function restore(s) {
+  const o = JSON.parse(s);
+  M = { created: o[0], settings: o[1], canvas: o[2], constructs: o[3], paths: o[4], ipos: o[5] };
+  nextId = Math.max(0, ...M.constructs.map(c => c.id)) + 1;
+  pruneSel(); render();
+}
+function commit() {
+  const s = snapshot();
+  if (hidx < 0 || hist[hidx] !== s) {
+    hist = hist.slice(0, hidx + 1); hist.push(s);
+    if (hist.length > 300) hist.shift();
+    hidx = hist.length - 1;
+  }
+  render();
+}
+function resetHistory() { hist = [snapshot()]; hidx = 0; }
+const undo = () => { if (hidx > 0) { hidx--; restore(hist[hidx]); } };
+const redo = () => { if (hidx < hist.length - 1) { hidx++; restore(hist[hidx]); } };
+const isDirty = () => snapshot() !== savedSnap;
+
+/* ======================================================================
+   4. GEOMETRY (canvas units = pixels at 100 %)
+   ====================================================================== */
+const MEAS = document.createElement("canvas").getContext("2d");
+const twCache = new Map();
+function textW(s, px) {
+  const key = px + "|" + s;
+  let w = twCache.get(key);
+  if (w === undefined) { MEAS.font = `${px}px Helvetica, Arial, sans-serif`; w = MEAS.measureText(s).width; twCache.set(key, w); }
+  return w;
+}
+const lvGeom = c => ({ rx: Math.max(64, Math.ceil(textW(c.name, 14) * 0.6 + 16)), ry: 30 });
+const mvW = v => Math.max(56, Math.ceil(textW(v, 12) + 16));
+
+// point where the ray from the centre (cx, cy) toward (tx, ty) leaves the shape
+function ellipseEdge(cx, cy, rx, ry, tx, ty) {
+  const dx = tx - cx, dy = ty - cy;
+  if (!dx && !dy) return [cx, cy];
+  const t = 1 / Math.sqrt((dx / rx) ** 2 + (dy / ry) ** 2);
+  return [cx + t * dx, cy + t * dy];
+}
+function rectEdge(cx, cy, hw, hh, tx, ty) {
+  const dx = tx - cx, dy = ty - cy;
+  const t = Math.min(dx ? hw / Math.abs(dx) : Infinity, dy ? hh / Math.abs(dy) : Infinity);
+  return t === Infinity ? [cx, cy] : [cx + t * dx, cy + t * dy];
+}
+
+// indicator block of c on a side: centres relative to the construct, and the
+// box around the rectangles (relative). Spacings are multiples of 20.
+function blockRel(c, side) {
+  const { rx } = lvGeom(c), n = c.indicators.length;
+  const wmax = Math.max(56, ...c.indicators.map(mvW));
+  const dy = 40, dx = Math.ceil((wmax + 24) / 20) * 20;
+  const offH = Math.ceil((rx + 68 + wmax / 2) / 20) * 20, offV = 120;
+  const rel = {}, hs = (n - 1) / 2;
+  c.indicators.forEach((v, i) => {
+    const k = i - hs;
+    rel[v] = side === "left" ? [-offH, k * dy] : side === "right" ? [offH, k * dy]
+           : side === "top" ? [k * dx, -offV] : [k * dx, offV];
+  });
+  let box;
+  if (side === "left" || side === "right") {
+    const x = side === "left" ? -offH : offH;
+    box = [x - wmax / 2, -hs * dy - MVH / 2, x + wmax / 2, hs * dy + MVH / 2];
+  } else {
+    const y = side === "top" ? -offV : offV;
+    box = [-hs * dx - wmax / 2, y - MVH / 2, hs * dx + wmax / 2, y + MVH / 2];
+  }
+  return { rel, box };
+}
+// extents of a construct with its block (distances left, right, up, down)
+function extOf(c, side) {
+  const { rx, ry } = lvGeom(c);
+  let l = rx, r = rx, u = ry, d = ry;
+  if (c.indicators.length) {
+    const b = blockRel(c, side).box;
+    l = Math.max(l, -b[0]); r = Math.max(r, b[2]); u = Math.max(u, -b[1]); d = Math.max(d, b[3]);
+  }
+  return { l, r, u, d };
+}
+const boxOverlap = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+function lvBox(c, m = 0) { const { rx, ry } = lvGeom(c); return [c.x - rx - m, c.y - ry - m, c.x + rx + m, c.y + ry + m]; }
+function absBlockBox(c, side, m = 0) { const b = blockRel(c, side).box; return [c.x + b[0] - m, c.y + b[1] - m, c.x + b[2] + m, c.y + b[3] + m]; }
+function mvPos(c, v) {
+  if (M.ipos[v]) return M.ipos[v];
+  const r = blockRel(c, SIDE.get(c.id) || "left").rel[v];
+  return [c.x + r[0], c.y + r[1]];
+}
+function segCross(a, b, c, d) {
+  const o = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+  return o(a, b, c) * o(a, b, d) < 0 && o(c, d, a) * o(c, d, b) < 0;
+}
+// min sum w (q - d)^2 subject to q[k+1] - q[k] >= s[k] (as plssem_plot_pava)
+function pava(d, s, w) {
+  const m = d.length, cs = [0];
+  for (let k = 1; k < m; k++) cs[k] = cs[k - 1] + s[k - 1];
+  const B = [];
+  for (let k = 0; k < m; k++) {
+    B.push({ v: d[k] - cs[k], w: w[k], n: 1 });
+    while (B.length > 1 && B[B.length - 2].v > B[B.length - 1].v) {
+      const b = B.pop(), a = B[B.length - 1];
+      a.v = (a.v * a.w + b.v * b.w) / (a.w + b.w); a.w += b.w; a.n += b.n;
+    }
+  }
+  const q = [];
+  for (const b of B) for (let j = 0; j < b.n; j++) q.push(b.v);
+  return q.map((v, k) => v + cs[k]);
+}
+
+/* ======================================================================
+   5. AUTOMATIC SIDES AND AUTO-LAYOUT
+   ====================================================================== */
+// side "auto": the side with fewest structural neighbours in its direction and no
+// collision with other shapes; ties broken by role (exogenous: left, final: right,
+// intermediate: top, bottom), as plssemplot's defaults
+function computeAutoSides() {
+  SIDE = new Map();
+  const B = byId(), deg = new Map(M.constructs.map(c => [c.id, { in: 0, out: 0, nb: [] }]));
+  for (const p of M.paths) {
+    const a = deg.get(p.from), b = deg.get(p.to);
+    if (!a || !b) continue;
+    a.out++; b.in++; a.nb.push(p.to); b.nb.push(p.from);
+  }
+  for (const c of M.constructs) if (c.side !== "auto") SIDE.set(c.id, c.side);
+  for (const c of M.constructs) if (c.side === "auto") SIDE.set(c.id, bestSide(c, deg.get(c.id), B));
+}
+function bestSide(c, d, B) {
+  if (!c.indicators.length || c.x == null) return "left";
+  const pref = d.in === 0 && d.out > 0 ? ["left", "top", "bottom", "right"]
+             : d.out === 0 && d.in > 0 ? ["right", "top", "bottom", "left"]
+             : d.in + d.out === 0 ? ["left", "right", "top", "bottom"]
+             : ["top", "bottom", "left", "right"];
+  const { rx, ry } = lvGeom(c);
+  let best = pref[0], bs = Infinity;
+  pref.forEach((s, rank) => {
+    let score = rank;
+    for (const id of d.nb) {
+      const o = B.get(id), u = (o.x - c.x) / rx, v = (o.y - c.y) / ry;
+      const dir = Math.abs(u) >= Math.abs(v) ? (u < 0 ? "left" : "right") : (v < 0 ? "top" : "bottom");
+      if (dir === s) score += 10;
+    }
+    const bb = absBlockBox(c, s, 8);
+    for (const o of M.constructs) {
+      if (o === c || o.x == null) continue;
+      if (boxOverlap(bb, lvBox(o))) score += 100;
+      if (SIDE.has(o.id) && o.indicators.length && boxOverlap(bb, absBlockBox(o, SIDE.get(o.id)))) score += 100;
+    }
+    if (score < bs) { bs = score; best = s; }
+  });
+  return best;
+}
+
+// layered left-to-right layout, a port of plssemplot's rules (plssem_plot.mata):
+// longest-path layering with cycles broken, compact merging of adjacent layers
+// joined by simple chains, barycentric ordering, indicator blocks on the outer
+// side (exogenous left, final right, others top/bottom), columns spaced so that
+// blocks do not collide; isolated constructs on a grid below
+function autoLayout() {
+  const cs = M.constructs, n = cs.length;
+  if (!n) return;
+  const ix = new Map(cs.map((c, i) => [c.id, i]));
+  const A = Array.from({ length: n }, () => Array(n).fill(0));
+  for (const p of M.paths) { const i = ix.get(p.from), j = ix.get(p.to); if (i != null && j != null && i !== j) A[i][j] = 1; }
+  const conn = cs.map((_, i) => A[i].some(Boolean) || A.some(r => r[i]));
+  const con = [...Array(n).keys()].filter(i => conn[i]), iso = [...Array(n).keys()].filter(i => !conn[i]);
+  const side = Array(n).fill("left"), X = Array(n).fill(0), Y = Array(n).fill(0);
+
+  const placeGrid = (idxs, x0, y0) => {
+    if (!idxs.length) return;
+    const ext = idxs.map(i => extOf(cs[i], "left"));
+    const ncol = Math.max(1, Math.ceil(Math.sqrt(idxs.length / 1.6)));
+    const cw = Math.max(...ext.map(e => e.l + e.r)) + 80, ch = Math.max(...ext.map(e => e.u + e.d)) + 60;
+    const ml = Math.max(...ext.map(e => e.l)), mu = Math.max(...ext.map(e => e.u));
+    idxs.forEach((i, k) => { side[i] = "left"; X[i] = x0 + ml + (k % ncol) * cw; Y[i] = y0 + mu + Math.floor(k / ncol) * ch; });
+  };
+
+  if (!con.length) placeGrid(iso, 0, 0);
+  else {
+    // back edges of cycles (ignored for the layering, still drawn)
+    const col = Array(n).fill(0), back = Array.from({ length: n }, () => Array(n).fill(0));
+    const dfs = i => { col[i] = 1; for (let j = 0; j < n; j++) if (A[i][j]) { if (col[j] === 1) back[i][j] = 1; else if (col[j] === 0) dfs(j); } col[i] = 2; };
+    for (const i of con) if (!col[i] && A.every(r => !r[i])) dfs(i);
+    for (const i of con) if (!col[i]) dfs(i);
+    const Ae = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => ((A[i][j] && !back[i][j]) || back[j][i]) ? 1 : 0));
+    // longest path from the exogenous constructs
+    const L0 = Array(n).fill(0);
+    con.forEach(i => { L0[i] = 1; });
+    for (let it = 0; it < n; it++) for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (Ae[i][j] && L0[j] < L0[i] + 1) L0[j] = L0[i] + 1;
+    // compact layering: merge adjacent layers whose edges form disjoint paths
+    const K0 = Math.max(...L0), sz = [0];
+    for (let k = 1; k <= K0; k++) sz[k] = L0.filter(l => l === k).length;
+    const maxsz = Math.max(2, ...sz.slice(1));
+    const pathok = k => {
+      const nd = [...Array(n).keys()].filter(i => L0[i] === k || L0[i] === k + 1), m = nd.length;
+      const deg = Array(m).fill(0), U = [];
+      for (let a = 0; a < m; a++) for (let b = a + 1; b < m; b++)
+        if (Ae[nd[a]][nd[b]] || Ae[nd[b]][nd[a]]) { deg[a]++; deg[b]++; U.push([a, b]); }
+      if (!U.length || Math.max(...deg) > 2) return false;
+      const par = nd.map((_, a) => a), find = a => par[a] === a ? a : (par[a] = find(par[a]));
+      for (const [a, b] of U) { const ra = find(a), rb = find(b); if (ra === rb) return false; par[ra] = rb; }
+      return true;
+    };
+    const map = []; let nk = 0, k = 1;
+    while (k <= K0) {
+      nk++; map[k] = nk;
+      if (k < K0 && K0 >= 3 && sz[k] + sz[k + 1] <= maxsz && pathok(k)) { map[k + 1] = nk; k += 2; continue; }
+      k++;
+    }
+    const layer = Array(n).fill(0);
+    con.forEach(i => { layer[i] = map[L0[i]]; });
+    const K = nk;
+    // flat edges (inside a merged column): chains kept together, in path order
+    const fU = Array.from({ length: n }, () => []);
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++)
+      if (A[i][j] && conn[i] && conn[j] && layer[i] === layer[j]) { if (!fU[i].includes(j)) fU[i].push(j); if (!fU[j].includes(i)) fU[j].push(i); }
+    const fgrp = [...Array(n).keys()], fidx = Array(n).fill(0), usedF = Array(n).fill(false);
+    for (let i = 0; i < n; i++) {
+      if (usedF[i] || fU[i].length !== 1) continue;
+      const mem = [i]; usedF[i] = true;
+      let prev = -1, cur = i;
+      for (;;) {
+        const nx = fU[cur].find(j => j !== prev && !usedF[j]);
+        if (nx === undefined) break;
+        mem.push(nx); usedF[nx] = true; prev = cur; cur = nx;
+      }
+      if (mem.length >= 2 && A[mem[1]][mem[0]] && !A[mem[0]][mem[1]]) mem.reverse();
+      const g = Math.min(...mem);
+      mem.forEach((v, q) => { fgrp[v] = g; fidx[v] = q; });
+    }
+    // items: the constructs, then dummy points on the edges that span several
+    // columns (they reserve room for those arrows, as in plssemplot)
+    const lay = layer.slice(), fg = fgrp.slice(), fi = fidx.slice(), isD = Array(n).fill(false), segs = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      if (!(A[i][j] && conn[i] && conn[j]) || layer[i] === layer[j]) continue;
+      const [u, v] = layer[i] < layer[j] ? [i, j] : [j, i];
+      let cur = u;
+      for (let l = layer[u] + 1; l < layer[v]; l++) {
+        const d = lay.length;
+        lay.push(l); fg.push(d); fi.push(0); isD.push(true); segs.push([cur, d]); cur = d;
+      }
+      segs.push([cur, v]);
+    }
+    const N = lay.length, nbr = Array.from({ length: N }, () => []);
+    for (const [a, b] of segs) { nbr[a].push(b); nbr[b].push(a); }
+    // order within the columns: barycentre sweeps, fewest crossings kept
+    let L = [];
+    for (let l = 1; l <= K; l++) L[l] = [...Array(N).keys()].filter(i => lay[i] === l).sort((a, b) => fg[a] - fg[b] || fi[a] - fi[b]);
+    const rank = Array(N).fill(0);
+    const setRanks = () => { for (let l = 1; l <= K; l++) L[l].forEach((i, q) => { rank[i] = q - (L[l].length - 1) / 2; }); };
+    setRanks();
+    const crossings = () => {
+      let c = 0;
+      for (let a = 0; a < segs.length; a++) for (let b = a + 1; b < segs.length; b++) {
+        const [u1, v1] = segs[a], [u2, v2] = segs[b];
+        if (lay[u1] === lay[u2] && (rank[u1] - rank[u2]) * (rank[v1] - rank[v2]) < 0) c++;
+      }
+      return c;
+    };
+    const sweep = (l, dir) => {
+      const items = L[l];
+      if (items.length < 2) return;
+      const key = new Map();
+      for (const i of items) {
+        const nb = nbr[i].filter(j => dir > 0 ? lay[j] < l : lay[j] > l);
+        key.set(i, nb.length ? nb.reduce((s, j) => s + rank[j], 0) / nb.length : rank[i]);
+      }
+      const grp = new Map();
+      for (const i of items) { if (!grp.has(fg[i])) grp.set(fg[i], []); grp.get(fg[i]).push(i); }
+      const gkey = new Map(), gmin = new Map();
+      for (const [g, m] of grp) { gkey.set(g, m.reduce((s, i) => s + key.get(i), 0) / m.length); gmin.set(g, Math.min(...m.map(i => rank[i]))); }
+      items.sort((a, b) => (gkey.get(fg[a]) - gkey.get(fg[b])) || (gmin.get(fg[a]) - gmin.get(fg[b])) || (fg[a] - fg[b]) || (fi[a] - fi[b]));
+      setRanks();
+    };
+    let best = crossings(), bestL = L.map(a => a && a.slice());
+    for (let it = 0; it < 12 && best > 0; it++) {
+      for (let l = 2; l <= K; l++) sweep(l, 1);
+      let c = crossings(); if (c < best) { best = c; bestL = L.map(a => a && a.slice()); }
+      for (let l = K - 1; l >= 1; l--) sweep(l, -1);
+      c = crossings(); if (c < best) { best = c; bestL = L.map(a => a && a.slice()); }
+    }
+    L = bestL; setRanks();
+    // sides of the indicator blocks (plssem_plot_initsides)
+    for (let l = 1; l <= K; l++) {
+      const R = L[l].filter(i => !isD[i]), nl = R.length;
+      R.forEach((i, q) => { side[i] = l === 1 ? "left" : l === K ? "right" : nl === 1 ? "top" : (q + 1 <= nl / 2 ? "top" : "bottom"); });
+      // a block never faces a construct of the same column joined by a flat arrow
+      R.forEach((i, q) => {
+        const above = fU[i].some(j => R.indexOf(j) === q - 1), below = fU[i].some(j => R.indexOf(j) === q + 1);
+        if ((side[i] === "top" && above) || (side[i] === "bottom" && below)) {
+          const freeOther = side[i] === "top" ? !below : !above;
+          if (freeOther) side[i] = side[i] === "top" ? "bottom" : "top";
+          else {
+            const nl2 = nbr[i].filter(j => lay[j] < l).length, nr2 = nbr[i].filter(j => lay[j] > l).length;
+            side[i] = nl2 <= nr2 ? "left" : "right";
+          }
+        }
+      });
+    }
+    const ext = [...Array(N).keys()].map(i => isD[i] ? { l: 0, r: 0, u: 6, d: 6 } : extOf(cs[i], side[i]));
+    // vertical positions: stacked, then pulled toward the neighbours (isotonic fit)
+    const Q = Array(N).fill(0);
+    const gap = (a, b) => isD[a] && isD[b] ? 20 : isD[a] || isD[b] ? 34 : fg[a] === fg[b] ? 80 : 50;
+    const seps = it => it.slice(0, -1).map((a, q) => ext[a].d + ext[it[q + 1]].u + gap(a, it[q + 1]));
+    for (let l = 1; l <= K; l++) {
+      const it = L[l], s = seps(it);
+      let acc = 0;
+      it.forEach((i, q) => { if (q) acc += s[q - 1]; Q[i] = acc; });
+      const top = Q[it[0]] - ext[it[0]].u, bot = Q[it[it.length - 1]] + ext[it[it.length - 1]].d;
+      it.forEach(i => { Q[i] -= (top + bot) / 2; });
+    }
+    const wt = (i, j) => isD[i] && isD[j] ? 8 : isD[i] || isD[j] ? 2 : 1;
+    if (segs.length) for (let iter = 0; iter < 60; iter++) {
+      const fw = iter % 2 === 0;
+      for (let ll = 1; ll <= K; ll++) {
+        const l = fw ? ll : K - ll + 1, it = L[l];
+        const des = it.map(i => {
+          if (!nbr[i].length) return Q[i];
+          let sw = 0, sv = 0;
+          for (const j of nbr[i]) { const w = wt(i, j); sw += w; sv += w * Q[j]; }
+          return sv / sw;
+        });
+        const q = pava(des, seps(it), it.map(i => isD[i] ? 0.5 : 1));
+        it.forEach((i, z) => { Q[i] = q[z]; });
+      }
+    }
+    // horizontal positions of the columns (plssem_plot_passign)
+    const Pl = Array(K + 1).fill(0);
+    const maxrx = l => Math.max(0, ...L[l].filter(i => !isD[i]).map(i => lvGeom(cs[i]).rx));
+    for (let l2 = 2; l2 <= K; l2++) {
+      Pl[l2] = Pl[l2 - 1];
+      for (let l = 1; l < l2; l++) {
+        let req = l === l2 - 1 ? maxrx(l) + maxrx(l2) + 130 : 0;
+        for (const i of L[l]) for (const j of L[l2]) {
+          if (isD[i] && isD[j]) continue;
+          if (Q[i] + ext[i].d + 20 > Q[j] - ext[j].u && Q[j] + ext[j].d + 20 > Q[i] - ext[i].u)
+            req = Math.max(req, ext[i].r + ext[j].l + (isD[i] || isD[j] ? 30 : 60));
+        }
+        Pl[l2] = Math.max(Pl[l2], Pl[l] + req);
+      }
+    }
+    con.forEach(i => { X[i] = Pl[layer[i]]; Y[i] = Q[i]; });
+    if (iso.length) {
+      const yb = Math.max(...con.map(i => Y[i] + ext[i].d)) + 80, xl = Math.min(...con.map(i => X[i] - ext[i].l));
+      placeGrid(iso, xl, yb);
+    }
+  }
+  // move to the top-left corner, snap to the grid
+  const E = cs.map((c, i) => extOf(c, side[i]));
+  const minx = Math.min(...cs.map((c, i) => X[i] - E[i].l)), miny = Math.min(...cs.map((c, i) => Y[i] - E[i].u));
+  const g = M.canvas.grid;
+  cs.forEach((c, i) => {
+    c.x = Math.round((X[i] - minx + 60) / g) * g; c.y = Math.round((Y[i] - miny + 60) / g) * g; c.side = side[i];
+    c.indicators.forEach(v => { delete M.ipos[v]; });
+  });
+  // keep "auto" wherever the automatic rule gives the same side
+  for (const c of cs) { const want = c.side; c.side = "auto"; computeAutoSides(); if (SIDE.get(c.id) !== want) c.side = want; }
+  computeAutoSides();
+}
+
+/* ---------------- routing of the structural arrows (as plssem_plot_route) ----------------
+   Computed at every drawing, never saved: an arrow whose straight line hits another
+   construct or an indicator block goes around it through the corners of its box. */
+const dist = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]);
+function obstacles() {
+  const O = [];
+  for (const c of M.constructs) {
+    const G = lvGeom(c);
+    O.push({ t: "e", id: c.id, x: c.x, y: c.y, a: G.rx + 6, b: G.ry + 6, box: lvBox(c, 8) });
+    const auto = c.indicators.filter(v => !M.ipos[v]);
+    if (auto.length) {
+      const b = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const v of auto) {
+        const q = mvPos(c, v), w = mvW(v);
+        b[0] = Math.min(b[0], q[0] - w / 2); b[1] = Math.min(b[1], q[1] - MVH / 2);
+        b[2] = Math.max(b[2], q[0] + w / 2); b[3] = Math.max(b[3], q[1] + MVH / 2);
+      }
+      O.push({ t: "r", id: c.id, box: [b[0] - 8, b[1] - 8, b[2] + 8, b[3] + 8] });
+      // the fan of arrows to the block: the box from the block to the construct's centre
+      O.push({ t: "b", id: c.id, box: [Math.min(b[0], c.x) - 8, Math.min(b[1], c.y) - 8, Math.max(b[2], c.x) + 8, Math.max(b[3], c.y) + 8] });
+    }
+    for (const v of c.indicators) if (M.ipos[v]) {
+      const q = M.ipos[v], w = mvW(v);
+      O.push({ t: "r", id: c.id, box: [q[0] - w / 2 - 6, q[1] - MVH / 2 - 6, q[0] + w / 2 + 6, q[1] + MVH / 2 + 6] });
+    }
+  }
+  return O;
+}
+function segHitsEllipse(p, q, o) {
+  const ax = (p[0] - o.x) / o.a, ay = (p[1] - o.y) / o.b, dx = (q[0] - p[0]) / o.a, dy = (q[1] - p[1]) / o.b;
+  const L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L2)) : 0;
+  return (ax + t * dx) ** 2 + (ay + t * dy) ** 2 < 1;
+}
+function segHitsBox(p, q, b) {                  // Liang-Barsky clipping
+  let t0 = 0, t1 = 1;
+  const dx = q[0] - p[0], dy = q[1] - p[1];
+  const P = [-dx, dx, -dy, dy], R = [p[0] - b[0], b[2] - p[0], p[1] - b[1], b[3] - p[1]];
+  for (let i = 0; i < 4; i++) {
+    if (P[i] === 0) { if (R[i] < 0) return false; continue; }
+    const r = R[i] / P[i];
+    if (P[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+    else { if (r < t0) return false; if (r < t1) t1 = r; }
+  }
+  return t1 - t0 > 1e-6;
+}
+function firstHit(p, q, src, tgt, O) {
+  for (let k = 0; k < O.length; k++) {
+    const o = O[k];
+    if (o.t === "e") { if (o.id !== src && o.id !== tgt && segHitsEllipse(p, q, o)) return k; }
+    else if (o.t === "b") { if (o.id !== src && o.id !== tgt && segHitsBox(p, q, o.box)) return k; }
+    else if (segHitsBox(p, q, o.box)) return k;
+  }
+  return -1;
+}
+function detour(p, q, src, tgt, O, depth) {
+  const h = firstHit(p, q, src, tgt, O);
+  if (h < 0 || depth > 3) return [p, q];
+  const b = O[h].box, m = 6;
+  const W = [[b[0] - m, b[1] - m], [b[2] + m, b[1] - m], [b[2] + m, b[3] + m], [b[0] - m, b[3] + m]];
+  let best = Infinity, bw = null;
+  for (const w of W) {
+    if (firstHit(p, w, src, tgt, O) >= 0) continue;
+    let L = dist(p, w) + dist(w, q);
+    if (firstHit(w, q, src, tgt, O) >= 0) L += 1e5;
+    if (L < best) { best = L; bw = w; }
+  }
+  if (!bw) return [p, q];
+  if (best < 1e5) return [p, bw, q];
+  return [p, ...detour(bw, q, src, tgt, O, depth + 1)];
+}
+// polyline of a structural arrow, from boundary to boundary
+function routeArrow(a, b, O, offset) {
+  let pts = detour([a.x, a.y], [b.x, b.y], a.id, b.id, O, 1);
+  if (pts.length > 2) {                         // drop the bends no longer needed
+    const res = [pts[0]];
+    for (let i = 0; i < pts.length - 1;) {
+      let j = pts.length - 1;
+      while (j > i + 1 && firstHit(pts[i], pts[j], a.id, b.id, O) >= 0) j--;
+      res.push(pts[j]); i = j;
+    }
+    pts = res;
+  }
+  const ga = lvGeom(a), gb = lvGeom(b), n = pts.length;
+  if (n === 2 && offset) {                      // reciprocal pair: two parallel arrows
+    const L = dist(pts[0], pts[1]) || 1, nx = -(pts[1][1] - pts[0][1]) / L * offset, ny = (pts[1][0] - pts[0][0]) / L * offset;
+    const p1 = ellipseEdge(a.x, a.y, ga.rx, ga.ry, b.x, b.y), p2 = ellipseEdge(b.x, b.y, gb.rx, gb.ry, a.x, a.y);
+    return [[p1[0] + nx, p1[1] + ny], [p2[0] + nx, p2[1] + ny]];
+  }
+  pts[0] = ellipseEdge(a.x, a.y, ga.rx, ga.ry, pts[1][0], pts[1][1]);
+  pts[n - 1] = ellipseEdge(b.x, b.y, gb.rx, gb.ry, pts[n - 2][0], pts[n - 2][1]);
+  return pts;
+}
+// SVG path with rounded corners (quadratic arcs)
+function pathD(pts) {
+  const P = q => `${f1(q[0])},${f1(q[1])}`;
+  let d = "M" + P(pts[0]);
+  for (let k = 1; k < pts.length - 1; k++) {
+    const a = pts[k - 1], v = pts[k], b = pts[k + 1], L1 = dist(a, v), L2 = dist(v, b), r = Math.min(24, 0.4 * L1, 0.4 * L2);
+    d += " L" + P([v[0] + (a[0] - v[0]) * r / L1, v[1] + (a[1] - v[1]) * r / L1]) + " Q" + P(v) + " " + P([v[0] + (b[0] - v[0]) * r / L2, v[1] + (b[1] - v[1]) * r / L2]);
+  }
+  return d + " L" + P(pts[pts.length - 1]);
+}
+
+/* ======================================================================
+   6. DRAWING
+   ====================================================================== */
+const svg = $("#diagram");
+const L4 = (p, q) => `x1="${f1(p[0])}" y1="${f1(p[1])}" x2="${f1(q[0])}" y2="${f1(q[1])}"`;
+
+function drawDiagram() {
+  const g = M.canvas.grid, G5 = 5 * g;
+  $("#gminor").setAttribute("width", g); $("#gminor").setAttribute("height", g);
+  $("#gminor-p").setAttribute("d", `M${g},0 L0,0 L0,${g}`);
+  $("#gmajor").setAttribute("width", G5); $("#gmajor").setAttribute("height", G5);
+  $("#gmajor-r").setAttribute("width", G5); $("#gmajor-r").setAttribute("height", G5);
+  $("#gmajor-p").setAttribute("d", `M${G5},0 L0,0 L0,${G5}`);
+  $("#gridrect").style.display = M.canvas.show_grid ? "" : "none";
+  $("#vp").setAttribute("transform", `translate(${f1(view.x)},${f1(view.y)}) scale(${view.k})`);
+  $("#z-lvl").textContent = Math.round(view.k * 100) + "%";
+
+  const B = byId();
+  let ar = "", sh = "", sl = "";
+  // structural paths, routed around the other shapes (a reciprocal pair is drawn
+  // as two parallel arrows)
+  const O = obstacles();
+  for (const p of M.paths) {
+    const a = B.get(p.from), b = B.get(p.to);
+    if (!a || !b) continue;
+    const rec = M.paths.some(q => q.from === p.to && q.to === p.from);
+    const d = pathD(routeArrow(a, b, O, rec ? 7 : 0)), k = pkey(p);
+    ar += `<g data-kind="path" data-k="${k}"><path class="hit" d="${d}"/><path class="arrow${sel.path.has(k) ? " sel" : ""}" d="${d}"/></g>`;
+  }
+  // measurement: indicators and their arrows
+  for (const c of M.constructs) {
+    if (!c.indicators.length) continue;
+    const G = lvGeom(c), rel = blockRel(c, SIDE.get(c.id) || "left").rel;
+    const formative = c.mode === "B" && c.indicators.length > 1;
+    for (const v of c.indicators) {
+      const p = M.ipos[v] || [c.x + rel[v][0], c.y + rel[v][1]], w = mvW(v);
+      const pe = ellipseEdge(c.x, c.y, G.rx, G.ry, p[0], p[1]), pr = rectEdge(p[0], p[1], w / 2, MVH / 2, c.x, c.y);
+      ar += `<line class="arrow outer" ${formative ? L4(pr, pe) : L4(pe, pr)}/>`;
+      const bad = !VAR.has(v) || VAR.get(v).str;
+      sh += `<g data-kind="mv" data-v="${esc(v)}" class="mv${bad ? " missing" : ""}"><rect x="${f1(p[0] - w / 2)}" y="${f1(p[1] - MVH / 2)}" width="${w}" height="${MVH}"/><text x="${f1(p[0])}" y="${f1(p[1])}">${esc(v)}</text></g>`;
+      if (sel.mv.has(v)) sl += `<rect class="selbox" x="${f1(p[0] - w / 2 - 4)}" y="${f1(p[1] - MVH / 2 - 4)}" width="${w + 8}" height="${MVH + 8}" rx="3"/>`;
+    }
+  }
+  // constructs
+  for (const c of M.constructs) {
+    const G = lvGeom(c);
+    const cls = "lv" + (c.indicators.length ? "" : " empty") + (nameProblem(c.name, c.id) ? " bad" : "") +
+                (dropTarget && dropTarget.id === c.id ? " drop" : "");
+    sh += `<g data-kind="lv" data-id="${c.id}" class="${cls}"><ellipse cx="${f1(c.x)}" cy="${f1(c.y)}" rx="${G.rx}" ry="${G.ry}"/><text x="${f1(c.x)}" y="${f1(c.y)}">${esc(c.name)}</text></g>`;
+    if (sel.lv.has(c.id)) {
+      const m = 6;
+      sl += `<rect class="selbox" x="${f1(c.x - G.rx - m)}" y="${f1(c.y - G.ry - m)}" width="${2 * (G.rx + m)}" height="${2 * (G.ry + m)}" rx="4"/>`;
+      for (const [i, j] of [[0, -1], [1, 0], [0, 1], [-1, 0]])
+        sl += `<circle class="handle" cx="${f1(c.x + i * G.rx)}" cy="${f1(c.y + j * G.ry)}" r="4"/>`;
+    }
+  }
+  $("#l-arrows").innerHTML = ar;
+  $("#l-shapes").innerHTML = sh;
+  $("#l-sel").innerHTML = sl;
+  $("#empty-hint").hidden = M.constructs.length > 0;
+}
+
+function drawTemp() {
+  let h = "";
+  if (drag && drag.type === "band" && drag.cur) {
+    const [x0, y0] = drag.start, [x1, y1] = drag.cur;
+    h = `<rect class="band" x="${f1(Math.min(x0, x1))}" y="${f1(Math.min(y0, y1))}" width="${f1(Math.abs(x1 - x0))}" height="${f1(Math.abs(y1 - y0))}"/>`;
+  } else if (drag && drag.type === "path") {
+    const c = drag.from, G = lvGeom(c), p = drag.p;
+    if (((p[0] - c.x) / G.rx) ** 2 + ((p[1] - c.y) / G.ry) ** 2 > 1) {
+      let q = p;
+      const t = dropTarget && byId().get(dropTarget.id);
+      if (t) { const gt = lvGeom(t); q = ellipseEdge(t.x, t.y, gt.rx, gt.ry, c.x, c.y); }
+      h = `<line class="arrow temp" ${L4(ellipseEdge(c.x, c.y, G.rx, G.ry, q[0], q[1]), q)}/>`;
+    }
+  }
+  $("#l-temp").innerHTML = h;
+}
+
+function diagramBox() {
+  if (!M.constructs.length) return null;
+  const b = [Infinity, Infinity, -Infinity, -Infinity];
+  const add = r => { b[0] = Math.min(b[0], r[0]); b[1] = Math.min(b[1], r[1]); b[2] = Math.max(b[2], r[2]); b[3] = Math.max(b[3], r[3]); };
+  for (const c of M.constructs) {
+    add(lvBox(c));
+    for (const v of c.indicators) { const p = mvPos(c, v), w = mvW(v); add([p[0] - w / 2, p[1] - MVH / 2, p[0] + w / 2, p[1] + MVH / 2]); }
+  }
+  return b;
+}
+function fitView() {
+  const r = svg.getBoundingClientRect(), bb = diagramBox();
+  if (!bb || r.width < 50) { view.x = 40; view.y = 60; view.k = 1; drawDiagram(); return; }
+  const top = 50, pad = 30, w = bb[2] - bb[0], h = bb[3] - bb[1];
+  const k = Math.min(1, Math.max(0.2, Math.min((r.width - 2 * pad) / w, (r.height - top - 2 * pad) / h)));
+  view.k = k;
+  view.x = (r.width - w * k) / 2 - bb[0] * k;
+  view.y = top + (r.height - top - h * k) / 2 - bb[1] * k;
+  drawDiagram();
+}
+function zoomAt(k, cx, cy) {
+  k = Math.min(4, Math.max(0.2, k));
+  view.x = cx - (cx - view.x) * k / view.k; view.y = cy - (cy - view.y) * k / view.k; view.k = k;
+  drawDiagram();
+}
+
+/* ======================================================================
+   7. PANELS: variables, selection, settings, status
+   ====================================================================== */
+function renderVars() {
+  const q = $("#vsearch").value.trim().toLowerCase(), uo = $("#vunused").checked, used = usedMap();
+  const shown = VARS.filter(v => (!q || v.name.toLowerCase().includes(q) || v.label.toLowerCase().includes(q)) && (!uo || !used.has(v.name)));
+  varOrder = shown.map(v => v.name);
+  $("#vcount").textContent = `· ${DATA.dataset || "data"} (${VARS.length})`;
+  $("#varlist").innerHTML = shown.length ? shown.map(v => {
+    const u = used.get(v.name), cls = [u ? "used" : "", selVars.has(v.name) ? "sel" : "", v.str ? "str" : ""].join(" ").trim();
+    return `<li draggable="${v.str ? "false" : "true"}" data-v="${esc(v.name)}" class="${cls}" title="${esc(v.name + (v.label ? " — " + v.label : "") + (v.str ? " (string: cannot be an indicator)" : ""))}">` +
+      `<span class="vn">${esc(v.name)}</span><span class="vl">${esc(v.label)}</span>` +
+      (v.str ? `<span class="tag">str</span>` : "") + (u ? `<span class="tag">${esc(u)}</span>` : "") +
+      (M.settings.group.on && M.settings.group.var.trim() === v.name ? `<span class="tag" title="grouping variable of the multigroup analysis">group</span>` : "") + `</li>`;
+  }).join("") : `<li class="none">${VARS.length ? "No variable matches." : "No variables: load a dataset in Stata."}</li>`;
+}
+
+const selConstruct = () => sel.lv.size === 1 && sel.mv.size + sel.path.size === 0 ? byId().get([...sel.lv][0]) : null;
+
+function renderProps() {
+  const nl = sel.lv.size, nm = sel.mv.size, np = sel.path.size, tot = nl + nm + np;
+  let h;
+  if (nl === 1 && tot === 1) h = constructPanel(byId().get([...sel.lv][0]));
+  else if (nm === 1 && tot === 1) h = indicatorPanel([...sel.mv][0]);
+  else if (np === 1 && tot === 1) h = pathPanel([...sel.path][0]);
+  else if (tot > 1) h = multiPanel();
+  else h = modelPanel();
+  if (h !== lastProps) { $("#selpanel").innerHTML = h; lastProps = h; }
+}
+function constructPanel(c) {
+  const side = SIDE.get(c.id) || "left", np = nameProblem(c.name, c.id), n = c.indicators.length;
+  const ins = M.paths.filter(p => p.to === c.id).length, outs = M.paths.filter(p => p.from === c.id).length;
+  const vb = n === 1 ? VAR.get(c.indicators[0]) : null, canBin = n === 1 && vb && vb.bin !== 0;
+  const anyManual = c.indicators.some(v => M.ipos[v]);
+  const inds = n ? `<ul class="indlist" id="p-inds">${c.indicators.map(v => {
+      const vv = VAR.get(v), tip = vv ? (vv.label || v) : v + " is not in the dataset";
+      return `<li draggable="true" data-v="${esc(v)}" class="${vv && !vv.str ? "" : "missing"}" title="${esc(tip)}"><span class="grip">⋮⋮</span>${esc(v)}` +
+        `<span class="ord${c.ordinal.includes(v) ? " on" : ""}" data-act="ord" title="Treat as ordinal: ordinal()">ordinal</span><span class="x" data-act="rmind" title="Remove from the block">×</span></li>`;
+    }).join("")}</ul>`
+    : `<div class="dropzone" id="p-inds">Drag variables here or onto the ellipse</div>`;
+  return `<div class="section"><h2>Construct</h2>
+    <div class="field"><label for="p-name">Name</label><input id="p-name" type="text" class="mono${np ? " bad" : ""}" value="${esc(c.name)}" spellcheck="false" autocomplete="off"></div>
+    <div class="err" id="p-name-err">${np ? esc(np) : ""}</div>
+    <div class="field" style="grid-template-columns:1fr"><label>Measurement</label>
+      <div class="seg wide" id="p-mode"><span data-mode="A" class="${c.mode === "A" ? "on" : ""}" title="Reflective: arrows construct → indicators">A · reflective</span><span data-mode="B" class="${c.mode === "B" ? "on" : ""}" title="Formative: arrows indicators → construct">B · formative</span></div>
+    </div>
+    <div class="field"><label>Indicators</label><span class="muted">${n ? n + (n > 1 ? " · drag to reorder" : "") : "none"}</span></div>
+    ${inds}
+    <div class="check${canBin || c.binary ? "" : " dis"}" title="${n === 1 ? (vb && vb.bin === 0 ? "The indicator is not binary" : "Fit the construct by logit") : "Only for a construct measured by a single binary indicator"}"><input type="checkbox" id="p-bin" ${c.binary ? "checked" : ""} ${canBin || c.binary ? "" : "disabled"}><label for="p-bin">Binary outcome, fitted by logit</label><span class="def">binary()</span></div>
+    <div class="field" style="margin-top:4px"><label for="p-side">Block side</label><select id="p-side">${["auto", ...SIDES].map(s => `<option value="${s}"${c.side === s ? " selected" : ""}>${s === "auto" ? `auto (${side})` : s}</option>`).join("")}</select></div>
+    ${anyManual ? `<div class="btnrow"><button data-act="resetpos" title="Indicators moved by hand go back to the block">Re-attach moved indicators</button></div>` : ""}
+    <div class="field"><label>Paths</label><span class="muted">${ins} in · ${outs} out</span></div>
+    <div class="btnrow"><button data-act="delete">Delete construct</button></div></div>`;
+}
+function indicatorPanel(v) {
+  const c = ownerOf(v), vv = VAR.get(v);
+  return `<div class="section"><h2>Indicator</h2>
+    <div class="kv"><span>Variable</span><span class="mono">${esc(v)}</span></div>
+    <div class="kv"><span>Label</span><span>${vv ? esc(vv.label || "—") : `<span style="color:var(--err)">not in the dataset</span>`}</span></div>
+    <div class="kv"><span>Construct</span><span class="mono">${c ? esc(c.name) : ""}</span></div>
+    <div class="kv"><span>Arrow</span><span>${c && c.mode === "B" && c.indicators.length > 1 ? "indicator → construct (B)" : "construct → indicator (A)"}</span></div>
+    <div class="check"><input type="checkbox" id="p-ord" ${c && c.ordinal.includes(v) ? "checked" : ""}><label for="p-ord">Ordinal indicator</label><span class="def">ordinal()</span></div>
+    <div class="btnrow">${M.ipos[v] ? `<button data-act="reattach">Back to its block</button>` : ""}<button data-act="rmmv">Remove from the construct</button></div>
+    <div class="hint" style="padding-top:8px">Drag the indicator onto another construct to move it to that block.</div></div>`;
+}
+function pathPanel(k) {
+  const p = M.paths.find(q => pkey(q) === k), B = byId();
+  if (!p) return modelPanel();
+  const rec = M.paths.some(q => q.from === p.to && q.to === p.from);
+  return `<div class="section"><h2>Structural path</h2>
+    <div class="kv"><span>From</span><span class="mono">${esc(B.get(p.from).name)}</span></div>
+    <div class="kv"><span>To</span><span class="mono">${esc(B.get(p.to).name)}</span></div>
+    ${rec ? `<div class="hint" style="padding-top:4px">Reciprocal pair: the structural model is not recursive.</div>` : ""}
+    <div class="btnrow"><button data-act="reverse">Reverse</button><button data-act="delete">Delete path</button></div></div>`;
+}
+function multiPanel() {
+  const parts = [];
+  if (sel.lv.size) parts.push(`${sel.lv.size} construct${sel.lv.size > 1 ? "s" : ""}`);
+  if (sel.mv.size) parts.push(`${sel.mv.size} indicator${sel.mv.size > 1 ? "s" : ""}`);
+  if (sel.path.size) parts.push(`${sel.path.size} path${sel.path.size > 1 ? "s" : ""}`);
+  const al = sel.lv.size >= 2, ds = sel.lv.size >= 3;
+  return `<div class="section"><h2>Selection</h2><div class="hint" style="padding-bottom:2px">${parts.join(", ")}</div>
+    ${al ? `<div class="aligngrid">
+      <button data-act="align" data-how="left">⇤ Left</button><button data-act="align" data-how="center">↔ Centre</button><button data-act="align" data-how="right">⇥ Right</button>
+      <button data-act="align" data-how="top">⤒ Top</button><button data-act="align" data-how="middle">↕ Middle</button><button data-act="align" data-how="bottom">⤓ Bottom</button></div>
+      <div class="btnrow"><button data-act="align" data-how="hdist" ${ds ? "" : "disabled"}>Distribute horizontally</button><button data-act="align" data-how="vdist" ${ds ? "" : "disabled"}>Distribute vertically</button></div>` : ""}
+    <div class="btnrow"><button data-act="delete">Delete selection</button></div></div>`;
+}
+function modelPanel() {
+  const ni = M.constructs.reduce((s, c) => s + c.indicators.length, 0);
+  return `<div class="section"><h2>Model</h2>
+    <div class="hint" style="padding-bottom:4px">${M.constructs.length} constructs · ${ni} indicators · ${M.paths.length} paths</div>
+    <ul class="tips"><li>Click a construct, an indicator or a path to edit it.</li>
+      <li>Drag variables onto the canvas to start a construct.</li>
+      <li>Drag from a construct's edge to another construct to draw a path.</li></ul></div>`;
+}
+
+/* settings: inputs carry data-k = key in M.settings (dotted for nested keys) */
+const getSetting = k => k.split(".").reduce((o, p) => o == null ? undefined : o[p], M.settings);
+function setSetting(k, v) { const ps = k.split("."); let o = M.settings; for (let i = 0; i < ps.length - 1; i++) o = o[ps[i]]; o[ps[ps.length - 1]] = v; }
+function readInput(el) {
+  if (el.type === "checkbox") return el.checked;
+  if (el.type === "number" || el.dataset.type === "num") {
+    const s = el.value.trim();
+    if (s === "") return null;
+    const v = Number(s);
+    return Number.isFinite(v) ? v : null;
+  }
+  return el.dataset.k === "group.var" ? el.value.trim() : el.value;
+}
+function syncSettingsUI() {
+  for (const el of document.querySelectorAll("#props [data-k]")) {
+    const v = getSetting(el.dataset.k);
+    if (el.classList.contains("seg")) el.querySelectorAll("[data-val]").forEach(s => s.classList.toggle("on", s.dataset.val === v));
+    else if (el.type === "checkbox") el.checked = !!v;
+    else if (document.activeElement !== el) el.value = v == null ? "" : String(v);
+  }
+  const st = M.settings;
+  document.querySelector('[data-k="k"]').disabled = st.missing !== "knn";
+  document.querySelector('[data-k="boot.reps"]').disabled = !st.boot.on;
+  document.querySelector('[data-k="boot.seed"]').disabled = !st.boot.on;
+  const g = st.group;
+  $("#b-mga").classList.toggle("on", g.on);
+  $("#d-mga").hidden = !g.on;
+  document.querySelector('[data-k="group.reps"]').disabled = g.method === "normal";
+  document.querySelector('[data-k="group.seed"]').disabled = g.method === "normal";
+  document.querySelector('[data-k="group.unequal"]').disabled = g.method === "permutation";
+  const gp = groupProblem();
+  document.querySelector('[data-k="group.var"]').classList.toggle("bad", !!gp && !!g.var.trim());
+  $("#group-err").textContent = gp && g.var.trim() ? gp : "";
+  const ep = extraProblem(st.extra);
+  document.querySelector('[data-k="extra"]').classList.toggle("bad", !!ep);
+  $("#extra-err").textContent = ep || "";
+  $("#c-grid").checked = M.canvas.show_grid; $("#c-snap").checked = M.canvas.snap; $("#c-size").value = String(M.canvas.grid);
+}
+
+function renderStatus() {
+  const d = isDirty();
+  const t = savedAt ? savedAt.toTimeString().slice(0, 5) : "";
+  $("#status").innerHTML =
+    `<span>Session <code>${esc(DATA.session)}</code></span>` +
+    `<span>Dataset <code>${esc(DATA.dataset || "—")}</code> · ${DATA.nobs != null ? DATA.nobs + " obs · " : ""}${VARS.length} variables</span>` +
+    (savedName ? `<span>Saved as <code>${esc(savedName)}</code> at ${t}</span>` : "") +
+    (nRequests ? `<span>Sent to Stata: ${nRequests}×</span>` : "") +
+    (d ? `<span class="dirty">● unsaved changes</span>` : savedName ? `<span class="clean">✓ saved</span>` : "");
+  document.title = (d ? "• " : "") + `plssembuilder — ${DATA.dataset || "no data"}`;
+}
+function renderToolbar() {
+  $("#b-undo").disabled = hidx <= 0;
+  $("#b-redo").disabled = hidx >= hist.length - 1;
+  $("#b-del").disabled = sel.lv.size + sel.mv.size + sel.path.size === 0;
+  $("#b-align").disabled = sel.lv.size < 2;
+  $("#b-path").classList.toggle("active", pathMode);
+  $("#b-layout").disabled = !M.constructs.length;
+}
+
+/* ======================================================================
+   8. COMMAND PREVIEW AND CHECKS
+   (Mirrors stsem_translate(): blocks in construct order, then structural()
+   with each endogenous construct followed by its predictors, then options
+   that differ from plssem's defaults; wscheme() always written.)
+   ====================================================================== */
+function buildOptions() {
+  const st = M.settings, o = st.output, G = { alg: [], model: [], miss: [], boot: [], mga: [], out: [] };
+  G.alg.push(`wscheme(${st.wscheme})`);
+  // without a structural model plssem requires init(eigen)
+  const init = M.paths.length ? st.init : "eigen";
+  if (init !== "indsum") G.alg.push(`init(${init})`);
+  if (st.convcrit !== "relative") G.alg.push(`convcrit(${st.convcrit})`);
+  if (st.tol != null && st.tol !== 1e-7) G.alg.push(`tol(${st.tol})`);
+  if (st.maxiter != null && st.maxiter !== 100) G.alg.push(`maxiter(${st.maxiter})`);
+  if (!st.scale) G.alg.push("noscale");
+  if (st.rawsum) G.alg.push("rawsum");
+  const bin = M.constructs.filter(c => c.binary).map(c => c.name);
+  if (bin.length) G.model.push(`binary(${bin.join(" ")})`);
+  const ord = [].concat(...M.constructs.map(c => c.indicators.filter(v => c.ordinal.includes(v))));
+  if (ord.length) G.miss.push(`ordinal(${ord.join(" ")})`);
+  if (st.missing !== "none") {
+    G.miss.push(`missing(${st.missing})`);
+    if (st.missing === "knn" && st.k != null && st.k !== 5) G.miss.push(`k(${st.k})`);
+  }
+  if (st.robust !== "none") G.miss.push(`robust(${st.robust})`);
+  if (st.boot.on) { G.boot.push(`boot(${st.boot.reps})`); if (st.boot.seed != null) G.boot.push(`seed(${st.boot.seed})`); }
+  const g = st.group;
+  if (g.on && g.var.trim()) {                   // group(var, suboptions): non-defaults only
+    const sub = [], rs = g.method !== "normal";
+    if (rs) sub.push(`method(${g.method})`);
+    if (rs && g.reps != null && g.reps !== 100) sub.push(`reps(${g.reps})`);
+    if (rs && g.seed != null) sub.push(`groupseed(${g.seed})`);
+    if (g.alpha != null && g.alpha !== 0.05) sub.push(`alpha(${g.alpha})`);
+    if (g.plot) sub.push("plot");
+    if (g.unequal && g.method !== "permutation") sub.push("unequal");
+    G.mga.push(`group(${g.var.trim()}${sub.length ? ", " + sub.join(" ") : ""})`);
+  }
+  if (o.digits != null && o.digits !== 3) G.out.push(`digits(${o.digits})`);
+  if (!o.header) G.out.push("noheader");
+  if (!o.meastable) G.out.push("nomeastable");
+  if (!o.discrimtable) G.out.push("nodiscrimtable");
+  if (!o.structtable) G.out.push("nostructtable");
+  if (o.loadpval) G.out.push("loadpval");
+  if (o.stats) G.out.push("stats");
+  if (!o.excellink) G.out.push("noexcellink");
+  return G;
+}
+function buildCommand() {
+  const cs = M.constructs.filter(c => c.indicators.length);
+  if (!cs.length) return "";
+  const B = byId(), st = M.settings;
+  let s = st.estimator;
+  for (const c of cs) s += ` (${c.name} ${c.mode === "B" && c.indicators.length > 1 ? "<" : ">"} ${c.indicators.join(" ")})`;
+  const dep = [];
+  for (const c of M.constructs) {
+    const pr = M.paths.filter(p => p.to === c.id).map(p => B.get(p.from).name);
+    if (pr.length) dep.push(c.name + " " + pr.join(" "));
+  }
+  const G = buildOptions(), opts = [];
+  if (dep.length) opts.push(`structural(${dep.join(", ")})`);
+  opts.push(...G.alg, ...G.model, ...G.miss, ...G.boot, ...G.mga, ...G.out);
+  if (st.extra.trim()) opts.push(st.extra.trim());
+  return s + ", " + opts.join(" ");
+}
+function renderCommand() {
+  currentCmd = buildCommand();
+  const pre = $("#cmdtext");
+  if (!currentCmd) { pre.className = "empty"; pre.textContent = "The command appears here as you draw the model."; }
+  else {
+    pre.className = "";
+    pre.innerHTML = esc(currentCmd).replace(/^plssemc?/, m => `<span class="kw">${m}</span>`);
+  }
+  $("#b-copy").disabled = !currentCmd;
+  const G = buildOptions(), alg = G.alg.filter(o => o !== "wscheme(path)");
+  $("#sum-alg").textContent = alg.join(" ") || "defaults";
+  $("#sum-boot").textContent = G.boot.join(" ") || "off";
+  $("#sum-miss").textContent = G.miss.join(" ") || "defaults";
+  $("#sum-out").textContent = G.out.join(" ") || "defaults";
+  $("#sum-mga").textContent = G.mga.join(" ").replace(/^group\(/, "").replace(/\)$/, "") || "no variable";
+  renderChecks();
+}
+
+function nameProblem(nm, selfId) {
+  if (!nm) return "the name is empty";
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(nm)) return "not a valid Stata name (letters, digits and _, not starting with a digit)";
+  if (nm.length > 32) return "longer than 32 characters";
+  if (RESERVED.has(nm) || /^str([1-9][0-9]*|L)$/.test(nm)) return "a reserved word in Stata";
+  if (M.constructs.some(c => c.id !== selfId && c.name === nm)) return "already the name of another construct";
+  const v = VAR.get(nm);
+  if (v && !/^Scores of /.test(v.label)) return "a variable in the dataset has this name (plssem stores the scores in variables named as the constructs)";
+  return null;
+}
+// grouping variable of the multigroup analysis: numeric, in the data, not an indicator
+function groupProblem() {
+  const g = M.settings.group, v = g.var.trim();
+  if (!g.on) return null;
+  if (!v) return "choose the grouping variable";
+  const vv = VAR.get(v);
+  if (!vv) return `${v} is not in the dataset in memory`;
+  if (vv.str) return `${v} is a string variable: group() needs a numeric one`;
+  const o = ownerOf(v);
+  if (o) return `${v} is an indicator of ${o.name}`;
+  return null;
+}
+// the extra options must be a single option list (checked again, strictly, by Stata)
+function extraProblem(s) {
+  if (!s || !s.trim()) return null;
+  if (/[;\r\n]/.test(s)) return "may not contain ; or line breaks";
+  if (/\/\/|\/\*|\*\//.test(s)) return "may not contain comments (//, /* */)";
+  if (/[`$]/.test(s)) return "may not contain ` or $ (macro expansion)";
+  if (/[{}]/.test(s)) return "may not contain { or }";
+  let d = 0, q = false;
+  for (const ch of s) {
+    if (ch === '"') { q = !q; continue; }
+    if (q) continue;
+    if (ch === "(") d++;
+    else if (ch === ")") { d--; if (d < 0) return "unbalanced parentheses"; }
+    else if (ch === "," && d === 0) return "a comma outside parentheses: type the options only";
+  }
+  if (q) return "unbalanced quotes";
+  if (d) return "unbalanced parentheses";
+  // each option: a name, possibly followed by (...)
+  let t = ""; d = 0; q = false;
+  for (const ch of s.trim() + " ") {
+    if (ch === '"') q = !q;
+    else if (!q && ch === "(") d++;
+    else if (!q && ch === ")") d--;
+    if (ch === " " && !d && !q) {
+      if (t && !/^[A-Za-z_][A-Za-z0-9_]*(\(.*\))?$/.test(t)) return "not an option: " + t;
+      t = "";
+    } else t += ch;
+  }
+  return null;
+}
+function findCycle() {
+  const B = byId(), state = new Map(), stack = [];
+  let found = null;
+  const out = id => M.paths.filter(p => p.from === id).map(p => p.to);
+  const visit = id => {
+    state.set(id, 1); stack.push(id);
+    for (const j of out(id)) {
+      if (found) return;
+      if (state.get(j) === 1) { found = stack.slice(stack.indexOf(j)).concat(j).map(i => B.get(i).name); return; }
+      if (!state.get(j)) visit(j);
+    }
+    stack.pop(); state.set(id, 2);
+  };
+  for (const c of M.constructs) { if (!state.get(c.id)) visit(c.id); if (found) break; }
+  return found;
+}
+function renderChecks() {
+  const E = [], W = [], I = [], st = M.settings;
+  for (const c of M.constructs) {
+    const pr = nameProblem(c.name, c.id);
+    if (pr) E.push(`construct “${c.name}”: ${pr}`);
+    if (!c.indicators.length) E.push(`construct ${c.name} has no indicators`);
+    for (const v of c.indicators) {
+      if (!VAR.has(v)) E.push(`${v} (in ${c.name}) is not in the dataset in memory`);
+      else if (VAR.get(v).str) E.push(`${v} (in ${c.name}) is a string variable`);
+    }
+    if (c.binary && c.indicators.length !== 1) E.push(`${c.name}: binary() needs a single-item construct`);
+    else if (c.binary && VAR.has(c.indicators[0]) && VAR.get(c.indicators[0]).bin === 0) W.push(`${c.name}: ${c.indicators[0]} is not binary`);
+  }
+  if (!(typeof st.tol === "number" && st.tol > 0)) E.push("tolerance: a positive number is required");
+  if (!(isInt(st.maxiter) && st.maxiter >= 1)) E.push("maximum iterations: a positive integer is required");
+  if (st.missing === "knn" && !(isInt(st.k) && st.k >= 1)) E.push("neighbours k: a positive integer is required");
+  if (st.boot.on && !(isInt(st.boot.reps) && st.boot.reps >= 2)) E.push("bootstrap replications: an integer ≥ 2 is required");
+  if (st.boot.on && st.boot.seed != null && !(isInt(st.boot.seed) && st.boot.seed >= 0 && st.boot.seed <= 2147483647)) E.push("seed: an integer between 0 and 2,147,483,647 is required");
+  if (!(isInt(st.output.digits) && st.output.digits >= 0 && st.output.digits <= 8)) E.push("digits: an integer between 0 and 8 is required");
+  const ep = extraProblem(st.extra);
+  if (ep) E.push(`extra options: ${ep}`);
+  const gp = groupProblem();
+  if (gp) E.push(`multigroup analysis: ${gp}`);
+  const g = st.group;
+  if (g.on) {
+    if (g.method !== "normal" && !(isInt(g.reps) && g.reps >= 2)) E.push("multigroup analysis: replications must be an integer ≥ 2");
+    if (g.method !== "normal" && g.seed != null && !(isInt(g.seed) && g.seed >= 0 && g.seed <= 2147483647)) E.push("multigroup analysis: the seed must be an integer between 0 and 2,147,483,647");
+    if (!(typeof g.alpha === "number" && g.alpha > 0 && g.alpha < 1)) E.push("multigroup analysis: alpha must be strictly between 0 and 1");
+    if (st.boot.on) I.push("bootstrap with multigroup analysis: the estimation is repeated in every group and can be slow");
+  }
+  const cyc = findCycle();
+  if (cyc) W.push(`the structural model is not recursive: ${cyc.join(" → ")}`);
+  if (st.estimator === "plssemc" && st.rawsum) W.push("rawsum with PLSc: the consistency correction assumes weights proportional to the loadings, which raw sums do not satisfy");
+  for (const n of loadNotes) W.push(n);
+  if (M.constructs.length && !M.paths.length && st.init !== "eigen") I.push("no structural model: init(eigen) is used, as plssem requires");
+  const single = M.constructs.filter(c => c.indicators.length === 1);
+  if (single.length) I.push(`single-item construct${single.length > 1 ? "s" : ""}: ${single.map(c => `${c.name} (${c.indicators[0]})`).join(", ")}`);
+  if (M.paths.length) {
+    const iso = M.constructs.filter(c => !M.paths.some(p => p.from === c.id || p.to === c.id));
+    if (iso.length) I.push(`no structural paths: ${iso.map(c => c.name).join(", ")}`);
+  }
+  const items = [];
+  if (!M.constructs.length) items.push(["info", "Start by dragging variables onto the canvas."]);
+  else if (!E.length) {
+    const ni = M.constructs.reduce((s, c) => s + c.indicators.length, 0);
+    items.push(["ok", `✓ ${M.constructs.length} constructs, ${ni} indicators, ${M.paths.length} paths` +
+      (M.paths.length ? (cyc ? "" : "; the structural model is recursive") : "; measurement model only")]);
+  }
+  E.forEach(t => items.push(["err", "✕ " + t]));
+  W.forEach(t => items.push(["warn", "⚠ " + t]));
+  I.forEach(t => items.push(["info", "ⓘ " + t]));
+  nErrors = E.length;
+  $("#msglist").innerHTML = items.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join("");
+}
+
+function render() {
+  computeAutoSides();
+  drawDiagram(); drawTemp();
+  renderVars(); renderProps(); syncSettingsUI(); renderCommand(); renderStatus(); renderToolbar();
+}
+function afterSel() { drawDiagram(); renderProps(); renderToolbar(); }
+
+/* ======================================================================
+   9. EDITING OPERATIONS
+   ====================================================================== */
+function clearSel() { sel.lv.clear(); sel.mv.clear(); sel.path.clear(); }
+function pruneSel() {
+  const ids = new Set(M.constructs.map(c => c.id)), used = usedMap(), keys = new Set(M.paths.map(pkey));
+  for (const id of [...sel.lv]) if (!ids.has(id)) sel.lv.delete(id);
+  for (const v of [...sel.mv]) if (!used.has(v)) sel.mv.delete(v);
+  for (const k of [...sel.path]) if (!keys.has(k)) sel.path.delete(k);
+}
+function uniqueName(base) {
+  for (let i = 1; ; i++) if (!nameProblem(base + i, -1)) return base + i;
+}
+function singleItemName(v) {
+  let nm = ("LV_" + v).slice(0, 32);
+  for (let i = 2; nameProblem(nm, -1) && i < 100; i++) nm = ("LV_" + v).slice(0, 29) + "_" + i;
+  return nm;
+}
+// add variables to the block of c; a variable already in another block moves
+function addIndicators(c, names) {
+  const moved = [], refused = [];
+  for (const v of names) {
+    const vv = VAR.get(v);
+    if (!vv || vv.str) { refused.push(v); continue; }
+    const o = ownerOf(v);
+    if (o === c) continue;
+    if (o) { o.indicators = o.indicators.filter(x => x !== v); o.ordinal = o.ordinal.filter(x => x !== v); moved.push(`${v} from ${o.name}`); }
+    c.indicators.push(v); delete M.ipos[v];
+  }
+  if (c.indicators.length !== 1) c.binary = false;
+  if (refused.length) toast(`${refused.join(", ")}: string variables cannot be indicators`, "err");
+  else if (moved.length) toast(`Moved to ${c.name}: ${moved.join(", ")}`);
+}
+function removeIndicator(v) {
+  const c = ownerOf(v);
+  if (!c) return;
+  c.indicators = c.indicators.filter(x => x !== v); c.ordinal = c.ordinal.filter(x => x !== v);
+  if (c.indicators.length !== 1) c.binary = false;
+  delete M.ipos[v]; sel.mv.delete(v);
+}
+function newConstruct(x, y, name, inds) {
+  const c = { id: nextId++, name: name || uniqueName("Construct"), mode: "A", indicators: [], ordinal: [], binary: false,
+              x: M.canvas.snap ? snapV(x) : x, y: M.canvas.snap ? snapV(y) : y, side: "auto" };
+  M.constructs.push(c);
+  if (inds) addIndicators(c, inds);
+  clearSel(); sel.lv.add(c.id);
+  commit();
+  return c;
+}
+function addPath(a, b) {
+  if (M.paths.some(p => p.from === a.id && p.to === b.id)) { toast(`The path ${a.name} → ${b.name} exists already`); return; }
+  M.paths.push({ from: a.id, to: b.id });
+  clearSel(); sel.path.add(a.id + ">" + b.id);
+  if (M.paths.some(p => p.from === b.id && p.to === a.id)) toast(`${a.name} and ${b.name} now point to each other: the model is not recursive`, "warn");
+  commit();
+}
+function moveConstruct(c, nx, ny) {
+  const dx = nx - c.x, dy = ny - c.y;
+  c.x = nx; c.y = ny;
+  for (const v of c.indicators) if (M.ipos[v]) M.ipos[v] = [M.ipos[v][0] + dx, M.ipos[v][1] + dy];
+}
+function deleteSelection() {
+  if (sel.lv.size + sel.mv.size + sel.path.size === 0) return;
+  for (const k of sel.path) M.paths = M.paths.filter(p => pkey(p) !== k);
+  for (const v of [...sel.mv]) removeIndicator(v);
+  for (const id of sel.lv) {
+    const c = byId().get(id);
+    if (!c) continue;
+    c.indicators.forEach(v => { delete M.ipos[v]; });
+    M.paths = M.paths.filter(p => p.from !== id && p.to !== id);
+    M.constructs = M.constructs.filter(x => x.id !== id);
+  }
+  clearSel(); commit();
+}
+function align(how) {
+  const B = byId(), cs = [...sel.lv].map(id => B.get(id)).filter(Boolean);
+  if (cs.length < 2 || ((how === "hdist" || how === "vdist") && cs.length < 3)) return;
+  const G = new Map(cs.map(c => [c, lvGeom(c)])), min = a => Math.min(...a), max = a => Math.max(...a);
+  const L = min(cs.map(c => c.x - G.get(c).rx)), R = max(cs.map(c => c.x + G.get(c).rx));
+  const T = min(cs.map(c => c.y - G.get(c).ry)), Bt = max(cs.map(c => c.y + G.get(c).ry));
+  const set = (c, x, y) => moveConstruct(c, x, y);
+  switch (how) {
+    case "left":   cs.forEach(c => set(c, L + G.get(c).rx, c.y)); break;
+    case "right":  cs.forEach(c => set(c, R - G.get(c).rx, c.y)); break;
+    case "center": cs.forEach(c => set(c, (L + R) / 2, c.y)); break;
+    case "top":    cs.forEach(c => set(c, c.x, T + G.get(c).ry)); break;
+    case "bottom": cs.forEach(c => set(c, c.x, Bt - G.get(c).ry)); break;
+    case "middle": cs.forEach(c => set(c, c.x, (T + Bt) / 2)); break;
+    case "hdist": { const s = cs.slice().sort((a, b) => a.x - b.x), a = s[0].x, b = s[s.length - 1].x;
+                    s.forEach((c, i) => set(c, a + (b - a) * i / (s.length - 1), c.y)); break; }
+    case "vdist": { const s = cs.slice().sort((a, b) => a.y - b.y), a = s[0].y, b = s[s.length - 1].y;
+                    s.forEach((c, i) => set(c, c.x, a + (b - a) * i / (s.length - 1))); break; }
+  }
+  commit();
+}
+function setPathMode(on) { pathMode = on; svg.style.cursor = on ? "crosshair" : ""; renderToolbar(); }
+function viewCentre() {
+  const r = svg.getBoundingClientRect();
+  return [(r.width / 2 - view.x) / view.k, (r.height / 2 - view.y) / view.k];
+}
+function focusName() { requestAnimationFrame(() => { const i = $("#p-name"); if (i) { i.focus(); i.select(); } }); }
+// variables dropped on the canvas: onto a construct (its block), onto empty canvas
+// (one variable: single-item construct LV_<var>; several: a new construct)
+function dropVars(names, target, p) {
+  if (!names || !names.length) return;
+  if (target) { addIndicators(target, names); clearSel(); sel.lv.add(target.id); commit(); return; }
+  const ok = names.filter(v => VAR.has(v) && !VAR.get(v).str);
+  if (!ok.length) { toast("String variables cannot be indicators", "err"); return; }
+  if (ok.length === 1) newConstruct(p[0], p[1], singleItemName(ok[0]), ok);
+  else { newConstruct(p[0], p[1], null, ok); focusName(); }
+}
+
+/* ======================================================================
+   10. CANVAS INTERACTION
+   ====================================================================== */
+function mpt(e) {
+  const r = svg.getBoundingClientRect();
+  return [(e.clientX - r.left - view.x) / view.k, (e.clientY - r.top - view.y) / view.k];
+}
+function hitLV(p, tol = 1) {
+  for (let i = M.constructs.length - 1; i >= 0; i--) {
+    const c = M.constructs[i], G = lvGeom(c);
+    if (((p[0] - c.x) / G.rx) ** 2 + ((p[1] - c.y) / G.ry) ** 2 <= tol * tol) return c;
+  }
+  return null;
+}
+function hitMVOwner(p) {
+  for (const c of M.constructs) for (const v of c.indicators) {
+    const q = mvPos(c, v);
+    if (Math.abs(p[0] - q[0]) <= mvW(v) / 2 && Math.abs(p[1] - q[1]) <= MVH / 2) return c;
+  }
+  return null;
+}
+function edgeZone(c, p) {
+  const G = lvGeom(c);
+  return Math.sqrt(((p[0] - c.x) / G.rx) ** 2 + ((p[1] - c.y) / G.ry) ** 2) > 0.72;
+}
+const multiKey = e => e.shiftKey || e.metaKey || e.ctrlKey;
+
+svg.addEventListener("pointerdown", e => {
+  $("#m-align").hidden = true;
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  if (e.button === 1 || (e.button === 0 && spaceDown)) {
+    e.preventDefault();
+    drag = { type: "pan", sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y };
+    svg.setPointerCapture(e.pointerId); svg.style.cursor = "grabbing"; return;
+  }
+  if (e.button !== 0) return;
+  const p = mpt(e), t = e.target.closest("[data-kind]"), kind = t && t.dataset.kind, B = byId();
+  if (kind === "lv") {
+    const c = B.get(+t.dataset.id);
+    if (pathMode || edgeZone(c, p)) drag = { type: "path", from: c, p };
+    else {
+      if (multiKey(e)) { if (sel.lv.has(c.id)) { sel.lv.delete(c.id); afterSel(); return; } sel.lv.add(c.id); }
+      else if (!sel.lv.has(c.id)) { clearSel(); sel.lv.add(c.id); }
+      const items = [...sel.lv].map(id => B.get(id)).filter(Boolean).map(o => ({ c: o, x0: o.x, y0: o.y }));
+      const ip0 = {};
+      for (const it of items) for (const v of it.c.indicators) if (M.ipos[v]) ip0[v] = M.ipos[v].slice();
+      drag = { type: "move", start: p, moved: false, primary: { c, x0: c.x, y0: c.y }, items, ip0 };
+      afterSel();
+    }
+  } else if (kind === "mv") {
+    const v = t.dataset.v, c = ownerOf(v);
+    if (multiKey(e)) { if (sel.mv.has(v)) { sel.mv.delete(v); afterSel(); return; } sel.mv.add(v); }
+    else if (!sel.mv.has(v)) { clearSel(); sel.mv.add(v); }
+    const q = mvPos(c, v);
+    drag = { type: "mv", v, c, start: p, x0: q[0], y0: q[1], moved: false };
+    afterSel();
+  } else if (kind === "path") {
+    const k = t.dataset.k;
+    if (multiKey(e)) { if (sel.path.has(k)) sel.path.delete(k); else sel.path.add(k); }
+    else { clearSel(); sel.path.add(k); }
+    afterSel(); return;
+  } else {
+    if (!multiKey(e)) clearSel();
+    drag = { type: "band", start: p, cur: null };
+    afterSel();
+  }
+  svg.setPointerCapture(e.pointerId);
+});
+
+svg.addEventListener("pointermove", e => {
+  const p = mpt(e);
+  if (!drag) {
+    const t = e.target.closest("[data-kind]");
+    let cur = "default";
+    if (spaceDown) cur = "grab";
+    else if (t && t.dataset.kind === "lv") cur = (pathMode || edgeZone(byId().get(+t.dataset.id), p)) ? "crosshair" : "move";
+    else if (t && t.dataset.kind === "mv") cur = "move";
+    else if (t) cur = "pointer";
+    else if (pathMode) cur = "crosshair";
+    svg.style.cursor = cur;
+    return;
+  }
+  switch (drag.type) {
+    case "pan":
+      view.x = drag.vx + e.clientX - drag.sx; view.y = drag.vy + e.clientY - drag.sy; drawDiagram(); break;
+    case "move": {
+      const dx = p[0] - drag.start[0], dy = p[1] - drag.start[1];
+      if (!drag.moved && Math.hypot(dx, dy) * view.k < 3) return;
+      drag.moved = true;
+      const P = drag.primary;
+      let nx = P.x0 + dx, ny = P.y0 + dy;
+      if (snapping(e)) { nx = snapV(nx); ny = snapV(ny); }
+      const ddx = nx - P.x0, ddy = ny - P.y0;
+      for (const it of drag.items) { it.c.x = it.x0 + ddx; it.c.y = it.y0 + ddy; }
+      for (const v in drag.ip0) M.ipos[v] = [drag.ip0[v][0] + ddx, drag.ip0[v][1] + ddy];
+      computeAutoSides(); drawDiagram(); break;
+    }
+    case "mv": {
+      const dx = p[0] - drag.start[0], dy = p[1] - drag.start[1];
+      if (!drag.moved && Math.hypot(dx, dy) * view.k < 3) return;
+      drag.moved = true;
+      let nx = drag.x0 + dx, ny = drag.y0 + dy;
+      if (snapping(e)) { nx = snapV(nx); ny = snapV(ny); }
+      M.ipos[drag.v] = [nx, ny];
+      const tgt = hitLV(p);
+      dropTarget = tgt && tgt !== drag.c ? { id: tgt.id } : null;
+      drawDiagram(); break;
+    }
+    case "path": {
+      drag.p = p;
+      const tgt = hitLV(p, 1.1);
+      dropTarget = tgt && tgt !== drag.from ? { id: tgt.id } : null;
+      drawDiagram(); drawTemp(); break;
+    }
+    case "band": drag.cur = p; drawTemp(); break;
+  }
+});
+
+function endDrag(e, cancelled) {
+  if (!drag) return;
+  const d = drag, p = e ? mpt(e) : null;
+  drag = null; dropTarget = null;
+  if (cancelled) { restore(hist[hidx]); return; }
+  switch (d.type) {
+    case "pan": svg.style.cursor = spaceDown ? "grab" : ""; drawDiagram(); return;
+    case "move": if (d.moved) commit(); else afterSel(); return;
+    case "mv":
+      if (d.moved) {
+        const tgt = hitLV(p);
+        if (tgt && tgt !== d.c) { delete M.ipos[d.v]; addIndicators(tgt, [d.v]); clearSel(); sel.lv.add(tgt.id); }
+        commit();
+      }
+      return;
+    case "path": {
+      drawTemp();
+      const tgt = hitLV(p, 1.1);
+      if (tgt && tgt !== d.from) addPath(d.from, tgt);
+      else if (!pathMode && Math.hypot(p[0] - d.p[0], p[1] - d.p[1]) < 1) { clearSel(); sel.lv.add(d.from.id); afterSel(); }
+      else drawDiagram();
+      return;
+    }
+    case "band": {
+      drawTemp();
+      if (d.cur && Math.abs(d.cur[0] - d.start[0]) * view.k > 3) {
+        const b = [Math.min(d.start[0], d.cur[0]), Math.min(d.start[1], d.cur[1]), Math.max(d.start[0], d.cur[0]), Math.max(d.start[1], d.cur[1])];
+        const inside = q => q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3];
+        for (const c of M.constructs) {
+          if (inside([c.x, c.y])) sel.lv.add(c.id);
+          for (const v of c.indicators) if (inside(mvPos(c, v))) sel.mv.add(v);
+        }
+        for (const q of M.paths) if (sel.lv.has(q.from) && sel.lv.has(q.to)) sel.path.add(pkey(q));
+      }
+      afterSel(); return;
+    }
+  }
+}
+svg.addEventListener("pointerup", e => endDrag(e, false));
+svg.addEventListener("pointercancel", () => endDrag(null, true));
+
+svg.addEventListener("dblclick", e => {
+  const t = e.target.closest("[data-kind]"), p = mpt(e);
+  if (!t) { newConstruct(p[0], p[1]); focusName(); }
+  else if (t.dataset.kind === "lv") { clearSel(); sel.lv.add(+t.dataset.id); afterSel(); focusName(); }
+});
+
+svg.addEventListener("wheel", e => {
+  e.preventDefault();
+  const r = svg.getBoundingClientRect();
+  if (e.ctrlKey || e.metaKey) zoomAt(view.k * Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+  else { view.x -= e.deltaX; view.y -= e.deltaY; drawDiagram(); }
+}, { passive: false });
+
+// variables dragged from the list
+svg.addEventListener("dragover", e => {
+  if (!draggingVars) return;
+  e.preventDefault(); e.dataTransfer.dropEffect = "copy";
+  const p = mpt(e), c = hitLV(p, 1.1) || hitMVOwner(p), nt = c ? c.id : null;
+  if ((dropTarget ? dropTarget.id : null) !== nt) { dropTarget = c ? { id: c.id } : null; drawDiagram(); }
+});
+svg.addEventListener("drop", e => {
+  if (!draggingVars) return;
+  e.preventDefault(); e.stopPropagation();
+  const names = draggingVars, p = mpt(e);
+  draggingVars = null; dropTarget = null;
+  dropVars(names, hitLV(p, 1.1) || hitMVOwner(p), p);
+});
+
+/* ---------------- variable list ---------------- */
+const varlist = $("#varlist");
+varlist.addEventListener("click", e => {
+  const li = e.target.closest("li[data-v]");
+  if (!li) return;
+  const v = li.dataset.v;
+  if (e.shiftKey && varAnchor && varOrder.includes(varAnchor)) {
+    const a = varOrder.indexOf(varAnchor), b = varOrder.indexOf(v);
+    if (!(e.metaKey || e.ctrlKey)) selVars.clear();
+    varOrder.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(x => selVars.add(x));
+  } else if (e.metaKey || e.ctrlKey) { if (selVars.has(v)) selVars.delete(v); else selVars.add(v); varAnchor = v; }
+  else { selVars.clear(); selVars.add(v); varAnchor = v; }
+  renderVars();
+});
+varlist.addEventListener("dblclick", e => {
+  const li = e.target.closest("li[data-v]");
+  if (!li) return;
+  const c = selConstruct();
+  if (c) { addIndicators(c, [li.dataset.v]); commit(); }
+  else dropVars([li.dataset.v], null, viewCentre());
+});
+varlist.addEventListener("dragstart", e => {
+  const li = e.target.closest("li[data-v]");
+  if (!li) return;
+  const v = li.dataset.v;
+  if (!selVars.has(v)) {
+    selVars.clear(); selVars.add(v); varAnchor = v;
+    varlist.querySelectorAll("li[data-v]").forEach(x => x.classList.toggle("sel", x.dataset.v === v));
+  }
+  draggingVars = varOrder.filter(n => selVars.has(n) && !VAR.get(n).str);
+  e.dataTransfer.setData("text/plain", draggingVars.join(" "));
+  e.dataTransfer.effectAllowed = "copyMove";
+});
+document.addEventListener("dragend", () => {
+  draggingVars = null; indDrag = null;
+  if (dropTarget) { dropTarget = null; drawDiagram(); }
+});
+$("#vsearch").addEventListener("input", renderVars);
+$("#vunused").addEventListener("change", renderVars);
+
+/* ---------------- selection panel ---------------- */
+const sp = $("#selpanel");
+sp.addEventListener("input", e => {
+  if (e.target.id !== "p-name") return;
+  const c = selConstruct(), pr = c ? nameProblem(e.target.value.trim(), c.id) : null;
+  e.target.classList.toggle("bad", !!pr);
+  $("#p-name-err").textContent = pr || "";
+});
+sp.addEventListener("change", e => {
+  const t = e.target, c = selConstruct();
+  if (t.id === "p-name" && c) {
+    const nm = t.value.trim();
+    if (nm === c.name) return;
+    const pr = nameProblem(nm, c.id);
+    if (pr) { toast(`${nm || "(empty)"}: ${pr}`, "err", 5000); t.value = c.name; t.classList.toggle("bad", !!nameProblem(c.name, c.id)); $("#p-name-err").textContent = nameProblem(c.name, c.id) || ""; return; }
+    c.name = nm; commit();
+  } else if (t.id === "p-side" && c) { c.side = t.value; commit(); }
+  else if (t.id === "p-bin" && c) { c.binary = t.checked; commit(); }
+  else if (t.id === "p-ord") {
+    const v = [...sel.mv][0], o = ownerOf(v);
+    if (o) { o.ordinal = t.checked ? o.indicators.filter(x => x === v || o.ordinal.includes(x)) : o.ordinal.filter(x => x !== v); commit(); }
+  }
+});
+sp.addEventListener("keydown", e => {
+  if (e.target.id !== "p-name") return;
+  if (e.key === "Enter") e.target.blur();
+  else if (e.key === "Escape") { const c = selConstruct(); if (c) e.target.value = c.name; e.target.blur(); }
+});
+sp.addEventListener("click", e => {
+  const c = selConstruct();
+  const m = e.target.closest("[data-mode]");
+  if (m && c) { if (c.mode !== m.dataset.mode) { c.mode = m.dataset.mode; commit(); } return; }
+  const a = e.target.closest("[data-act]");
+  if (!a) return;
+  const li = a.closest("li[data-v]"), v = li ? li.dataset.v : [...sel.mv][0];
+  switch (a.dataset.act) {
+    case "ord": {
+      const o = ownerOf(v);
+      o.ordinal = o.ordinal.includes(v) ? o.ordinal.filter(x => x !== v) : o.indicators.filter(x => x === v || o.ordinal.includes(x));
+      commit(); break;
+    }
+    case "rmind": case "rmmv": removeIndicator(v); commit(); break;
+    case "resetpos": if (c) { c.indicators.forEach(x => { delete M.ipos[x]; }); commit(); } break;
+    case "reattach": delete M.ipos[v]; commit(); break;
+    case "delete": deleteSelection(); break;
+    case "align": align(a.dataset.how); break;
+    case "reverse": {
+      const k = [...sel.path][0], p = M.paths.find(q => pkey(q) === k);
+      if (!p) break;
+      if (M.paths.some(q => q.from === p.to && q.to === p.from)) { toast("The reverse path exists already"); break; }
+      [p.from, p.to] = [p.to, p.from]; sel.path.clear(); sel.path.add(pkey(p)); commit(); break;
+    }
+  }
+});
+// indicator list: reorder by dragging; variables from the list can be dropped on it
+sp.addEventListener("dragstart", e => {
+  const li = e.target.closest("#p-inds li[data-v]");
+  if (!li) return;
+  indDrag = li.dataset.v;
+  e.dataTransfer.setData("text/plain", indDrag); e.dataTransfer.effectAllowed = "move";
+});
+sp.addEventListener("dragover", e => { if (e.target.closest("#p-inds") && (indDrag || draggingVars)) e.preventDefault(); });
+sp.addEventListener("drop", e => {
+  if (!e.target.closest("#p-inds")) return;
+  e.preventDefault(); e.stopPropagation();
+  const c = selConstruct();
+  if (!c) return;
+  if (indDrag) {
+    const li = e.target.closest("li[data-v]"), v = indDrag;
+    indDrag = null;
+    if (!li || li.dataset.v === v) return;
+    const r = li.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+    const arr = c.indicators.filter(x => x !== v);
+    arr.splice(arr.indexOf(li.dataset.v) + (after ? 1 : 0), 0, v);
+    c.indicators = arr; commit();
+  } else if (draggingVars) { const names = draggingVars; draggingVars = null; addIndicators(c, names); commit(); }
+});
+
+/* ---------------- settings ---------------- */
+for (const el of document.querySelectorAll("#props [data-k]")) {
+  if (el.classList.contains("seg")) el.addEventListener("click", e => {
+    const s = e.target.closest("[data-val]");
+    if (s && getSetting(el.dataset.k) !== s.dataset.val) { setSetting(el.dataset.k, s.dataset.val); commit(); }
+  });
+  else el.addEventListener("change", () => { setSetting(el.dataset.k, readInput(el)); commit(); });
+}
+document.querySelector('[data-k="extra"]').addEventListener("input", e => {
+  const ep = extraProblem(e.target.value);
+  e.target.classList.toggle("bad", !!ep); $("#extra-err").textContent = ep || "";
+});
+$("#b-mga").addEventListener("click", () => {
+  const g = M.settings.group;
+  g.on = !g.on;
+  if (g.on) $("#d-mga").open = true;
+  commit();
+  if (g.on && !g.var) requestAnimationFrame(() => document.querySelector('[data-k="group.var"]').focus());
+});
+// a variable dragged from the list onto the grouping-variable box
+const gvar = document.querySelector('[data-k="group.var"]');
+gvar.addEventListener("dragover", e => { if (draggingVars) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; } });
+gvar.addEventListener("drop", e => {
+  if (!draggingVars || !draggingVars.length) return;
+  e.preventDefault(); e.stopPropagation();
+  M.settings.group.var = draggingVars[0]; draggingVars = null; commit();
+});
+$("#c-grid").addEventListener("change", e => { M.canvas.show_grid = e.target.checked; commit(); });
+$("#c-snap").addEventListener("change", e => { M.canvas.snap = e.target.checked; commit(); });
+$("#c-size").addEventListener("change", e => { M.canvas.grid = +e.target.value; commit(); });
+$("#z-in").addEventListener("click", () => { const r = svg.getBoundingClientRect(); zoomAt(view.k * 1.25, r.width / 2, r.height / 2); });
+$("#z-out").addEventListener("click", () => { const r = svg.getBoundingClientRect(); zoomAt(view.k / 1.25, r.width / 2, r.height / 2); });
+$("#z-fit").addEventListener("click", fitView);
+
+/* ======================================================================
+   11. FILES: save, open, new, copy
+   ====================================================================== */
+async function save() {
+  const obj = toFileObject(), text = JSON.stringify(obj, null, 2) + "\n";
+  const name = `${(DATA.dataset || "plssem").replace(/[^A-Za-z0-9_-]/g, "_")}_model.json`;
+  let written = null;
+  // Chrome/Edge: choose the folder once, then save to the same file
+  if (window.showSaveFilePicker) {
+    try {
+      if (!fileHandle) fileHandle = await window.showSaveFilePicker({ suggestedName: name, startIn: "downloads",
+        types: [{ description: "plssembuilder model", accept: { "application/json": [".json"] } }] });
+      const w = await fileHandle.createWritable();
+      await w.write(text); await w.close();
+      written = fileHandle.name;
+    } catch (err) {
+      if (err && err.name === "AbortError") return false;
+      fileHandle = null;                        // not allowed here: standard download
+    }
+  }
+  if (!written) {
+    const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    written = name;
+  }
+  savedSnap = snapshot(); savedName = written; savedAt = new Date();
+  render();
+  toast(`Saved ${written}. Reopen it with Open model, or in Stata with plssembuilder using.`, "", 5000);
+  return true;
+}
+// Estimate: the model, as a request, downloaded to the Downloads folder, where
+// plssembuilder (waiting in Stata) picks it up; request_id orders the requests
+function sendRequest(obj) {
+  const text = JSON.stringify(obj, null, 2) + "\n";
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = `plssem_${DATA.session}_estimate.json`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function estimate() {
+  if (!M.constructs.length) { toast("Draw a model first", "err"); return; }
+  if (nErrors) { toast("The model has problems (see Checks): correct them before estimating", "err", 5000); return; }
+  const obj = toFileObject();
+  obj.request = "estimate";
+  obj.request_id = Date.now();
+  sendRequest(obj);
+  nRequests++;
+  renderStatus();
+  toast(DATA.stata ? "Sent to Stata: see the results in Stata's Results window" : "Sent (demo mode: Stata is not waiting)", "", 5000);
+}
+// Stop: unsaved changes first (Save / Don't save / Cancel), then a stop request
+// to Stata, then the tab closes itself where the browser allows it; otherwise a
+// final screen (Resume goes back to the model)
+let finished = false;
+function askSave() {
+  return new Promise(resolve => {
+    const d = $("#ask"), done = v => { d.hidden = true; resolve(v); };
+    $("#ask-save").onclick = () => done("save");
+    $("#ask-no").onclick = () => done("no");
+    $("#ask-cancel").onclick = () => done("cancel");
+    d.hidden = false;
+    $("#ask-save").focus();
+  });
+}
+async function stopSession() {
+  if (isDirty() && M.constructs.length) {
+    const a = await askSave();
+    if (a === "cancel") return;
+    if (a === "save" && !(await save())) return;
+  }
+  sendRequest({ format: FORMAT, version: VERSION, session: DATA.session, request: "stop", request_id: Date.now() });
+  finished = true;
+  // the final screen; the tab is closed only by the user (Close tab), so that a
+  // browser asking whether to allow the download (Safari) is answered first
+  $("#fin-close").hidden = false;
+  $("#finished").hidden = false;
+}
+function openFile(file) {
+  if (isDirty() && !confirm(`Discard the unsaved changes and open ${file.name}?`)) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    let o, res;
+    try { o = JSON.parse(rd.result); } catch (err) { toast(`${file.name}: not a valid JSON file (${err.message})`, "err", 7000); return; }
+    try { res = loadModelObject(o); } catch (err) { toast(`${file.name}: ${err.message}`, "err", 7000); return; }
+    M = res.m; loadNotes = res.notes;
+    if (M.constructs.some(c => c.x == null || c.y == null)) autoLayout();
+    clearSel(); commit(); fitView();
+    toast(`Opened ${file.name}` + (loadNotes.length ? ` — ${loadNotes.length} remark${loadNotes.length > 1 ? "s" : ""} under Checks` : ""));
+  };
+  rd.readAsText(file);
+}
+function newModel() {
+  if (isDirty() && M.constructs.length && !confirm("Discard the current model and start a new one?")) return;
+  M = emptyModel(); loadNotes = []; clearSel(); commit(); fitView();
+}
+async function copyCmd() {
+  if (!currentCmd) return;
+  // the Clipboard API may be missing (file:// in some browsers) or wait for a
+  // permission: fall back to the older copy command after one second
+  try { await Promise.race([navigator.clipboard.writeText(currentCmd), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 1000))]); }
+  catch (err) {
+    const ta = document.createElement("textarea");
+    ta.value = currentCmd; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+  }
+  toast("Command copied to the clipboard");
+}
+
+$("#b-new").addEventListener("click", newModel);
+$("#b-open").addEventListener("click", () => $("#f-open").click());
+$("#f-open").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (f) openFile(f); });
+$("#b-save").addEventListener("click", save);
+$("#b-est").addEventListener("click", estimate);
+$("#b-stop").addEventListener("click", stopSession);
+$("#fin-resume").addEventListener("click", () => { $("#finished").hidden = true; finished = false; });
+$("#fin-close").addEventListener("click", () => {
+  window.close();
+  // browsers that do not let a page close itself
+  setTimeout(() => { $("#fin-close").hidden = true; $("#fin-text").textContent = "This browser does not let the page close itself: close the tab."; }, 300);
+});
+$("#b-undo").addEventListener("click", undo);
+$("#b-redo").addEventListener("click", redo);
+$("#b-add").addEventListener("click", () => {
+  const p = viewCentre(), n = M.constructs.length;
+  newConstruct(p[0] + (n % 5) * 20, p[1] + (n % 5) * 20); focusName();
+});
+$("#b-path").addEventListener("click", () => setPathMode(!pathMode));
+$("#b-layout").addEventListener("click", () => { autoLayout(); commit(); fitView(); });
+$("#b-align").addEventListener("click", e => { e.stopPropagation(); $("#m-align").hidden = !$("#m-align").hidden; });
+$("#m-align").addEventListener("click", e => { const d = e.target.closest("[data-how]"); if (d) { $("#m-align").hidden = true; align(d.dataset.how); } });
+document.addEventListener("click", e => { if (!e.target.closest(".menuwrap")) $("#m-align").hidden = true; });
+$("#b-del").addEventListener("click", deleteSelection);
+$("#b-copy").addEventListener("click", copyCmd);
+$("#b-help").addEventListener("click", () => { $("#help").hidden = false; });
+$("#b-helpclose").addEventListener("click", () => { $("#help").hidden = true; });
+$("#help").addEventListener("click", e => { if (e.target.id === "help") $("#help").hidden = true; });
+// a model file dropped anywhere on the page is opened
+document.addEventListener("dragover", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files")) e.preventDefault(); });
+document.addEventListener("drop", e => {
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); openFile(e.dataTransfer.files[0]); }
+});
+window.addEventListener("beforeunload", e => { if (!finished && isDirty()) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ======================================================================
+   12. KEYBOARD AND START-UP
+   ====================================================================== */
+document.addEventListener("keydown", e => {
+  const mod = isMac ? e.metaKey : e.ctrlKey, k = e.key.toLowerCase();
+  const inField = e.target.closest && e.target.closest("input, select, textarea");
+  if (mod && k === "s") { e.preventDefault(); save(); return; }
+  if (mod && k === "e") { e.preventDefault(); estimate(); return; }
+  if (inField) return;
+  if (!$("#help").hidden) { if (k === "escape") $("#help").hidden = true; return; }
+  if (!$("#ask").hidden) { if (k === "escape") $("#ask-cancel").click(); return; }
+  if (!$("#finished").hidden) return;
+  if (mod && k === "z") { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+  if (mod && k === "y") { e.preventDefault(); redo(); return; }
+  if (mod && k === "a") { e.preventDefault(); clearSel(); M.constructs.forEach(c => sel.lv.add(c.id)); M.paths.forEach(p => sel.path.add(pkey(p))); afterSel(); return; }
+  if (mod && k === "g") { e.preventDefault(); M.canvas.show_grid = !M.canvas.show_grid; commit(); return; }
+  if (k === "delete" || k === "backspace") { e.preventDefault(); deleteSelection(); return; }
+  if (k === "escape") {
+    if (drag) { endDrag(null, true); return; }
+    $("#m-align").hidden = true;
+    if (pathMode) setPathMode(false); else { clearSel(); afterSel(); }
+    return;
+  }
+  if (k === " ") {
+    e.preventDefault();
+    if (!spaceDown) { spaceDown = true; if (!drag) svg.style.cursor = "grab"; }
+    return;
+  }
+  const dir = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
+  if (dir && sel.lv.size) {
+    e.preventDefault();
+    const s = M.canvas.grid * (e.shiftKey ? 5 : 1), B = byId();
+    for (const id of sel.lv) { const c = B.get(id); moveConstruct(c, c.x + dir[0] * s, c.y + dir[1] * s); }
+    commit();
+  }
+});
+document.addEventListener("keyup", e => { if (e.key === " ") { spaceDown = false; if (!drag) svg.style.cursor = ""; } });
+
+function start() {
+  if (!isMac) document.querySelectorAll(".k").forEach(k => {
+    k.textContent = k.textContent.replace("⇧⌘", "Ctrl+Shift+").replace("⌘", "Ctrl+").replace("⌫", "Del");
+  });
+  $("#demo").hidden = !!DATA.stata;
+  $("#numvars").innerHTML = VARS.filter(v => !v.str).map(v => `<option value="${esc(v.name)}">${esc(v.label)}</option>`).join("");
+  M = emptyModel();
+  if (DATA.initial) {
+    try { const r = loadModelObject(DATA.initial); M = r.m; loadNotes = r.notes; }
+    catch (err) { toast(`The initial model could not be read: ${err.message}`, "err", 8000); }
+  }
+  if (M.constructs.some(c => c.x == null || c.y == null)) autoLayout();
+  resetHistory();
+  // a model passed by Stata (using, last) is not saved yet; the demo model is
+  savedSnap = DATA.stata && DATA.initial ? null : snapshot();
+  render();
+  requestAnimationFrame(fitView);
+}
+start();
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {vieweralsosee "sem2plssem" "help sem2plssem"}{...}
+{vieweralsosee "plssembuilder" "help plssembuilder"}{...}
 {vieweralsosee "plssem2excel" "help plssem2excel"}{...}
 {viewerjumpto "Syntax" "plssem##syntax"}{...}
 {viewerjumpto "Description" "plssem##description"}{...}
