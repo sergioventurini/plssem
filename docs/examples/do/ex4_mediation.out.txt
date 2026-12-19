@@ -1,0 +1,128 @@
+. * Example 4: mediation, indirect and total effects
+. * plssem website, https://sergioventurini.github.io/plssem/
+. clear all
+
+. version 17
+
+. set seed 12345
+
+. set linesize 130
+
+.
+. * --- chunk: estimate ---
+. * Appearance mediates the effect of Attractive on Muscle and on Weight;
+. * the direct paths from Attractive are also part of the model
+. sysuse workout2, clear
+
+. plssem (Attractive > face sexy) (Appearance > body appear attract)  ///
+>        (Muscle > muscle strength endur) (Weight > lweight calories cweight), ///
+>        structural(Appearance Attractive, Muscle Appearance Attractive, ///
+>                   Weight Appearance Attractive) nomeastable nodiscrimtable
+
+Iteration 1: outer weights rel. diff. = 6.33e-01
+Iteration 2: outer weights rel. diff. = 1.67e-02
+Iteration 3: outer weights rel. diff. = 1.30e-03
+Iteration 4: outer weights rel. diff. = 7.85e-05
+Iteration 5: outer weights rel. diff. = 5.77e-06
+Iteration 6: outer weights rel. diff. = 3.83e-07
+Iteration 7: outer weights rel. diff. = 2.89e-08
+
+Partial least squares SEM                       Number of obs       =     187
+                                                Average R-squared   =     0.16767
+                                                Average communality =     0.79152
+Weighting scheme: path                          Absolute GoF        =     0.36430
+Tolerance: 1.00e-07                             Relative GoF        =     0.50508
+Initialization: indsum                          Average redundancy  =     0.12760
+
+Structural model - Standardized path coefficients
+-----------------------------------------------------------
+     Variable |   Appearance         Muscle         Weight
+--------------+--------------------------------------------
+   Attractive |        0.283          0.014         -0.179
+              |      (0.000)        (0.841)        (0.010)
+   Appearance |                       0.462          0.471
+              |                     (0.000)        (0.000)
+--------------+--------------------------------------------
+         r2_a |        0.075          0.209          0.197
+-----------------------------------------------------------
+ p-values in parentheses
+
+.
+. * --- chunk: total ---
+. estat total
+
+Direct, Indirect (overall) and Total Effects
+-----------------------------------------------------------------
+                   Effect |     Direct     Indirect        Total
+--------------------------+--------------------------------------
+ Attractive -> Appearance |      0.283                     0.283
+     Attractive -> Muscle |      0.014        0.131        0.144
+     Attractive -> Weight |     -0.179        0.133       -0.046
+     Appearance -> Muscle |      0.462                     0.462
+     Appearance -> Weight |      0.471                     0.471
+-----------------------------------------------------------------
+
+.
+. * --- chunk: indirect ---
+. estat indirect, effects(Muscle Appearance Attractive, Weight Appearance Attractive) ///
+>       boot(500) seed(12345)
+Bootstrapping indirect effects...
+
+Significance testing of (standardized) indirect effects (Bootstrap)
+--------------------------------------------------------------
+                        |        Muscle <- |        Weight <-
+ Statistics             |    Appearance <- |    Appearance <-
+                        |       Attractive |       Attractive
+------------------------+------------------+------------------
+ Indirect effect        |            0.131 |            0.133
+ Standard error         |            0.041 |            0.041
+ Z statistic            |            3.166 |            3.273
+ P-value                |            0.002 |            0.001
+ Conf. interval (N)     |   (0.050, 0.211) |   (0.053, 0.213)
+ Conf. interval (P)     |   (0.057, 0.221) |   (0.061, 0.219)
+ Conf. interval (BC)    |   (0.056, 0.216) |   (0.062, 0.219)
+--------------------------------------------------------------
+ confidence level: 95%
+ (N)    normal confidence interval
+ (P)    percentile confidence interval
+ (BC)   bias-corrected confidence interval
+
+.
+. * --- chunk: mediate ---
+. estat mediate, indep(Attractive) med(Appearance) dep(Muscle) breps(500) seed(12345) zlc rit rid
+Bootstrapping mediation effect...
+
+Significance testing of (standardized) indirect effect
+---------------------------------------------------------------------------------------
+ Statistics             |              Sobel                Delta            Bootstrap
+------------------------+--------------------------------------------------------------
+ Indirect effect        |              0.131                0.131                0.131
+ Standard error         |              0.038                0.038                0.041
+ Z statistic            |              3.452                3.452                3.166
+ P-value                |              0.001                0.001                0.002
+ Confidence interval    |     (0.056, 0.205)       (0.056, 0.205)       (0.057, 0.221)
+---------------------------------------------------------------------------------------
+ confidence level: 95%
+ bootstrap replications: 500
+
+ Baron & Kenny approach to testing mediation
+ STEP 1 - Appearance:Attractive (X -> M) with b = 0.283 and p = 0.000
+ STEP 2 - Muscle:Appearance (M -> Y) with b = 0.462 and p = 0.000
+ STEP 3 - Muscle:Attractive (X -> Y) with b = 0.014 and p = 0.841
+          As STEP 1, STEP 2 and the Sobel's test above are significant
+          and STEP 3 is not significant the mediation is complete
+
+ Zhao, Lynch & Chen's approach to testing mediation
+ STEP 1 - Muscle:Attractive (X -> Y) with b = 0.014 and p = 0.841
+          As the bootstrap test above is significant and STEP 1 is not
+          significant you have indirect-only mediation (full mediation)
+
+ RIT  =   (Indirect effect / Total effect)
+          (0.131 / 0.144) = 0.905
+          Meaning that about 90.5% of the effect of Attractive
+          on Muscle is mediated by Appearance
+
+ RID  =   (Indirect effect / Direct effect)
+          (0.131 / 0.014) = 9.568
+          That is, the mediated effect is about 9.568 times as
+          large as the direct effect of Attractive on Muscle

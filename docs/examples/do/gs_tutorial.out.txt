@@ -1,0 +1,138 @@
+. * Getting started with plssem
+. * plssem website, https://sergioventurini.github.io/plssem/
+. clear all
+
+. version 17
+
+. set seed 12345
+
+. set linesize 130
+
+.
+. * --- chunk: data ---
+. sysuse workout2, clear
+
+. codebook face sexy body appear attract muscle strength endur, compact
+
+Variable   Obs Unique      Mean  Min  Max  Label
+----------------------------------------------------------------------------------------------------------------------------------
+face       200      6      3.29    1    6  How well does the following describe you as a person -  attractive face
+sexy       196      6  2.591837    1    6  How well does the following describe you as a person - sexy
+body       205      6  4.034146    1    6  How important is following to workout- to have a good body
+appear     203      6  3.364532    1    6  How important is following to workout- to improve my appearance
+attract    204      6  3.058824    1    6  How important is following to workout- to look more attractive
+muscle     204      6  3.852941    1    6  How important is following to workout- to develop my muscles
+strength   208      6  4.778846    1    6  How important is following to workout- to get stronger
+endur      209      6  4.976077    1    6  How important is following to workout- to increase my endurance
+----------------------------------------------------------------------------------------------------------------------------------
+
+.
+. * --- chunk: estimate ---
+. plssem (Attractive > face sexy) (Appearance > body appear attract) ///
+>        (Muscle > muscle strength endur),                             ///
+>        structural(Appearance Attractive, Muscle Appearance)
+
+Iteration 1: outer weights rel. diff. = 6.16e-01
+Iteration 2: outer weights rel. diff. = 1.96e-02
+Iteration 3: outer weights rel. diff. = 8.96e-04
+Iteration 4: outer weights rel. diff. = 6.18e-05
+Iteration 5: outer weights rel. diff. = 2.93e-06
+Iteration 6: outer weights rel. diff. = 2.06e-07
+Iteration 7: outer weights rel. diff. = 9.81e-09
+
+Partial least squares SEM                       Number of obs       =     189
+                                                Average R-squared   =     0.14911
+                                                Average communality =     0.76898
+Weighting scheme: path                          Absolute GoF        =     0.33862
+Tolerance: 1.00e-07                             Relative GoF        =     0.51331
+Initialization: indsum                          Average redundancy  =     0.10444
+
+Measurement model - Standardized loadings
+-----------------------------------------------------------
+              |  Reflective:    Reflective:    Reflective:
+              |   Attractive     Appearance         Muscle
+--------------+--------------------------------------------
+         face |        0.909
+         sexy |        0.919
+         body |                       0.903
+       appear |                       0.942
+      attract |                       0.922
+       muscle |                                      0.882
+     strength |                                      0.874
+        endur |                                      0.622
+--------------+--------------------------------------------
+     Cronbach |        0.804          0.913          0.731
+           DG |        0.911          0.945          0.840
+        rho_A |        0.805          0.917          0.839
+-----------------------------------------------------------
+
+Discriminant validity - Squared interfactor correlation vs. Average variance extracted (AVE)
+-----------------------------------------------------------
+              |   Attractive     Appearance         Muscle
+--------------+--------------------------------------------
+   Attractive |        1.000          0.083          0.019
+   Appearance |        0.083          1.000          0.215
+       Muscle |        0.019          0.215          1.000
+--------------+--------------------------------------------
+          AVE |        0.836          0.851          0.642
+-----------------------------------------------------------
+
+Structural model - Standardized path coefficients
+--------------------------------------------
+     Variable |   Appearance         Muscle
+--------------+-----------------------------
+   Attractive |        0.288
+              |      (0.000)
+   Appearance |                       0.464
+              |                     (0.000)
+--------------+-----------------------------
+         r2_a |        0.078          0.211
+--------------------------------------------
+ p-values in parentheses
+
+.
+. * --- chunk: diagram ---
+. plssemplot, innermodel estimates
+
+. graph export "../../assets/examples/gs_innermodel.svg", replace
+file ../../assets/examples/gs_innermodel.svg saved as SVG format
+
+.
+. * --- chunk: htmt ---
+. estat htmt
+
+Discriminant validity - Heterotrait-monotrait ratio of correlations (HTMT)
+--------------------------------------
+             | Attra~e Appea~e  Muscle
+-------------+------------------------
+  Attractive |
+  Appearance |   0.330
+      Muscle |   0.158   0.526
+--------------------------------------
+
+Discriminant validity - Advanced heterotrait-monotrait ratio of correlations (HTMT2)
+--------------------------------------
+             | Attra~e Appea~e  Muscle
+-------------+------------------------
+  Attractive |
+  Appearance |   0.320
+      Muscle |   0.140   0.512
+--------------------------------------
+
+.
+. * --- chunk: indirect ---
+. estat indirect, effects(Muscle Appearance Attractive)
+
+Significance testing of (standardized) indirect effects
+-------------------------------------------
+                        |        Muscle <-
+ Statistics             |    Appearance <-
+                        |       Attractive
+------------------------+------------------
+ Indirect effect        |            0.134
+ Standard error         |            0.037
+ Z statistic            |            3.567
+ P-value                |            0.000
+ Conf. interval         |   (0.060, 0.207)
+-------------------------------------------
+ confidence level: 95%

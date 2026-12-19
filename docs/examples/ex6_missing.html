@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Example 6: missing data and multiple imputation – plssem</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+  margin-bottom: 0em;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
+
+
+<script src="../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../">
+<link href="../examples/ex5_formative.html" rel="prev">
+<script src="../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../site_libs/quarto-html/popper.min.js"></script>
+<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-912aebb3daf0fe21b260c592e83d9f30.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-dark-9ef6d5c39f25116a1f7152e730a78258.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-912aebb3daf0fe21b260c592e83d9f30.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../site_libs/bootstrap/bootstrap-20a70c62a7790198304eaada1a76cc77.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-dark-b0e65718439fc1405508b858be219e9f.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../site_libs/bootstrap/bootstrap-20a70c62a7790198304eaada1a76cc77.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+
+<link rel="stylesheet" href="../styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+    }
+    // Hack to workaround the fact that safari doesn't
+    // properly recolor the scrollbar when toggling (#1455).
+    // Not run on load: stylesheets are set before first paint there, and
+    // scrolling would undo the scroll to a URL fragment (#14973).
+    // The one pixel nudge keeps the reader where they were.
+    const refreshSafariScrollbar = () => {
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        const scrollY = window.scrollY;
+        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        setTimeout(() => {
+          window.scrollTo(0, scrollY);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const darkModeDefault = authorPrefersDark;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      refreshSafariScrollbar();
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../index.html">
+    <span class="navbar-title">plssem</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../installation.html"> 
+<span class="menu-text">Install</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../getting-started.html"> 
+<span class="menu-text">Get started</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../reference/index.html"> 
+<span class="menu-text">Reference</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="../examples/index.html" aria-current="page"> 
+<span class="menu-text">Examples</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../references.html"> 
+<span class="menu-text">References</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../news.html"> 
+<span class="menu-text">News</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/sergioventurini/plssem"> <i class="bi bi-github" role="img" aria-label="plssem on GitHub">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../examples/ex6_missing.html">Example 6: missing data and multiple imputation</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../examples/index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Examples</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../examples/ex1_basic.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Example 1: a basic reflective model</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../examples/ex2_assessment.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Example 2: assessing the model</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../examples/ex3_plsc.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Example 3: consistent PLS</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../examples/ex4_mediation.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Example 4: mediation</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../examples/ex5_formative.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Example 5: a formative block and bootstrap inference</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../examples/ex6_missing.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Example 6: missing data and multiple imputation</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#data" id="toc-data" class="nav-link active" data-scroll-target="#data">Data</a></li>
+  <li><a href="#mi-boot" id="toc-mi-boot" class="nav-link" data-scroll-target="#mi-boot">MI-Boot</a></li>
+  <li><a href="#tests-on-the-pooled-estimates" id="toc-tests-on-the-pooled-estimates" class="nav-link" data-scroll-target="#tests-on-the-pooled-estimates">Tests on the pooled estimates</a></li>
+  <li><a href="#for-comparison-complete-cases-only" id="toc-for-comparison-complete-cases-only" class="nav-link" data-scroll-target="#for-comparison-complete-cases-only">For comparison: complete cases only</a></li>
+  <li><a href="#the-do-file" id="toc-the-do-file" class="nav-link" data-scroll-target="#the-do-file">The do-file</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/sergioventurini/plssem/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li><li><a href="https://github.com/sergioventurini/plssem/blob/master/website/examples/ex6_missing.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Example 6: missing data and multiple imputation</h1>
+<p class="subtitle lead">plssem_mi with MI-Boot, compared with complete-case analysis</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Goal.</strong> Fit the ECSI model to data with missing values using multiple imputation combined with the bootstrap (<a href="../reference/plssem_mi.html"><code>plssem_mi</code></a>), test hypotheses on the pooled estimates, and compare with the complete-case fit.</p>
+<section id="data" class="level2">
+<h2 class="anchored" data-anchor-id="data">Data</h2>
+<p>We delete about 10% of the values of the indicators of <code>Expectation</code>, <code>Image</code> and <code>Value</code>, completely at random (the example of <code>help plssem_mi</code>, with a different seed).</p>
+<!-- Generated by website/_tools/run_examples.py from ex6_missing.do: do not edit. -->
+<pre class="stata-output"><code>. * about 10% of missing values in the indicators of three latent variables
+. sysuse ecsimobi, clear
+(European Customer Satisfaction Index (ECSI) adapted to the mobile phone market)
+
+. foreach v of varlist CUEX1-CUEX3 IMAG1-IMAG5 PERV1-PERV2 {
+  2.     quietly replace `v' = . if runiform() &lt; .1
+  3. }
+
+. misstable summarize CUEX1-CUEX3 IMAG1-IMAG5 PERV1-PERV2
+                                                               Obs&lt;.
+                                                +------------------------------
+               |                                | Unique
+      Variable |     Obs=.     Obs&gt;.     Obs&lt;.  | values        Min         Max
+  -------------+--------------------------------+------------------------------
+         CUEX1 |        27                 223  |      9          1          10
+         CUEX2 |        30                 220  |     10          1          10
+         CUEX3 |        30                 220  |     10          1          10
+         IMAG1 |        21                 229  |      8          1          10
+         IMAG2 |        21                 229  |     10          1          10
+         IMAG3 |        31                 219  |     10          1          10
+         IMAG4 |        25                 225  |     10          1          10
+         IMAG5 |        22                 228  |      9          1          10
+         PERV1 |        29                 221  |     10          1          10
+         PERV2 |        23                 227  |     10          1          10
+  -----------------------------------------------------------------------------</code></pre>
+</section>
+<section id="mi-boot" class="level2">
+<h2 class="anchored" data-anchor-id="mi-boot">MI-Boot</h2>
+<p>With <code>method(miboot)</code> the data are imputed 10 times (<code>add(10)</code>), each completed data set is bootstrapped 200 times (<code>boot(200)</code>), and the results are pooled with Rubin’s rules <span class="citation" data-cites="Rubin1987">(<a href="#ref-Rubin1987" role="doc-biblioref">Rubin, 1987</a>)</span>. All indicators of the model are reflective here.</p>
+<!-- Generated by website/_tools/run_examples.py from ex6_missing.do: do not edit. -->
+<pre class="stata-output"><code>. * MI-Boot: 10 imputations, 200 bootstrap draws within each
+. plssem_mi (Expectation &gt; CUEX1-CUEX3) (Satisfaction &gt; CUSA1-CUSA3) (Complaints &gt; CUSCO) ///
+&gt;           (Loyalty &gt; CUSL1-CUSL3) (Image &gt; IMAG1-IMAG5) (Quality &gt; PERQ1-PERQ7)        ///
+&gt;           (Value &gt; PERV1-PERV2),                                                       ///
+&gt;           structural(Expectation Image, Quality Expectation, Value Expectation Quality, ///
+&gt;                      Satisfaction Value Quality Image Expectation,                     ///
+&gt;                      Complaints Satisfaction, Loyalty Complaints Satisfaction Image)   ///
+&gt;           method(miboot) add(10) boot(200) seed(12345)
+
+MI-Boot: 10 imputations x 200 bootstrap draws
+----+--- 1 ---+--- 2 ---+--- 3 ---+--- 4 ---+--- 5
+..........
+
+Multiple-imputation estimates (MI-Boot)
+Partial least squares SEM                       Number of obs          =    250
+Weighting scheme: path                          Imputations            =     10
+Tolerance: 1.00e-07                             Successful imputations =     10
+Initialization: indsum                          Bootstrap draws        =    200
+Imputation: pmm, 10 donors, 20 iterations       Non-converged fits     =      0
+Inadmissible bootstrap draws (replaced)         Total                  =      0
+
+Measurement model - Standardized loadings
+-----------------------------------------------------------------------------------------------------------------------
+              |  Reflective:    Reflective:    Reflective:    Reflective:    Reflective:    Reflective:    Reflective:
+              |  Expectation   Satisfaction     Complaints        Loyalty          Image        Quality          Value
+--------------+--------------------------------------------------------------------------------------------------------
+        CUEX1 |        0.745
+        CUEX2 |        0.696
+        CUEX3 |        0.576
+        CUSA1 |                       0.792
+        CUSA2 |                       0.847
+        CUSA3 |                       0.857
+        CUSCO |                                      1.000
+        CUSL1 |                                                     0.821
+        CUSL2 |                                                     0.197
+        CUSL3 |                                                     0.916
+        IMAG1 |                                                                    0.752
+        IMAG2 |                                                                    0.584
+        IMAG3 |                                                                    0.585
+        IMAG4 |                                                                    0.788
+        IMAG5 |                                                                    0.745
+        PERQ1 |                                                                                   0.802
+        PERQ2 |                                                                                   0.636
+        PERQ3 |                                                                                   0.784
+        PERQ4 |                                                                                   0.769
+        PERQ5 |                                                                                   0.755
+        PERQ6 |                                                                                   0.774
+        PERQ7 |                                                                                   0.783
+        PERV1 |                                                                                                  0.906
+        PERV2 |                                                                                                  0.941
+-----------------------------------------------------------------------------------------------------------------------
+
+Structural model - Standardized path coefficients
+--------------------------------------------------------------------------------------------------------
+     Variable |  Expectation   Satisfaction     Complaints        Loyalty        Quality          Value
+--------------+-----------------------------------------------------------------------------------------
+  Expectation |                       0.080                                        0.531          0.060
+              |                     (0.159)                                      (0.000)        (0.429)
+ Satisfaction |                                      0.528          0.494
+              |                                    (0.000)        (0.000)
+   Complaints |                                                     0.063
+              |                                                   (0.307)
+        Image |        0.501          0.172                         0.186
+              |      (0.000)        (0.003)                       (0.024)
+      Quality |                       0.522                                                       0.537
+              |                     (0.000)                                                     (0.000)
+        Value |                       0.176
+              |                     (0.003)
+--------------------------------------------------------------------------------------------------------
+ p-values in parentheses
+
+Pooled estimates - 95% t-based CI (Rubin's rules)
+----------------------------------------------------------------------------------------------
+                  Parameter | Estimate         SE      Lower      Upper         df        FMI
+----------------------------+-----------------------------------------------------------------
+         Expectation-&gt;CUEX1 |    0.745      0.066      0.616      0.875    760.520      0.109
+         Expectation-&gt;CUEX2 |    0.696      0.097      0.505      0.888    311.498      0.170
+         Expectation-&gt;CUEX3 |    0.576      0.094      0.391      0.761    454.548      0.141
+        Satisfaction-&gt;CUSA1 |    0.792      0.031      0.732      0.852    1.0e+08      0.000
+        Satisfaction-&gt;CUSA2 |    0.847      0.023      0.803      0.892    3.0e+09      0.000
+        Satisfaction-&gt;CUSA3 |    0.857      0.018      0.821      0.892    3.2e+07      0.001
+          Complaints-&gt;CUSCO |    1.000      0.000
+             Loyalty-&gt;CUSL1 |    0.821      0.042      0.738      0.904    4.2e+07      0.000
+             Loyalty-&gt;CUSL2 |    0.197      0.105     -0.008      0.402    4.3e+07      0.000
+             Loyalty-&gt;CUSL3 |    0.916      0.011      0.893      0.938    6.3e+05      0.004
+               Image-&gt;IMAG1 |    0.752      0.040      0.674      0.830   1557.219      0.076
+               Image-&gt;IMAG2 |    0.584      0.065      0.456      0.712   1003.576      0.095
+               Image-&gt;IMAG3 |    0.585      0.068      0.450      0.719    328.464      0.166
+               Image-&gt;IMAG4 |    0.788      0.029      0.731      0.845    972.924      0.096
+               Image-&gt;IMAG5 |    0.745      0.040      0.666      0.824    159.876      0.237
+             Quality-&gt;PERQ1 |    0.802      0.025      0.753      0.850    2.0e+07      0.001
+             Quality-&gt;PERQ2 |    0.636      0.051      0.535      0.737    2.6e+07      0.001
+             Quality-&gt;PERQ3 |    0.784      0.029      0.728      0.841    5.6e+06      0.001
+             Quality-&gt;PERQ4 |    0.769      0.046      0.679      0.858    2.1e+08      0.000
+             Quality-&gt;PERQ5 |    0.755      0.039      0.678      0.832    2.3e+08      0.000
+             Quality-&gt;PERQ6 |    0.774      0.058      0.660      0.889    5.6e+08      0.000
+             Quality-&gt;PERQ7 |    0.783      0.031      0.721      0.844    2.6e+07      0.001
+               Value-&gt;PERV1 |    0.906      0.018      0.872      0.941   2067.182      0.066
+               Value-&gt;PERV2 |    0.941      0.008      0.925      0.957    678.459      0.115
+----------------------------+-----------------------------------------------------------------
+         Image-&gt;Expectation |    0.501      0.059      0.385      0.617    279.643      0.179
+  Expectation-&gt;Satisfaction |    0.080      0.057     -0.032      0.192    196.729      0.214
+        Image-&gt;Satisfaction |    0.172      0.059      0.057      0.287    817.618      0.105
+      Quality-&gt;Satisfaction |    0.522      0.068      0.389      0.655   6114.780      0.038
+        Value-&gt;Satisfaction |    0.176      0.059      0.061      0.291    1.2e+04      0.027
+   Satisfaction-&gt;Complaints |    0.528      0.054      0.422      0.635    1.1e+11      0.000
+      Satisfaction-&gt;Loyalty |    0.494      0.084      0.329      0.659    7.0e+04      0.011
+        Complaints-&gt;Loyalty |    0.063      0.061     -0.058      0.183    4.0e+05      0.005
+             Image-&gt;Loyalty |    0.186      0.082      0.024      0.347    1.1e+04      0.028
+       Expectation-&gt;Quality |    0.531      0.058      0.417      0.645   4985.806      0.042
+         Expectation-&gt;Value |    0.060      0.076     -0.089      0.209    425.526      0.145
+             Quality-&gt;Value |    0.537      0.081      0.378      0.697   1611.107      0.075
+----------------------------------------------------------------------------------------------</code></pre>
+<ul>
+<li>All 250 observations are used, and all 10 imputations gave converged fits.</li>
+<li>The pooled table reports, for each parameter, the degrees of freedom and the fraction of missing information (FMI). The FMI is essentially zero for the blocks without missing values (<code>Satisfaction</code>, <code>Loyalty</code>, <code>Quality</code>) and reaches 0.21 for the paths that involve <code>Expectation</code>.</li>
+<li>Very large degrees of freedom (e.g.&nbsp;<code>1.0e+08</code>) arise when the between-imputation variance is close to zero: the <em>t</em> reference distribution is then practically normal.</li>
+</ul>
+</section>
+<section id="tests-on-the-pooled-estimates" class="level2">
+<h2 class="anchored" data-anchor-id="tests-on-the-pooled-estimates">Tests on the pooled estimates</h2>
+<p>The pooled estimates and their covariance matrix are posted in <code>e(b)</code> and <code>e(V)</code>, so Stata’s <code>test</code>, <code>lincom</code> and <code>nlcom</code> can be used:</p>
+<!-- Generated by website/_tools/run_examples.py from ex6_missing.do: do not edit. -->
+<pre class="stata-output"><code>. test [Satisfaction]Image = [Satisfaction]Quality
+
+ ( 1)  [Satisfaction]Image - [Satisfaction]Quality = 0
+
+           chi2(  1) =    9.55
+         Prob &gt; chi2 =    0.0020
+
+. nlcom [Loyalty]Satisfaction + [Loyalty]Complaints*[Complaints]Satisfaction
+
+       _nl_1: [Loyalty]Satisfaction + [Loyalty]Complaints*[Complaints]Satisfaction
+
+------------------------------------------------------------------------------
+             | Coefficient  Std. err.      z    P&gt;|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+       _nl_1 |    .526898   .0882849     5.97   0.000     .3538628    .6999332
+------------------------------------------------------------------------------</code></pre>
+<ul>
+<li>The effects of <code>Image</code> and <code>Quality</code> on <code>Satisfaction</code> differ (chi-squared = 9.55, p = 0.002).</li>
+<li>The total effect of <code>Satisfaction</code> on <code>Loyalty</code>, direct plus through <code>Complaints</code>, is 0.527 (standard error 0.088).</li>
+</ul>
+</section>
+<section id="for-comparison-complete-cases-only" class="level2">
+<h2 class="anchored" data-anchor-id="for-comparison-complete-cases-only">For comparison: complete cases only</h2>
+<!-- Generated by website/_tools/run_examples.py from ex6_missing.do: do not edit. -->
+<pre class="stata-output"><code>. * for comparison: plssem on the complete cases only
+. plssem (Expectation &gt; CUEX1-CUEX3) (Satisfaction &gt; CUSA1-CUSA3) (Complaints &gt; CUSCO) ///
+&gt;        (Loyalty &gt; CUSL1-CUSL3) (Image &gt; IMAG1-IMAG5) (Quality &gt; PERQ1-PERQ7)        ///
+&gt;        (Value &gt; PERV1-PERV2),                                                       ///
+&gt;        structural(Expectation Image, Quality Expectation, Value Expectation Quality, ///
+&gt;                   Satisfaction Value Quality Image Expectation,                     ///
+&gt;                   Complaints Satisfaction, Loyalty Complaints Satisfaction Image)   ///
+&gt;        nomeastable nodiscrimtable
+
+Iteration 1: outer weights rel. diff. = 6.91e-01
+Iteration 2: outer weights rel. diff. = 1.76e-02
+Iteration 3: outer weights rel. diff. = 1.94e-03
+Iteration 4: outer weights rel. diff. = 1.25e-04
+Iteration 5: outer weights rel. diff. = 1.55e-05
+Iteration 6: outer weights rel. diff. = 1.39e-06
+Iteration 7: outer weights rel. diff. = 1.66e-07
+Iteration 8: outer weights rel. diff. = 1.77e-08
+
+Partial least squares SEM                       Number of obs       =     90
+                                                Average R-squared   =     0.40366
+                                                Average communality =     0.58086
+Weighting scheme: path                          Absolute GoF        =     0.47656
+Tolerance: 1.00e-07                             Relative GoF        =     0.47240
+Initialization: indsum                          Average redundancy  =     0.27310
+
+Structural model - Standardized path coefficients
+--------------------------------------------------------------------------------------------------------
+     Variable |  Expectation   Satisfaction     Complaints        Loyalty        Quality          Value
+--------------+-----------------------------------------------------------------------------------------
+  Expectation |                       0.148                                        0.542          0.058
+              |                     (0.049)                                      (0.000)        (0.578)
+ Satisfaction |                                      0.591          0.117
+              |                                    (0.000)        (0.363)
+   Complaints |                                                    -0.004
+              |                                                   (0.970)
+        Image |        0.555          0.175                         0.574
+              |      (0.000)        (0.092)                       (0.000)
+      Quality |                       0.523                                                       0.551
+              |                     (0.000)                                                     (0.000)
+        Value |                       0.108
+              |                     (0.148)
+--------------+-----------------------------------------------------------------------------------------
+         r2_a |        0.300          0.677          0.341          0.419          0.285          0.327
+--------------------------------------------------------------------------------------------------------
+ p-values in parentheses</code></pre>
+<ul>
+<li>Dropping incomplete observations leaves only 90 of the 250 observations, although each indicator misses only about 10% of its values.</li>
+<li>Several estimates differ markedly from the MI-Boot ones, e.g.&nbsp;<em>Satisfaction → Loyalty</em> (0.117 against 0.494) and <em>Image → Loyalty</em> (0.574 against 0.186). As the values were deleted completely at random, the complete-case estimates are not biased in principle; the differences mainly reflect the much larger sampling variability of a sample of 90. This is a single simulated data set, so no general conclusion should be drawn from it.</li>
+</ul>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Note
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><code>add(10)</code> and <code>boot(200)</code> keep the running time short. For published results use more imputations and bootstrap draws; the defaults are <code>add(30)</code> and <code>boot(500)</code>.</p>
+</div>
+</div>
+</section>
+<section id="the-do-file" class="level2">
+<h2 class="anchored" data-anchor-id="the-do-file">The do-file</h2>
+<!-- Generated by website/_tools/run_examples.py from ex6_missing.do: do not edit. -->
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode stata code-with-copy"><code class="sourceCode stata"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">* Example 6: missing data, multiple imputation and bootstrap (plssem_mi)</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">* plssem website, https://sergioventurini.github.io/plssem/</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">clear</span> all</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">version</span> <span class="dv">17</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">set</span> seed <span class="dv">12345</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">set</span> linesize <span class="dv">130</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">* about 10% of missing values in the indicators of three latent variables</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="kw">sysuse</span> ecsimobi, <span class="kw">clear</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="kw">foreach</span> v <span class="kw">of</span> <span class="kw">varlist</span> CUEX1-CUEX3 IMAG1-IMAG5 PERV1-PERV2 {</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">quietly</span> <span class="kw">replace</span> <span class="va">`v'</span> = . <span class="kw">if</span> runiform() &lt; .<span class="dv">1</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="kw">misstable</span> <span class="kw">summarize</span> CUEX1-CUEX3 IMAG1-IMAG5 PERV1-PERV2</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="co">* MI-Boot: 10 imputations, 200 bootstrap draws within each</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="kw">plssem_mi</span> (Expectation &gt; CUEX1-CUEX3) (Satisfaction &gt; CUSA1-CUSA3) (Complaints &gt; CUSCO) <span class="co">///</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>          (Loyalty &gt; CUSL1-CUSL3) (Image &gt; IMAG1-IMAG5) (Quality &gt; PERQ1-PERQ7)        <span class="co">///</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>          (Value &gt; PERV1-PERV2),                                                       <span class="co">///</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>          structural(Expectation Image, Quality Expectation, Value Expectation Quality, <span class="co">///</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>                     Satisfaction Value Quality Image Expectation,                     <span class="co">///</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>                     Complaints Satisfaction, Loyalty Complaints Satisfaction Image)   <span class="co">///</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>          method(miboot) add(<span class="dv">10</span>) boot(<span class="dv">200</span>) seed(<span class="dv">12345</span>)</span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="kw">test</span> [Satisfaction]Image = [Satisfaction]Quality</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="kw">nlcom</span> [Loyalty]Satisfaction + [Loyalty]Complaints*[Complaints]Satisfaction</span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="co">* for comparison: plssem on the complete cases only</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a><span class="kw">plssem</span> (Expectation &gt; CUEX1-CUEX3) (Satisfaction &gt; CUSA1-CUSA3) (Complaints &gt; CUSCO) <span class="co">///</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>       (Loyalty &gt; CUSL1-CUSL3) (Image &gt; IMAG1-IMAG5) (Quality &gt; PERQ1-PERQ7)        <span class="co">///</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>       (Value &gt; PERV1-PERV2),                                                       <span class="co">///</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>       structural(Expectation Image, Quality Expectation, Value Expectation Quality, <span class="co">///</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>                  Satisfaction Value Quality Image Expectation,                     <span class="co">///</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>                  Complaints Satisfaction, Loyalty Complaints Satisfaction Image)   <span class="co">///</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>       nomeastable nodiscrimtable</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Download: <a href="do/ex6_missing.do"><code>ex6_missing.do</code></a> · full log: <a href="do/ex6_missing.out.txt"><code>ex6_missing.out.txt</code></a></p>
+
+
+
+</section>
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" data-line-spacing="2" role="list">
+<div id="ref-Rubin1987" class="csl-entry" role="listitem">
+Rubin, D. B. (1987). <em>Multiple imputation for nonresponse in surveys</em>. Wiley. <a href="https://doi.org/10.1002/9780470316696">https://doi.org/10.1002/9780470316696</a>
+</div>
+</div></section></div></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const toggle = window.document.createElement('button');
+      toggle.type = "button";
+      toggle.setAttribute("role", "switch");
+      toggle.setAttribute("aria-checked", "false");
+      toggle.classList.add('top-right');
+      toggle.classList.add('quarto-color-scheme-toggle');
+      toggle.setAttribute("aria-label", "Toggle dark mode");
+      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      toggle.appendChild(i);
+      // Put the toggle in a landmark of its own, so that landmark navigation
+      // can reach it.
+      //
+      // The container is always a fresh direct child of body, and the toggle is
+      // never moved into page furniture that the theme or the author controls.
+      // The toggle is positioned against the page, so any ancestor that
+      // establishes a containing block captures it: a positioned element or a
+      // grid for position: absolute, and transform, filter, will-change or
+      // contain for position: fixed. A direct child of body has none of these
+      // to inherit, and the shift when one appears is silent and visual.
+      //
+      // ARIA says a document should have at most one banner, and axe reports a
+      // duplicate whether or not the banners carry distinct labels. So use a
+      // header when the page has no banner yet, and a named region otherwise.
+      //
+      // A header is a banner wherever it sits, unless it is inside sectioning
+      // content, so this cannot just look at the children of body: a custom
+      // page layout wraps the title block header in a plain div. An explicit
+      // role="banner" always counts.
+      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
+      const hasBanner = Array.from(
+        window.document.querySelectorAll('header:not([role]), [role="banner"]')
+      ).some(function(el) {
+        return el.hasAttribute("role") || el.closest(sectioning) === null;
+      });
+      const container = window.document.createElement(hasBanner ? "div" : "header");
+      if (hasBanner) {
+        container.setAttribute("role", "region");
+        container.setAttribute("aria-label", "Toggle dark mode");
+      }
+      container.classList.add('quarto-color-scheme-toggle-container');
+      container.appendChild(toggle);
+      window.document.body.appendChild(container);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/sergioventurini\.github\.io\/plssem\/");
+      const newWindowLabel = "(opens in a new tab)";
+      const newWindowNoteId = "quarto-ext-newwindow-label";
+      // Links reference one hidden label through aria-describedby, so the
+      // announcement never changes their accessible name.
+      var describeNewWindow = (link) => {
+        if (!window.document.getElementById(newWindowNoteId)) {
+          var newWindowNote = window.document.createElement("span");
+          newWindowNote.id = newWindowNoteId;
+          newWindowNote.hidden = true;
+          newWindowNote.textContent = newWindowLabel;
+          window.document.body.appendChild(newWindowNote);
+        }
+        var describedBy = (link.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+        if (!describedBy.includes(newWindowNoteId)) {
+          describedBy.push(newWindowNoteId);
+          link.setAttribute("aria-describedby", describedBy.join(" "));
+        }
+      }
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+            describeNewWindow(link);
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="../examples/ex5_formative.html" class="pagination-link" aria-label="Example 5: a formative block and bootstrap inference">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">Example 5: a formative block and bootstrap inference</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+  </div>
+</nav>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>© Sergio Venturini · plssem is open-source software (GPL-3)</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/sergioventurini/plssem/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li><li><a href="https://github.com/sergioventurini/plssem/blob/master/website/examples/ex6_missing.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></div>
+    <div class="nav-footer-right">
+      <ul class="footer-items list-unstyled">
+    <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/sergioventurini/plssem">
+      <i class="bi bi-github" role="img" aria-label="plssem on GitHub">
+</i> 
+    </a>
+  </li>  
+</ul>
+    </div>
+  </div>
+</footer>
+
+
+
+
+<script src="../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>
