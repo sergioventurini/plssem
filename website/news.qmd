@@ -11,6 +11,7 @@ notes are kept: the changes are recorded in the
 
 | Version | Date | Release commit |
 |---|---|---|
+| 0.9.2 | 2026-12-19 | [`16f22d7`](https://github.com/sergioventurini/plssem/commit/16f22d70cfa0fcc0a1300c388a2331c59ec9dfe2) |
 | 0.9.1 | 2026-12-18 | [`b385d0e`](https://github.com/sergioventurini/plssem/commit/b385d0e5d00d12cb5e02daac0cd99ea777c444d2) |
 | 0.9.0 | 2026-12-14 | [`8580dd2`](https://github.com/sergioventurini/plssem/commit/8580dd20ab3a1823c6d05015c400e1e11eec9ce7) |
 | 0.8.0 | 2026-12-14 | [`7222225`](https://github.com/sergioventurini/plssem/commit/72222252616f189cb881e1d4726408085ae1e111) |
