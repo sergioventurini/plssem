@@ -49,7 +49,13 @@ pre.stata-syntax u, td.opt u { text-decoration-thickness: 1px; text-underline-of
 
 /* option, result and translation tables */
 table.opt-table, table.results-table, table.map-table { font-size: .9rem; margin-bottom: 1.5rem; }
-table.opt-table td.opt { white-space: nowrap; width: 1%; padding-right: 1.25rem; }
+table.opt-table td.opt, table.cmd-table td.opt { white-space: nowrap; width: 1%; padding-right: 1.25rem; }
+table.cmd-table code { white-space: nowrap; }
+
+/* tables listing commands (reference index): never break a command name */
+.cmd-list table colgroup col { width: auto !important; }
+.cmd-list td:first-child { white-space: nowrap; width: 1%; padding-right: 1.25rem; }
+.cmd-list td:first-child code { white-space: nowrap; }
 table.results-table td:first-child { white-space: nowrap; width: 1%; padding-right: 1.25rem; }
 table.opt-table td.opt code, table.results-table code, table.map-table code { white-space: nowrap; }
 tr.opt-group th {

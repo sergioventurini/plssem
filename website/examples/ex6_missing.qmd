@@ -18,7 +18,9 @@ We delete about 10% of the values of the indicators of `Expectation`, `Image` an
 
 With `method(miboot)` the data are imputed 10 times (`add(10)`), each completed data set
 is bootstrapped 200 times (`boot(200)`), and the results are pooled with Rubin's rules
-[@Rubin1987]. All indicators of the model are reflective here.
+[@Rubin1987]. All indicators of the model are reflective here. `plssem_mi` also offers
+Boot-MI and weighted Boot-MI (`method(bootmi)`, `method(wbootmi)`); the methods and their
+performance in PLS-SEM are studied in @Venturinietal2026.
 
 {{< include _out/ex6_missing-miboot.out.md >}}
 

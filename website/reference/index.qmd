@@ -8,32 +8,38 @@ which its syntax, options and stored results are generated.
 
 ## Estimation
 
+::: {.cmd-list}
 | Command | Description |
 |---|---|
 | [`plssem`, `plssemmat`](plssem.qmd) | Partial least squares structural equation modelling (PLS-SEM) |
 | [`plssemc`, `plssemcmat`](plssemc.qmd) | Consistent partial least squares structural equation modelling (PLSc) |
 | [`plssem_mi`, `plssemc_mi`](plssem_mi.qmd) | Multiple imputation and bootstrap inference for PLS-SEM and PLSc with incomplete data |
+:::
 
 ## Postestimation
 
+::: {.cmd-list}
 | Command | Description |
 |---|---|
 | [`estat`](estat.qmd) | Indirect and total effects, mediation, VIF, unobserved heterogeneity, HTMT, confidence intervals, $f^2$, information criteria, fit measures, blindfolding |
 | [`predict`](predict.qmd) | Fitted values and residuals |
 | [`plssemplot`](plssemplot.qmd) | Path diagrams, loadings plots and other graphs of the results |
 | [`plssem2excel`](plssem2excel.qmd) | Export the results of a PLS-SEM model to an Excel workbook |
+:::
 
 ## Translators
 
 Commands that translate a model specified for other software into a `plssem` or
 `plssemc` command.
 
+::: {.cmd-list}
 | Command | Description |
 |---|---|
 | [`sem2plssem`](sem2plssem.qmd) | Translate a diagram drawn in Stata's SEM Builder |
 | [`lavaan2plssem`](lavaan2plssem.qmd) | Translate a model written in lavaan syntax |
 | [`csem2plssem`](csem2plssem.qmd) | Translate a call to `cSEM::csem()` in an R script |
 | [`smartpls2plssem`](smartpls2plssem.qmd) | Translate a SmartPLS 3 or SmartPLS 4 report |
+:::
 
 ::: {.callout-note}
 ## Reading the syntax
