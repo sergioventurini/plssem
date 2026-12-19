@@ -22,9 +22,8 @@ from pathlib import Path
 SITE = Path(__file__).resolve().parent.parent
 DOCS = SITE.parent / "docs"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; link-checker)"}
-# links that exist only once the website branch is merged into master
-PENDING_MERGE = ("github.com/sergioventurini/plssem/blob/master/website/",
-                 "sergioventurini.github.io/plssem")
+# links that may not exist yet (e.g. before a branch is merged); none at present
+PENDING_MERGE = ()
 
 
 class Links(HTMLParser):
