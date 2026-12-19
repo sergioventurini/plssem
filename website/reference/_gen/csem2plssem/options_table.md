@@ -8,7 +8,7 @@
 <tr><td class="opt"><code>plssem</code></td><td>produce a <a href="plssem.html"><code>plssem</code></a> command whatever <code>.disattenuate</code> says</td></tr>
 <tr><td class="opt"><code>plssemc</code></td><td>produce a <a href="plssemc.html"><code>plssemc</code></a> command whatever <code>.disattenuate</code> says</td></tr>
 <tr><td class="opt"><code>run</code></td><td>run the command</td></tr>
-<tr><td class="opt"><code>saving(</code><i>filename</i>[<code>, replace</code>]<code>)</code></td><td>write the command to a do-file</td></tr>
+<tr><td class="opt"><code>saving(<i>filename</i>[, replace])</code></td><td>write the command to a do-file</td></tr>
 <tr><td class="opt"><code><u>opt</u>ions(<i>string</i>)</code></td><td>options appended to the command</td></tr>
 <tr><td class="opt"><code>nonotes</code></td><td>do not report the arguments and the parts of the model that are ignored</td></tr>
 </tbody>

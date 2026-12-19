@@ -3,7 +3,7 @@
 ```{.stata-output}
 . estat ci, type(percentile)
 
-Partial least squares (PLSc) SEM
+Partial least squares SEM
 
 Confidence intervals for model's coefficients
 Standard error estimation method: bootstrap

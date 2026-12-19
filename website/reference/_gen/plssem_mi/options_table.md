@@ -25,12 +25,12 @@
 <tr><td class="opt"><code>nodots</code></td><td>do not display progress dots</td></tr>
 <tr class="opt-group"><th colspan="2" scope="colgroup">Model</th></tr>
 <tr><td class="opt"><code><u>str</u>uctural(<i>...</i>)</code></td><td>structural model, as in <a href="plssem.html"><code>plssem</code></a></td></tr>
-<tr><td class="opt"><code><u>w</u>scheme(</code><i>scheme</i><code>)</code></td><td>weighting scheme (<code>centroid</code>, <code>factorial</code> or <code>path</code>); default is <code>path</code></td></tr>
-<tr><td class="opt"><code>init(</code><i>method</i><code>)</code></td><td>initialization (<code>indsum</code> or <code>eigen</code>); default is <code>indsum</code></td></tr>
+<tr><td class="opt"><code><u>w</u>scheme(<i>scheme</i>)</code></td><td>weighting scheme (<code>centroid</code>, <code>factorial</code> or <code>path</code>); default is <code>path</code></td></tr>
+<tr><td class="opt"><code>init(<i>method</i>)</code></td><td>initialization (<code>indsum</code> or <code>eigen</code>); default is <code>indsum</code></td></tr>
 <tr><td class="opt"><code><u>t</u>ol(<i>#</i>)</code></td><td>tolerance; default is <code>1e-7</code></td></tr>
 <tr><td class="opt"><code><u>max</u>iter(<i>#</i>)</code></td><td>maximum number of iterations; default is <code>100</code></td></tr>
-<tr><td class="opt"><code><u>conv</u>crit(</code><i>crit</i><code>)</code></td><td>convergence criterion (<code>relative</code> or <code>square</code>); default is <code>relative</code></td></tr>
-<tr><td class="opt"><code><u>rob</u>ust(</code><i>method</i><code>)</code></td><td>robust correlations (<code>spearman</code> or <code>mcd</code>)</td></tr>
+<tr><td class="opt"><code><u>conv</u>crit(<i>crit</i>)</code></td><td>convergence criterion (<code>relative</code> or <code>square</code>); default is <code>relative</code></td></tr>
+<tr><td class="opt"><code><u>rob</u>ust(<i>method</i>)</code></td><td>robust correlations (<code>spearman</code> or <code>mcd</code>)</td></tr>
 <tr><td class="opt"><code><u>ord</u>inal(<i>varlist</i>)</code></td><td>ordinal indicators (requires <code>impmethod(pmm)</code>)</td></tr>
 <tr><td class="opt"><code><u>nosc</u>ale</code></td><td>indicators are not standardized</td></tr>
 <tr><td class="opt"><code><u>raw</u>sum</code></td><td>latent scores as raw sums of the indicators (<code>plssem_mi</code> only)</td></tr>

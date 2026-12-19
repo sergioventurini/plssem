@@ -6,15 +6,16 @@ The following postestimation commands are of special interest after <code>plssem
 <table class="table table-sm cmd-table" data-cmd="plssemc_postestimation">
 <thead><tr><th>Command</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td class="opt"><a href="#estat-indirect"><code>estat indirect</code></a></td><td>estimation and inference for indirect effects</td></tr>
-<tr><td class="opt"><a href="#estat-total"><code>estat total</code></a></td><td>decomposition of total effects</td></tr>
-<tr><td class="opt"><span class="req" title="required">*</span> <a href="#estat-vif"><code>estat vif</code></a></td><td>variance inflation factors for the structural model equations sample</td></tr>
-<tr><td class="opt"><a href="#estat-htmt"><code>estat htmt</code></a></td><td>heterotrait-monotrait ratio of correlations for assessing discriminant validity</td></tr>
-<tr><td class="opt"><a href="#estat-ci"><code>estat ci</code></a></td><td>confidence intervals for all model's coefficients</td></tr>
-<tr><td class="opt"><a href="#estat-f2"><code>estat f2</code></a></td><td>Cohen's f^2 effect sizes</td></tr>
-<tr><td class="opt"><a href="#estat-ic"><code>estat ic</code></a></td><td>Model's information and selection criteria</td></tr>
-<tr><td class="opt"><a href="#estat-fit"><code>estat fit</code></a></td><td>model's distance and fit measures</td></tr>
-<tr><td class="opt"><a href="#estat-blindfolding"><code>estat blindfolding</code></a></td><td>blindfolding procedure</td></tr>
+<tr><td class="opt"><code><a href="#estat-indirect">estat indirect</a></code></td><td>estimation and inference for indirect effects</td></tr>
+<tr><td class="opt"><code><a href="#estat-total">estat total</a></code></td><td>decomposition of total effects</td></tr>
+<tr><td class="opt"><code><a href="#estat-mediate">estat mediate</a></code></td><td>testing of a mediation effect</td></tr>
+<tr><td class="opt"><span class="req" title="required">*</span> <code><a href="#estat-vif">estat vif</a></code></td><td>variance inflation factors for the structural model equations sample</td></tr>
+<tr><td class="opt"><code><a href="#estat-htmt">estat htmt</a></code></td><td>heterotrait-monotrait ratio of correlations for assessing discriminant validity</td></tr>
+<tr><td class="opt"><code><a href="#estat-ci">estat ci</a></code></td><td>confidence intervals for all model's coefficients</td></tr>
+<tr><td class="opt"><code><a href="#estat-f2">estat f2</a></code></td><td>Cohen's f^2 effect sizes</td></tr>
+<tr><td class="opt"><code><a href="#estat-ic">estat ic</a></code></td><td>Model's information and selection criteria</td></tr>
+<tr><td class="opt"><code><a href="#estat-fit">estat fit</a></code></td><td>model's distance and fit measures</td></tr>
+<tr><td class="opt"><code><a href="#estat-blindfolding">estat blindfolding</a></code></td><td>blindfolding procedure</td></tr>
 </tbody>
 </table>
 ```
@@ -27,7 +28,7 @@ The following standard postestimation commands are also available:
 <table class="table table-sm cmd-table" data-cmd="plssemc_postestimation">
 <thead><tr><th>Command</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td class="opt"><a href="predict.html"><code>predict</code></a></td><td>fitted values and residuals</td></tr>
+<tr><td class="opt"><code><a href="predict.html">predict</a></code></td><td>fitted values and residuals</td></tr>
 </tbody>
 </table>
 ```

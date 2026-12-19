@@ -39,8 +39,7 @@ or p-values for the path coefficients (see
 
 ## Postestimation
 
-After `plssemc` you can use [`estat`](estat.qmd) (all subcommands except `mediate` and
-`unobshet`), [`predict`](predict.qmd), [`plssemplot`](plssemplot.qmd) and
+After `plssemc` you can use [`estat`](estat.qmd) (all subcommands except `unobshet`), [`predict`](predict.qmd), [`plssemplot`](plssemplot.qmd) and
 [`plssem2excel`](plssem2excel.qmd).
 
 ## Stored results
@@ -62,4 +61,4 @@ PLS and PLSc on the same model, with output.
 
 Source of this page:
 [`plssemc.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssemc.sthlp)
-(help file version 0.6.5, 14 Dec 2026).
+(help file version 0.6.6, 19 Dec 2026).

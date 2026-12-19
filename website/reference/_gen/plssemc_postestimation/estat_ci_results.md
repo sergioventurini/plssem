@@ -7,9 +7,9 @@
 <thead><tr><th>Result</th><th>Description</th></tr></thead>
 <tbody>
 <tr class="opt-group"><th colspan="2" scope="colgroup">Scalars</th></tr>
-<tr><td class="opt"><code>e(level)</code></td><td>confidence level</td></tr>
+<tr><td class="opt"><code>r(level)</code></td><td>confidence level</td></tr>
 <tr class="opt-group"><th colspan="2" scope="colgroup">Macros</th></tr>
-<tr><td class="opt"><code>e(ci_type)</code></td><td>type of confidence intervals</td></tr>
+<tr><td class="opt"><code>r(ci_type)</code></td><td>type of confidence intervals</td></tr>
 <tr class="opt-group"><th colspan="2" scope="colgroup">Matrices</th></tr>
 <tr><td class="opt"><code>r(path_ci)</code></td><td>matrix of path coefficients confidence intervals</td></tr>
 <tr><td class="opt"><code>r(load_ci)</code></td><td>matrix of loadings confidence intervals</td></tr>

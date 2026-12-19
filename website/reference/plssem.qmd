@@ -66,4 +66,4 @@ shows complete analyses with their output, in particular
 
 Source of this page:
 [`plssem.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssem.sthlp)
-(help file version 0.6.5, 14 Dec 2026).
+(help file version 0.6.6, 19 Dec 2026).

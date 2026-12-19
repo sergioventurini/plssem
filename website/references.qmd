@@ -33,7 +33,7 @@ the book [@MehmetogluVenturini2021]:
 @book{MehmetogluVenturini2021,
   author    = {Mehmetoglu, Mehmet and Venturini, Sergio},
   title     = {Structural Equation Modelling with Partial Least Squares Using {Stata} and {R}},
-  publisher = {Chapman and Hall/CRC},
+  publisher = {Chapman \& Hall/CRC},
   year      = {2021},
   doi       = {10.1201/9780429170362}
 }

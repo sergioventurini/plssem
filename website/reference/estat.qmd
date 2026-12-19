@@ -4,7 +4,7 @@ subtitle: "Postestimation statistics after plssem and plssemc"
 ---
 
 The `estat` subcommands below are available after [`plssem`](plssem.qmd) and, except
-`estat mediate` and `estat unobshet`, after [`plssemc`](plssemc.qmd). They are not
+`estat unobshet`, after [`plssemc`](plssemc.qmd). They are not
 available after [`plssem_mi`](plssem_mi.qmd). The table is that of
 `help plssem postestimation`:
 
@@ -43,7 +43,7 @@ available after [`plssem_mi`](plssem_mi.qmd). The table is that of
 
 ## estat mediate {#estat-mediate}
 
-*Mediation analysis.* Analyses the mediation of one independent variable on one dependent variable through one mediator: the indirect effect is tested with the Sobel, delta-method and bootstrap approaches, and the result is classified following @BaronKenny1986, as adjusted by @Iacobuccietal2007, and, with `zlc`, following @Zhaoetal2010. `rit` and `rid` add the ratios of the indirect effect to the total and to the direct effect. Available after `plssem` only.
+*Mediation analysis.* Analyses the mediation of one independent variable on one dependent variable through one mediator: the indirect effect is tested with the Sobel, delta-method and bootstrap approaches, and the result is classified following @BaronKenny1986, as adjusted by @Iacobuccietal2007, and, with `zlc`, following @Zhaoetal2010. `rit` and `rid` add the ratios of the indirect effect to the total and to the direct effect. Available after `plssem` and `plssemc`. After `plssemc` all the quantities are consistent (PLSc) ones and the inference is based only on the bootstrap: the PLSc model is fitted again on each bootstrap sample, the confidence interval is the percentile interval or, with `bca`, the BCa interval (with the acceleration from a jackknife of PLSc fits), and the Sobel and delta-method tests are not reported.
 
 ### Syntax
 
@@ -91,8 +91,6 @@ From the help file:
 
 {{< include _gen/plssem_postestimation/estat_unobshet_results.md >}}
 
-<!-- TODO(Sergio): the syntax shows method() as required, but the option text and the code (plssem_estat.ado, syntax [, Method(string) ...]) make it optional with default rebus. -->
-
 ## estat htmt {#estat-htmt}
 
 *Heterotrait-monotrait ratios.* Assesses discriminant validity with the heterotrait-monotrait ratio of correlations, in its original form (HTMT, arithmetic means of the correlations) and in the form based on geometric means (HTMT2). Available after `plssem` and `plssemc`.
@@ -109,8 +107,6 @@ From the help file:
 
 {{< include _gen/plssem_postestimation/estat_htmt_results.md >}}
 
-<!-- TODO(Sergio): plssem_estat.ado also accepts an option `all` for estat htmt, not documented in the help file (not shown here). -->
-
 ## estat ci {#estat-ci}
 
 *Confidence intervals.* Computes confidence intervals for the loadings and the path coefficients: normal (`standard_z`), *t* with *n* − 1 degrees of freedom (`standard_t`), percentile (`percentile`) or bias-corrected (`bc`). The percentile and bias-corrected intervals use the bootstrap replications of a model fitted with `boot()`. Available after `plssem` and `plssemc`.
@@ -126,8 +122,6 @@ From the help file:
 ### Stored results
 
 {{< include _gen/plssem_postestimation/estat_ci_results.md >}}
-
-<!-- TODO(Sergio): the help file lists e(level) and e(ci_type) under the r() results of estat ci. -->
 
 ## estat f2 {#estat-f2}
 
@@ -205,6 +199,6 @@ These are the examples of `help plssem postestimation`.
 
 Sources of this page:
 [`plssem_postestimation.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssem_postestimation.sthlp)
-(version 0.6.4, 13 Dec 2026) and
+(version 0.6.5, 19 Dec 2026) and
 [`plssemc_postestimation.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssemc_postestimation.sthlp)
-(version 0.6.3, 10 Oct 2024).
+(version 0.6.4, 19 Dec 2026).

@@ -10,8 +10,8 @@
 
 #### Options
 
-<code>nooouter</code>
+<code><u>noout</u>er</code>
 :   fitted values and residuals for the measurement/outer model are not saved in the data set.
 
-<code>nooinner</code>
+<code><u>noin</u>ner</code>
 :   fitted values and residuals for the structural/inner model are not saved in the data set.

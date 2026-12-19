@@ -46,14 +46,6 @@ to reflect it. `Complaints` has a single indicator.
 
 {{< include _out/ex5_formative-ci.out.md >}}
 
-::: {.callout-note}
-The first line of this output reads "Partial least squares (PLSc) SEM", although the
-model was fitted with `plssem` (PLS). The title is fixed in the code of `estat ci`; it
-has been reported.
-:::
-
-<!-- TODO(Sergio): plssem_estat.ado line 2829 prints "Partial least squares (PLSc) SEM" for estat ci after plssem. Remove the callout above once fixed and the example re-run. -->
-
 - The percentile intervals agree with the bootstrap p-values: the three non-significant
   paths have intervals that include zero, and so does the loading of `CUSL2`
   (−0.010 to 0.387).

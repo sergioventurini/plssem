@@ -1,8 +1,8 @@
 {
-  "package_release": "0.9.1",
-  "toc_version_line": "v 0.9.1",
+  "package_release": "0.9.2",
+  "toc_version_line": "v 0.9.2",
   "requires_stata": "17.0",
-  "distribution_date": "20261218",
+  "distribution_date": "20261219",
   "files": [
     "LICENSE",
     "README.md",
@@ -180,7 +180,7 @@
     {
       "command": "mktable_mediate",
       "ado": "mktable_mediate.ado",
-      "version_line": "mktable_mediate version 0.1.0",
+      "version_line": "mktable_mediate version 0.1.1",
       "version_statement": "15.1",
       "in_pkg": true,
       "help": null,
@@ -210,7 +210,7 @@
     {
       "command": "plssem_estat",
       "ado": "plssem_estat.ado",
-      "version_line": "plssem_estat version 0.6.4",
+      "version_line": "plssem_estat version 0.6.5",
       "version_statement": "15.1",
       "in_pkg": true,
       "help": null,
@@ -252,7 +252,7 @@
     {
       "command": "plssemc_estat",
       "ado": "plssemc_estat.ado",
-      "version_line": "plssemc_estat version 0.6.3",
+      "version_line": "plssemc_estat version 0.6.4",
       "version_statement": "15.1",
       "in_pkg": true,
       "help": null,
@@ -394,8 +394,8 @@
     },
     "plssem": {
       "file": "plssem.sthlp",
-      "help_version": "0.6.5",
-      "help_date": "14Dec2026}{...}",
+      "help_version": "0.6.6",
+      "help_date": "19Dec2026}{...}",
       "title": "plssem — Partial least squares structural equation modelling (PLS-SEM)",
       "syntax": [
         "plssem (LV1 > indblock1) (LV2 > indblock2) (...) [if] [in] [, structural(LV2 LV1, ...) options]",
@@ -547,8 +547,8 @@
     },
     "plssem_mi": {
       "file": "plssem_mi.sthlp",
-      "help_version": "0.5.1",
-      "help_date": "13Dec2026}{...}",
+      "help_version": "0.5.2",
+      "help_date": "19Dec2026}{...}",
       "title": "plssem_mi and plssemc_mi — Multiple imputation and bootstrap inference for partial least squares structural equation modeling (PLS-SEM) and consistent PLS-SEM (PLSc-SEM) with incomplete data",
       "syntax": [
         "plssem_mi (LV1 > indblock1) (LV2 > indblock2) (...) [if] [in], method(method) [structural(LV2 LV1, ...) options]",
@@ -653,15 +653,15 @@
     },
     "plssem_postestimation": {
       "file": "plssem_postestimation.sthlp",
-      "help_version": "0.6.4",
-      "help_date": "13Dec2026}{...}",
+      "help_version": "0.6.5",
+      "help_date": "19Dec2026}{...}",
       "title": "plssem postestimation — Postestimation tools for plssem",
       "syntax": [
         "estat indirect, effects(efflist) [boot(#) seed(#) level(#) digits(#)]",
         "estat total [, digits(#) plot]",
         "estat mediate, indep(varname) med(varname) dep(varname) [breps(#) seed(#) zlc rit rid bca level(#) digits(#)]",
         "estat vif [, digits(#)]",
-        "estat unobshet, method(methodname) [numclass(#) maxclass(#) dendrogram maxiter(#) stop(#) test reps(#) restart(#) groups(numlist) popsize(#) numgen(#) pmut(#) ptransf(#) maxitgas(#) seed(#) plot name(varname) digits(#) nointercept countintercepts varfloor(#) postprob(stub) standardized]",
+        "estat unobshet [, method(methodname) numclass(#) maxclass(#) dendrogram maxiter(#) stop(#) test reps(#) restart(#) groups(numlist) popsize(#) numgen(#) pmut(#) ptransf(#) maxitgas(#) seed(#) plot name(varname) digits(#) nointercept countintercepts varfloor(#) postprob(stub) standardized]",
         "estat htmt, [cutoff(#) digits(#)]",
         "estat ci, type(citype) [level(#) digits(#)]",
         "estat f2, [digits(#)]",
@@ -680,8 +680,8 @@
       "stored_results": [
         "r(indirect)",
         "r(mediate)",
-        "e(level)",
-        "e(ci_type)",
+        "r(level)",
+        "r(ci_type)",
         "r(path_ci)",
         "r(load_ci)",
         "r(htmt)",
@@ -741,8 +741,8 @@
     },
     "plssemc": {
       "file": "plssemc.sthlp",
-      "help_version": "0.6.5",
-      "help_date": "14Dec2026}{...}",
+      "help_version": "0.6.6",
+      "help_date": "19Dec2026}{...}",
       "title": "plssemc — Consistent partial least squares structural equation modelling (PLSc)",
       "syntax": [
         "plssemc (LV1 > indblock1) (LV2 > indblock2) (...) [if] [in] [, structural(LV2 LV1, ...) options]",
@@ -856,12 +856,13 @@
     },
     "plssemc_postestimation": {
       "file": "plssemc_postestimation.sthlp",
-      "help_version": "0.6.3",
-      "help_date": "10Oct2024}{...}",
+      "help_version": "0.6.4",
+      "help_date": "19Dec2026}{...}",
       "title": "plssemc postestimation — Postestimation tools for plssemc",
       "syntax": [
         "estat indirect, effects(efflist) [boot(#) seed(#) level(#) digits(#)]",
         "estat total [, digits(#) plot]",
+        "estat mediate, indep(varname) med(varname) dep(varname) [breps(#) seed(#) zlc rit rid bca level(#) digits(#)]",
         "estat vif [, digits(#)]",
         "estat htmt, [cutoff(#) digits(#)]",
         "estat ci, type(citype) [level(#) digits(#)]",
@@ -879,8 +880,9 @@
         "residuals"
       ],
       "stored_results": [
-        "e(level)",
-        "e(ci_type)",
+        "r(mediate)",
+        "r(level)",
+        "r(ci_type)",
         "r(path_ci)",
         "r(load_ci)",
         "r(htmt)",
@@ -904,6 +906,7 @@
       "estat_subcommands": [
         "indirect",
         "total",
+        "mediate",
         "vif",
         "htmt",
         "fit",
@@ -1051,11 +1054,11 @@
     "htmt",
     "ic",
     "indirect",
+    "mediate",
     "total",
     "vif"
   ],
   "surprises": [
-    "plssem.pkg requires Stata 17.0 but the .ado files declare 'version 15.1'",
-    "plssemc_estat.ado implements 'estat mediate', not documented in plssemc_postestimation.sthlp"
+    "plssem.pkg requires Stata 17.0 but the .ado files declare 'version 15.1'"
   ]
 }

@@ -1,6 +1,7 @@
 % References for the plssem website.
 % Every entry below was checked on 2026-12-18 against the Crossref record of its DOI,
-% or against the Open Library / CRAN page given in `url` (books without DOI).
+% or against the Open Library / CRAN page given in `url` (books without DOI), except
+% the two Hair et al. books, whose details were provided by Sergio Venturini.
 % Only works cited in the plssem help files are listed (CLAUDE.md, Section 6).
 % Entries marked "TODO verify" are commented out and do not appear on the site.
 
@@ -19,7 +20,7 @@
 @book{MehmetogluVenturini2021,
   author    = {Mehmetoglu, Mehmet and Venturini, Sergio},
   title     = {Structural Equation Modelling with Partial Least Squares Using {Stata} and {R}},
-  publisher = {Chapman and Hall/CRC},
+  publisher = {Chapman \& Hall/CRC},
   year      = {2021},
   doi       = {10.1201/9780429170362}
 }
@@ -100,24 +101,23 @@
   url       = {https://openlibrary.org/isbn/9781462545605}
 }
 
-% TODO verify: Open Library gives 2021 for ISBN 9781544396408; the help files say 2022.
-% @book{Hairetal2022,
-%   author    = {Hair, Joseph F. and Hult, G. Tomas M. and Ringle, Christian M. and Sarstedt, Marko},
-%   title     = {A Primer on Partial Least Squares Structural Equation Modeling ({PLS-SEM})},
-%   edition   = {3},
-%   publisher = {Sage},
-%   year      = {2022},
-%   url       = {https://openlibrary.org/isbn/9781544396408}
-% }
+% Details provided by Sergio Venturini (2026-12-19); no DOI.
+@book{Hairetal2027,
+  author    = {Hair, Joseph F. and Hult, G. Tomas M. and Ringle, Christian M. and Sarstedt, Marko},
+  title     = {A Primer on Partial Least Squares Structural Equation Modeling ({PLS-SEM})},
+  edition   = {4},
+  publisher = {Sage},
+  year      = {2027}
+}
 
-% TODO verify: Open Library gives 2017 for ISBN 9781483377384; the help files say 2018.
-% @book{Hairetal2018,
-%   author    = {Hair, Joseph F. and Sarstedt, Marko and Ringle, Christian M. and Gudergan, Siegfried P.},
-%   title     = {Advanced Issues in Partial Least Squares Structural Equation Modeling},
-%   publisher = {Sage},
-%   year      = {2018},
-%   url       = {https://openlibrary.org/isbn/9781483377384}
-% }
+% Details provided by Sergio Venturini (2026-12-19); no DOI.
+@book{Hairetal2023,
+  author    = {Hair, Joseph F. and Sarstedt, Marko and Ringle, Christian M. and Gudergan, Siegfried P.},
+  title     = {Advanced Issues in Partial Least Squares Structural Equation Modeling},
+  edition   = {2},
+  publisher = {Sage},
+  year      = {2023}
+}
 
 % ------------------------------------------------- mediation and effect sizes
 @article{BaronKenny1986,
@@ -331,11 +331,10 @@
   url    = {https://CRAN.R-project.org/package=Hmisc}
 }
 
-% Working paper cited in plssem_mi.sthlp: listed on the site only if Sergio confirms.
-% @unpublished{Venturinietal2026,
-%   author = {Venturini, Sergio and Mehmetoglu, Mehmet and Mittner, Matthias},
-%   title  = {Multiple Imputation in Partial Least Squares Structural Equation Modeling:
-%             A Methodological Proposal and Simulation-Based Evaluation},
-%   note   = {Working paper},
-%   year   = {2026}
-% }
+@misc{Venturinietal2026,
+  author       = {Venturini, Sergio and Mehmetoglu, Mehmet and Mittner, Matthias},
+  title        = {Multiple Imputation in Partial Least Squares Structural Equation Modeling: A Methodological Proposal and Simulation-Based Evaluation},
+  howpublished = {PsyArXiv preprint},
+  year         = {2026},
+  doi          = {10.31234/h54gx_v1}
+}

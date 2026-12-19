@@ -4,12 +4,12 @@
 <table class="table table-sm opt-table" data-cmd="plssem_postestimation:estat mediate">
 <thead><tr><th>Option</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td class="opt"><span class="req" title="required">*</span> <code><u>ind</u>ep(</code><i>varname</i><code>)</code></td><td>an option used with <code>estat mediate</code>, specifies the name of the independent variable to use in the mediation analysis.</td></tr>
-<tr><td class="opt"><span class="req" title="required">*</span> <code><u>med</u>(</code><i>varname</i><code>)</code></td><td>an option used with <code>estat mediate</code>, specifies the name of the mediator variable to use in the mediation analysis.</td></tr>
-<tr><td class="opt"><span class="req" title="required">*</span> <code><u>dep</u>(</code><i>varname</i><code>)</code></td><td>an option used with <code>estat mediate</code>, specifies the name of the dependent variable to use in the mediation analysis.</td></tr>
+<tr><td class="opt"><span class="req" title="required">*</span> <code><u>ind</u>ep(<i>varname</i>)</code></td><td>an option used with <code>estat mediate</code>, specifies the name of the independent variable to use in the mediation analysis.</td></tr>
+<tr><td class="opt"><span class="req" title="required">*</span> <code><u>med</u>(<i>varname</i>)</code></td><td>an option used with <code>estat mediate</code>, specifies the name of the mediator variable to use in the mediation analysis.</td></tr>
+<tr><td class="opt"><span class="req" title="required">*</span> <code><u>dep</u>(<i>varname</i>)</code></td><td>an option used with <code>estat mediate</code>, specifies the name of the dependent variable to use in the mediation analysis.</td></tr>
 <tr><td class="opt"><code><u>br</u>eps(<i>#</i>)</code></td><td>an option used with <code>estat mediate</code>, specifies the number of bootstrap replications to be performed. The default is <code>50</code>.</td></tr>
 <tr><td class="opt"><code><u>s</u>eed(<i>#</i>)</code></td><td>an option used with <code>estat indirect</code> and <code>estat mediate</code>, allows to set the bootstrap seed number.</td></tr>
-<tr><td class="opt"><code><u>zlc</u></code></td><td>an option used with <code>estat mediate</code> providing the approach by Zhao et al. 2010 together with the Baron and Kenny (1986) approach adjusted by Iacobucci et al. 2007 (default).</td></tr>
+<tr><td class="opt"><code><u>zlc</u></code></td><td>an option used with <code>estat mediate</code>, adds the approach by Zhao et al. 2010 to the Baron and Kenny (1986) approach adjusted by Iacobucci et al. 2007, which is always reported.</td></tr>
 <tr><td class="opt"><code><u>rit</u></code></td><td>an option used with <code>estat mediate</code> providing the ratio of the indirect effect to the total effect.</td></tr>
 <tr><td class="opt"><code><u>rid</u></code></td><td>an option used with <code>estat mediate</code> providing the ratio of the indirect effect to the direct effect.</td></tr>
 <tr><td class="opt"><code><u>bc</u>a</code></td><td>an option used with <code>estat mediate</code> providing the bias-corrected accelerated (BCa) bootstrap confidence intervals instead of the percentile confidence intervals (default).</td></tr>

@@ -30,9 +30,7 @@ option `method()`:
   sample *m* times and average the estimates; inference uses the distribution of the
   averages [@SchomakerHeumann2018; @Brandetal2019; @BartlettHughes2020];
 - **weighted Boot-MI** (`method(wbootmi)`): Boot-MI with bootstrap replicates weighted by
-  the number of incomplete rows they contain.
-
-<!-- TODO(Sergio): the weighted Boot-MI is from Venturini, Mehmetoglu and Mittner (2026, working paper); it is cited in the remarks below as in plssem_mi.sthlp, but it is not listed in the bibliography until you confirm. -->
+  the number of incomplete rows they contain [@Venturinietal2026].
 
 The pooled loadings and path coefficients are posted in `e(b)` and `e(V)`, so `test`,
 `lincom` and `nlcom` work after estimation. [Example 6](../examples/ex6_missing.qmd)
@@ -84,4 +82,4 @@ the first one, with output.
 
 Source of this page:
 [`plssem_mi.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssem_mi.sthlp)
-(help file version 0.5.1, 13 Dec 2026).
+(help file version 0.5.2, 19 Dec 2026).

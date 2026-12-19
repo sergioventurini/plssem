@@ -20,13 +20,6 @@ the reflective indicators (measurement model) and of the endogenous latent varia
 
 {{< include _gen/plssem_postestimation/predict_options.md >}}
 
-::: {.callout-note}
-The option details above are copied from the help file, which spells the two options
-`nooouter` and `nooinner`. The options are `noouter` and `noinner`, as in the syntax
-diagram.
-:::
-
-<!-- TODO(Sergio): fix the spelling `nooouter`/`nooinner` in the Options section of plssem_postestimation.sthlp and plssemc_postestimation.sthlp. -->
 
 ## Stored results
 

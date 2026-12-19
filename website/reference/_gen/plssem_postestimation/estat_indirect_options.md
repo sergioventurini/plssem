@@ -4,7 +4,7 @@
 <table class="table table-sm opt-table" data-cmd="plssem_postestimation:estat indirect">
 <thead><tr><th>Option</th><th>Description</th></tr></thead>
 <tbody>
-<tr><td class="opt"><span class="req" title="required">*</span> <code><u>e</u>ffects(</code><i>efflist</i><code>)</code></td><td></td></tr>
+<tr><td class="opt"><span class="req" title="required">*</span> <code><u>e</u>ffects(<i>efflist</i>)</code></td><td>an option used with <code>estat indirect</code>, specifies up to five indirect effects, separated by commas; each is given by the names of the dependent, mediator and independent latent variables, in this order (e.g. <code>effects(Muscle Appearance Attractive)</code>).</td></tr>
 <tr><td class="opt"><code><u>b</u>oot(<i>#</i>)</code></td><td>an option used with <code>estat indirect</code>, allows to estimate the indirect effects using bootstrap; the number of replications is specified via #.</td></tr>
 <tr><td class="opt"><code><u>s</u>eed(<i>#</i>)</code></td><td>an option used with <code>estat indirect</code> and <code>estat mediate</code>, allows to set the bootstrap seed number.</td></tr>
 <tr><td class="opt"><code><u>l</u>evel(<i>#</i>)</code></td><td>an option used with <code>estat indirect</code>, <code>estat mediate</code> and <code>estat ci</code>, allows to set the confidence level to use for indirect effects confidence intervals; default is <code>0.95</code>.</td></tr>

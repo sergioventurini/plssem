@@ -6,7 +6,7 @@
 <tbody>
 <tr><td class="opt"><code>run</code></td><td>run the command</td></tr>
 <tr><td class="opt"><code>plssemc</code></td><td>produce a <a href="plssemc.html"><code>plssemc</code></a> command instead of <code>plssem</code></td></tr>
-<tr><td class="opt"><code>saving(</code><i>filename</i>[<code>, replace</code>]<code>)</code></td><td>write the command to a do-file</td></tr>
+<tr><td class="opt"><code>saving(<i>filename</i>[, replace])</code></td><td>write the command to a do-file</td></tr>
 <tr><td class="opt"><code><u>opt</u>ions(<i>string</i>)</code></td><td>options appended to the command, e.g. <code>options(wscheme(path) boot(500))</code></td></tr>
 <tr><td class="opt"><code>nonotes</code></td><td>do not report what is ignored from the diagram</td></tr>
 </tbody>
