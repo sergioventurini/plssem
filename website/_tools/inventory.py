@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build website/_tools/inventory.json from the plssem repository (CLAUDE.md, Section 4).
+"""Build website/_tools/inventory.json from the plssem repository.
 
 Usage: python3 website/_tools/inventory.py   (from anywhere inside the repository)
 """

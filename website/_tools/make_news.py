@@ -5,7 +5,7 @@ Usage: python3 website/_tools/make_news.py
 
 A release is a commit that changed the line "Current release: X.Y.Z" of README.md;
 the date is the commit date. The repository has no NEWS/CHANGELOG file and no tags,
-so only versions and dates are listed (CLAUDE.md, Section 6: no invented notes).
+so only versions and dates are listed (no invented notes).
 """
 import re
 import subprocess
