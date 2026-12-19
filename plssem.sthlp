@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.6.5  14Dec2026}{...}
+{* *! version 0.6.6  19Dec2026}{...}
 {vieweralsosee "plssem postestimation" "help plssem postestimation"}{...}
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
@@ -468,9 +468,9 @@ Personality and Social Psychology, 51, 1173-1182.
 {phang}
 Cantaluppi, G., and Boari, G. 2016. A Partial Least Squares Algorithm Handling Ordinal Variables. In Abdi, H., Esposito Vinzi, V., Russolillo, G., Saporta, G. and Trinchera, L. (Eds.), {it:The Multiple Facets of Partial Least Squares and Related Methods}, (pp. 295-306). Springer.
 
-{marker Hairetal2022}{...}
+{marker Hairetal2027}{...}
 {phang}
-Hair, J. F., Hult, G. T. M., Ringle, C. M., and Sarstedt, M. 2022. {it:A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM)}. Third edition. Sage.
+Hair, J. F., Hult, G. T. M., Ringle, C. M., and Sarstedt, M. 2027. {it:A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM)}. Fourth edition. Sage.
 
 {marker Lohmoller1989}{...}
 {phang}
@@ -490,7 +490,7 @@ Schamberger, T., Schuberth, F., Henseler, J., and Dijkstra, T. K. 2020. Robust P
 
 {marker Sobel1982}{...}
 {phang}
-Sobel, M. N. 1982. Asymptotic Confidence Intervals for Indirect Effects in Structural Equations
+Sobel, M. E. 1982. Asymptotic Confidence Intervals for Indirect Effects in Structural Equations
 Models. In Leinhart, S. (ed.), {it:Sociological Methodology}, pp. 290-312. Jossey-Bass.
 
 {marker VanderWeele2015}{...}
@@ -500,5 +500,5 @@ VanderWeele, T. J. 2015. {it:Explanation in Causal Inference}. Oxford University
 {marker Wold1975}{...}
 {phang}
 Wold, H. O. A. 1975. Path Models with Latent Variables: The NIPALS Approach.
-In Blalock, H. M., Aganbegian, A., Borodkin, F. M., Boudon, R., and Cappecchi, V. (ed.), {it:Quantitative Sociology} (pp. 307-359). New York: Academic Press.
+In Blalock, H. M., Aganbegian, A., Borodkin, F. M., Boudon, R., and Cappecchi, V. (ed.), {it:Quantitative Sociology} (pp. 307-357). New York: Academic Press.
 {p_end}

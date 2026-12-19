@@ -1,5 +1,5 @@
-*!plssem_estat version 0.6.4
-*!Written 13Dec2026
+*!plssem_estat version 0.6.5
+*!Written 19Dec2026
 *!Written by Sergio Venturini and Mehmet Mehmetoglu
 *!The following code is distributed under GNU General Public License version 3 (GPL-3)
 
@@ -2826,7 +2826,7 @@ program ci, rclass
   
   /* Display results */
   display
-  display as text "Partial least squares (PLSc) SEM"
+  display as text "Partial least squares SEM"
   display
   local subtitle "Confidence intervals for model's coefficients"
   display as text "`subtitle'"

@@ -1,5 +1,5 @@
-*!mktable_mediate version 0.1.0
-*!Written 10Oct2018
+*!mktable_mediate version 0.1.1
+*!Written 19Dec2026
 *!Written by Sergio Venturini and Mehmet Mehmetoglu
 *!The following code is distributed under GNU General Public License version 3 (GPL-3)
 
@@ -9,7 +9,8 @@ program mktable_mediate
 		matrix_rit(string) matrix_rid(string) FIRSTCOLName(string) ///
 		depv(string) medv(string) indepv(string) FIRSTCOLWidth(integer 25) ///
 		COLWidth(integer 15) Title(string) HLines(numlist >0 integer sort) ///
-		NOVLines Reps(integer 50) DIGits(integer 3) Level(real 0.95) ]
+		NOVLines Reps(integer 50) DIGits(integer 3) Level(real 0.95) ///
+		INDTEST(string) CITYPE(string) ]
 
 	/* Options:
 	   --------
@@ -30,7 +31,15 @@ program mktable_mediate
 		 reps(integer 50)						--> number of bootstrap replications
 		 digits(integer 3)					--> number of digits to display (default 3)
 		 level(real 0.95)						--> confidence level (default 0.95)
+		 indtest(string)						--> test of the indirect effect referred to in the
+		                                Baron-Kenny steps (default "the Sobel's test")
+		 citype(string)							--> type of bootstrap confidence interval, displayed
+		                                under the table if specified
 	 */
+
+	if (`"`indtest'"' == "") {
+		local indtest "the Sobel's test"
+	}
 	
 	local skip0 = 0
 	local skip1 = 1
@@ -208,6 +217,9 @@ program mktable_mediate
 	local conflevel = strtrim(string(`level'*100, "%9.2g"))
 	display as text _skip(`skip1') "confidence level: `conflevel'%"
 	display as text _skip(`skip1') "bootstrap replications: `reps'"
+	if (`"`citype'"' != "") {
+		display as text _skip(`skip1') "bootstrap confidence interval: `citype'"
+	}
 
 	local doi `depv':`indepv'
 	local moi `medv':`indepv'
@@ -227,7 +239,7 @@ program mktable_mediate
 			display as result " STEP 1 - `moi' (X -> M) with b = " %-5.3f `matrix_bk'[2, 1] " and p = " %-5.3f `matrix_bk'[5, 1]
 			display as result " STEP 2 - `dom' (M -> Y) with b = " %-5.3f `matrix_bk'[3, 1] " and p = " %-5.3f `matrix_bk'[6, 1]
 			display as result " STEP 3 - `doi' (X -> Y) with b = " %-5.3f `matrix_bk'[1, 1] " and p = " %-5.3f `matrix_bk'[4, 1]
-			display as text "          As STEP 1, STEP 2 and the Sobel's test above are significant "
+			display as text "          As STEP 1, STEP 2 and `indtest' above are significant "
 			display as text            "          and STEP 3 is not significant the mediation is complete"
 		}
 		else {
@@ -235,7 +247,7 @@ program mktable_mediate
 				display as result " STEP 1 - `moi' (X -> M) with b = " %-5.3f `matrix_bk'[2, 1] " and p = " %-5.3f `matrix_bk'[5, 1]
 				display as result " STEP 2 - `dom' (M -> Y) with b = " %-5.3f `matrix_bk'[3, 1] " and p = " %-5.3f `matrix_bk'[6, 1]
 				display as result " STEP 3 - `doi' (X -> Y) with b = " %-5.3f `matrix_bk'[1, 1] " and p = " %-5.3f `matrix_bk'[4, 1]
-				display as text "          As STEP 1, STEP 2 and STEP 3 as well as the Sobel's test above"
+				display as text "          As STEP 1, STEP 2 and STEP 3 as well as `indtest' above"
 				display as text            "          are significant the mediation is partial"
 			}
 			else {
@@ -243,8 +255,8 @@ program mktable_mediate
 					display as result " STEP 1 - `moi' (X -> M) with b = " %-5.3f `matrix_bk'[2, 1] " and p = " %-5.3f `matrix_bk'[5, 1]
 					display as result " STEP 2 - `dom' (M -> Y) with b = " %-5.3f `matrix_bk'[3, 1] " and p = " %-5.3f `matrix_bk'[6, 1]
 					display as result " STEP 3 - `doi' (X -> Y) with b = " %-5.3f `matrix_bk'[1, 1] " and p = " %-5.3f `matrix_bk'[4, 1]
-					display as text "          As STEP 1, STEP 2 and STEP 3 are all significant and the"
-					display as text            "          Sobel's test above is not significant the mediation is partial"
+					display as text "          As STEP 1, STEP 2 and STEP 3 are all significant and"
+					display as text            "          `indtest' above is not significant the mediation is partial"
 				}
 				else {
 					if (`matrix_bk'[5, 1] < 0.05 & `matrix_bk'[6, 1] < 0.05 & `matrix_bk'[7, 1] > 0.05 & `matrix_bk'[4, 1] > 0.05) {
@@ -252,7 +264,7 @@ program mktable_mediate
 						display as result " STEP 2 - `dom' (M -> Y) with b = " %-5.3f `matrix_bk'[3, 1] " and p = " %-5.3f `matrix_bk'[6, 1]
 						display as result " STEP 3 - `doi' (X -> Y) with b = " %-5.3f `matrix_bk'[1, 1] " and p = " %-5.3f `matrix_bk'[4, 1]
 						display as text "          As STEP 1 and STEP 2 are significant and neither STEP 3 nor"
-						display as text            "          the Sobel's test above is significant the mediation is partial"
+						display as text            "          `indtest' above is significant the mediation is partial"
 					}
 				}
 			}

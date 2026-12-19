@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.5.1  13Dec2026}{...}
+{* *! version 0.5.2  19Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {vieweralsosee "plssem2excel" "help plssem2excel"}{...}
@@ -522,7 +522,8 @@ imputation. {it:Statistics in Medicine} 37: 2252-2266.
 {phang}
 Venturini, S., Mehmetoglu, M., and Mittner, M. 2026. Multiple imputation in partial
 least squares structural equation modeling: A methodological proposal and
-simulation-based evaluation. Working paper.
+simulation-based evaluation. PsyArXiv preprint.
+{browse "https://doi.org/10.31234/h54gx_v1":https://doi.org/10.31234/h54gx_v1}.
 
 {marker vanBuurenGroothuis2011}{...}
 {phang}

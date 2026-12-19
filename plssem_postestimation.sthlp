@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.6.4  13Dec2026}{...}
+{* *! version 0.6.5  19Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
 {viewerjumpto "Postestimation commands" "plssem postestimation##description"}{...}
@@ -119,8 +119,8 @@ Display the variance inflation factors for the structural model equations
 Display the assessment for the presence of unobserved heterogeneity
 
 {p 8 14 2}
-{cmd:estat} {cmdab:un:obshet},
-{cmdab:m:ethod(}{it:methodname}{cmd:)} [{opt n:umclass(#)} {opt maxcl:ass(#)}
+{cmd:estat} {cmdab:un:obshet}
+[{cmd:,} {cmdab:m:ethod(}{it:methodname}{cmd:)} {opt n:umclass(#)} {opt maxcl:ass(#)}
 {opt d:endrogram} {opt maxit:er(#)} {opt s:top(#)}  {opt t:est} {opt r:eps(#)}
 {opt res:tart(#)} {opth gr:oups(numlist)} {opt pop:size(#)} {opt numg:en(#)}
 {opt pm:ut(#)} {opt pt:ransf(#)} {opt maxitg:as(#)} {opt se:ed(#)}
@@ -311,6 +311,13 @@ for a specified omission distance.
 
 {marker options_estat}{...}
 {title:Options for estat}
+
+{phang}
+{cmdab:effects(}{it:efflist}{cmd:)},
+an option used with {cmd:estat indirect}, specifies up to five indirect
+effects, separated by commas; each is given by the names of the dependent,
+mediator and independent latent variables, in this order (e.g.
+{cmd:effects(Muscle Appearance Attractive)}).
 
 {phang}
 {opt boot(#)},
@@ -513,11 +520,11 @@ replications to be performed. The default is {cmd:50}.
 
 {phang}
 {opt zlc},
-an option used with {cmd:estat mediate} providing the approach by
-{help plssem_postestimation##Zhaoetal2010:Zhao et al. 2010} together with
+an option used with {cmd:estat mediate}, adds the approach by
+{help plssem_postestimation##Zhaoetal2010:Zhao et al. 2010} to
 the {help plssem_postestimation##BaronKenny1986:Baron and Kenny (1986)} approach
-adjusted by {help plssem_postestimation##Iacobuccietal2007:Iacobucci et al. 2007}
-(default).
+adjusted by {help plssem_postestimation##Iacobuccietal2007:Iacobucci et al. 2007},
+which is always reported.
 
 {phang}
 {opt rit},
@@ -599,11 +606,11 @@ The newly computed predictions will replace those already present in the data se
 {dlgtab:Options}
 
 {phang}
-{opt nooouter} fitted values and residuals for the measurement/outer model
+{opt noout:er} fitted values and residuals for the measurement/outer model
 are not saved in the data set.
 
 {phang}
-{opt nooinner} fitted values and residuals for the structural/inner model
+{opt noin:ner} fitted values and residuals for the structural/inner model
 are not saved in the data set.
 
 
@@ -639,11 +646,11 @@ are not saved in the data set.
 
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Scalars}{p_end}
-{synopt:{cmd:e(level)}}confidence level{p_end}
+{synopt:{cmd:r(level)}}confidence level{p_end}
 
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Macros}{p_end}
-{synopt:{cmd:e(ci_type)}}type of confidence intervals{p_end}
+{synopt:{cmd:r(ci_type)}}type of confidence intervals{p_end}
 
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Matrices}{p_end}
@@ -840,7 +847,7 @@ Cohen, J. 1988. {it:Statistical Power Analysis for the Behavioral Sciences}. Mah
 
 {marker Geisser1974}{...}
 {phang}
-Geisser, S. 1974. A predictive approach to the random effects model. Biometrika, 61, 101–107.
+Geisser, S. 1974. A predictive approach to the random effect model. Biometrika, 61, 101–107.
 
 {marker CeleuxSoromenho1996}{...}
 {phang}
@@ -852,13 +859,13 @@ clusters in a mixture model. Journal of Classification, 13, 195-212.
 Hahn, C., Johnson, M. D., Herrmann, A., and Huber, F. 2002. Capturing Customer Heterogeneity Using a
 Finite Mixture PLS Approach. Schmalenbach Business Review, 54, 243-269.
 
-{marker Hairetal2022}{...}
+{marker Hairetal2027}{...}
 {phang}
-Hair, J. F., Hult, G. T. M., Ringle, C. M., and Sarstedt, M. 2022. {it:A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM)}. Third edition. Sage.
+Hair, J. F., Hult, G. T. M., Ringle, C. M., and Sarstedt, M. 2027. {it:A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM)}. Fourth edition. Sage.
 
-{marker Hairetal2018}{...}
+{marker Hairetal2023}{...}
 {phang}
-Hair, J. F., Sarstedt, M., Ringle, C. M., and Gudergan, S. P. 2018. {it:Advanced Issues in Partial Least Squares Structural Equation Modeling}. Sage.
+Hair, J. F., Sarstedt, M., Ringle, C. M., and Gudergan, S. P. 2023. {it:Advanced Issues in Partial Least Squares Structural Equation Modeling}. Second edition. Sage.
 
 {marker Henseler2021}{...}
 {phang}
@@ -867,7 +874,7 @@ Henseler, J. 2021. {it:Composite-Based Structural Equation Modeling}. The Guilfo
 {marker Iacobuccietal2007}{...}
 {phang}
 Iacobucci, D., Saldanha, N., & Deng, X. 2007. A meditation on mediation: evidence that structural equation models perform better than regressions. Journal of
-Consumer Psychology, 17, 140-154.
+Consumer Psychology, 17, 139-153.
 
 {marker MehmetogluVenturini2021}{...}
 {phang}
@@ -890,13 +897,13 @@ Sharma, P., Sarstedt, M., Shmueli, G., Kim, K. H., Thiele, K. O. 2019. PLS-Based
 
 {marker Sobel1982}{...}
 {phang}
-Sobel, M. N. 1982. Asymptotic Confidence Intervals for Indirect Effects in Structural Equations
+Sobel, M. E. 1982. Asymptotic Confidence Intervals for Indirect Effects in Structural Equations
 Models. In Leinhart, S. (ed.), {it:Sociological Methodology}, pp. 290-312. Jossey-Bass.
 
 {marker Stone1974}{...}
 {phang}
-Stone, S. 1974. Cross-validatory choice and assessment of statistical pre- dictions.
-Journal of the Royal Statistical Society, 36, 111–147.
+Stone, M. 1974. Cross-validatory choice and assessment of statistical predictions.
+Journal of the Royal Statistical Society, 36, 111–133.
 
 {marker Trinchera2007}{...}
 {phang}

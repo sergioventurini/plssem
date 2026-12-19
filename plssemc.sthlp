@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.6.5  14Dec2026}{...}
+{* *! version 0.6.6  19Dec2026}{...}
 {vieweralsosee "plssemc postestimation" "help plssemc postestimation"}{...}
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
@@ -26,7 +26,7 @@ Consistent partial least squares structural equation modeling of data
 
 {p 8 12 2}
 {cmd:plssemc} (LV1 > indblock1) (LV2 > indblock2) (...) {ifin}
-[{cmd:,} structural(LV2 LV1, ...) {it:{help plssemc##plssemopts:options}}]
+[{cmd:,} structural(LV2 LV1, ...) {it:{help plssemc##plssemcopts:options}}]
 
 
 {pstd}
@@ -124,11 +124,11 @@ variable with that name is replaced only if it holds the same product indicator 
 (i.e., its label begins with "Product indicator mpg*weight"); otherwise, and whenever the name is
 also that of an indicator of the model, {cmd:plssemc} stops with error r(110).
 
-{pstd}In {cmd:plssemmat} row and column names of the adjacency matrices provided
-are used in the output. Note that, no matter whether {cmd:plssemc} or {cmd:plssemmat}
+{pstd}In {cmd:plssemcmat} row and column names of the adjacency matrices provided
+are used in the output. Note that, no matter whether {cmd:plssemc} or {cmd:plssemcmat}
 is used, the raw data are still needed. The difference between the two commands is how
 the model is specified: through an equation-like style for {cmd:plssemc} and with the
-adjacency matrices for {cmd:plssemmat}.
+adjacency matrices for {cmd:plssemcmat}.
 
 {pstd}In {cmd:plssemcmat} each column name of the measurement model adjacency matrix
 must specify either "Reflective:" or "Formative:" as the equation names of the columns (see the
@@ -473,9 +473,14 @@ Personality and Social Psychology, 51, 1173-1182.
 {phang}
 Cantaluppi, G., and Boari, G. 2016. A Partial Least Squares Algorithm Handling Ordinal Variables. In Abdi, H., Esposito Vinzi, V., Russolillo, G., Saporta, G. and Trinchera, L. (Eds.), {it:The Multiple Facets of Partial Least Squares and Related Methods}, (pp. 295-306). Springer.
 
-{marker Hairetal2022}{...}
+{marker DijkstraHenseler2015}{...}
 {phang}
-Hair, J. F., Hult, G. T. M., Ringle, C. M., and Sarstedt, M. 2022. {it:A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM)}. Third edition. Sage.
+Dijkstra, T. K., and Henseler, J. 2015. Consistent Partial Least Squares Path Modeling.
+MIS Quarterly, 39, 297-316.
+
+{marker Hairetal2027}{...}
+{phang}
+Hair, J. F., Hult, G. T. M., Ringle, C. M., and Sarstedt, M. 2027. {it:A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM)}. Fourth edition. Sage.
 
 {marker Lohmoller1989}{...}
 {phang}
@@ -495,7 +500,7 @@ Schamberger, T., Schuberth, F., Henseler, J., and Dijkstra, T. K. 2020. Robust P
 
 {marker Sobel1982}{...}
 {phang}
-Sobel, M. N. 1982. Asymptotic Confidence Intervals for Indirect Effects in Structural Equations
+Sobel, M. E. 1982. Asymptotic Confidence Intervals for Indirect Effects in Structural Equations
 Models. In Leinhart, S. (ed.), {it:Sociological Methodology}, pp. 290-312. Jossey-Bass.
 
 {marker VanderWeele2015}{...}
@@ -505,5 +510,5 @@ VanderWeele, T. J. 2015. {it:Explanation in Causal Inference}. Oxford University
 {marker Wold1975}{...}
 {phang}
 Wold, H. O. A. 1975. Path Models with Latent Variables: The NIPALS Approach.
-In Blalock, H. M., Aganbegian, A., Borodkin, F. M., Boudon, R., and Cappecchi, V. (ed.), {it:Quantitative Sociology} (pp. 307-359). New York: Academic Press.
+In Blalock, H. M., Aganbegian, A., Borodkin, F. M., Boudon, R., and Cappecchi, V. (ed.), {it:Quantitative Sociology} (pp. 307-357). New York: Academic Press.
 {p_end}

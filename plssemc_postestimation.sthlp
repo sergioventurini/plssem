@@ -1,11 +1,12 @@
 {smcl}
-{* *! version 0.6.3  10Oct2024}{...}
+{* *! version 0.6.4  19Dec2026}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
 {viewerjumpto "Postestimation commands" "plssemc postestimation##description"}{...}
 {viewerjumpto "estat" "plssemc postestimation##syntax_estat"}{...}
 {viewerjumpto "estat options" "plssemc postestimation##options_estat"}{...}
 {viewerjumpto "estat indirect stored results" "plssemc postestimation##results_indirect"}{...}
+{viewerjumpto "estat mediate stored results" "plssemc postestimation##results_mediate"}{...}
 {viewerjumpto "estat f2 stored results" "plssemc postestimation##results_f2"}{...}
 {viewerjumpto "estat ic stored results" "plssemc postestimation##results_ic"}{...}
 {viewerjumpto "estat fit stored results" "plssemc postestimation##results_fit"}{...}
@@ -36,6 +37,8 @@ The following postestimation commands are of special interest after
  inference for indirect effects{p_end}
 {synopt:{helpb plssemc postestimation##total:estat total}}decomposition of
  total effects{p_end}
+{synopt:{helpb plssemc postestimation##mediate:estat mediate}}testing of
+ a mediation effect{p_end}
 {p2coldent:* {helpb plssemc postestimation##vif:estat vif}}variance inflation
  factors for the structural model equations sample{p_end}
 {synopt:{helpb plssemc postestimation##htmt:estat htmt}}heterotrait-monotrait
@@ -86,6 +89,17 @@ Display the decomposition of the total effects in the corresponding direct and i
 {p 8 14 2}
 {cmd:estat} {cmdab:to:tal}
 [{cmd:,} {opt dig:its(#)} {opt p:lot}]
+
+
+{marker mediate}{...}
+{pstd}
+Display the mediation analysis using consistent partial least squares structural equation modelling
+
+{p 8 14 2}
+{cmd:estat} {cmdab:me:diate}{cmd:,}
+{cmdab:ind:ep(}{it:varname}{cmd:)} {cmdab:med:(}{it:varname}{cmd:)}
+{cmdab:dep:(}{it:varname}{cmd:)} [{opt br:eps(#)} {opt s:eed(#)} {opt zlc:}
+{opt rit:} {opt rid:} {opt bc:a} {opt l:evel(#)} {opt dig:its(#)}]
 
 
 {marker vif}{...}
@@ -178,6 +192,25 @@ produces the decomposition of the total effects into standardized direct and ind
 Adding the sub-option {cmd:plot} generates a bar plot of the effects. You can change
 the number decimals digits reported by setting the sub-option {cmd:digits(#)}.
 
+{pstd}
+{cmd:estat mediate}
+conducts a mediation analysis based on a fitted PLSc model estimated using the
+{helpb plssemc} command. Two methods are implemented, the
+{help plssemc_postestimation##BaronKenny1986:Baron and Kenny (1986)} approach adjusted by
+{help plssemc_postestimation##Iacobuccietal2007:Iacobucci et al. 2007},
+and that by {help plssemc_postestimation##Zhaoetal2010:Zhao et al. 2010}.
+All the quantities are consistent (PLSc) ones: the indirect, direct and total
+effects are computed from the consistent path coefficients, and the inference is
+based on the bootstrap only, that is the PLSc model is fitted again on each of the
+{cmd:breps()} bootstrap samples (the latent variable scores are not used). The
+standard errors of the indirect effect and of the paths used in the Baron and
+Kenny and Zhao et al. steps are bootstrap standard errors, the p-values are based
+on the normal distribution, and the confidence interval of the indirect effect is
+the bootstrap percentile interval or, with {opt bca}, the bias-corrected and
+accelerated (BCa) interval. Unlike after {helpb plssem}, the Sobel and delta
+method tests are not reported. {cmd:estat mediate} is not available after a
+multigroup analysis (option {opt group()}).
+
 {pstd} {cmd:estat vif}
 computes the variance inflation factors (VIFs) for the independent variables
 of the equations in the structural part of a PLS-SEM model. With the
@@ -225,19 +258,26 @@ for a specified omission distance.
 {title:Options for estat}
 
 {phang}
+{cmdab:effects(}{it:efflist}{cmd:)},
+an option used with {cmd:estat indirect}, specifies up to five indirect
+effects, separated by commas; each is given by the names of the dependent,
+mediator and independent latent variables, in this order (e.g.
+{cmd:effects(Muscle Appearance Attractive)}).
+
+{phang}
 {opt boot(#)},
 an option used with {cmd:estat indirect}, allows to estimate the indirect
 effects using bootstrap; the number of replications is specified via {#}.
 
 {phang}
 {opt seed(#)},
-an option used with {cmd:estat indirect}, allows to set the bootstrap seed
-number.
+an option used with {cmd:estat indirect} and {cmd:estat mediate}, allows to set
+the bootstrap seed number.
 
 {phang}
 {opt level(#)},
-an option used with {cmd:estat indirect} and {cmd:estat ci}, allows to set
-the confidence level to use for indirect effects confidence intervals;
+an option used with {cmd:estat indirect}, {cmd:estat mediate} and {cmd:estat ci},
+allows to set the confidence level to use for indirect effects confidence intervals;
 default is {cmd:0.95}.
 
 {phang}
@@ -252,6 +292,53 @@ the total effects decomposition.
 {phang}
 {opt seed(#)},
 allows to set the seed for reproducing results.
+
+{phang}
+{cmdab:dep(}{it:varname}{cmd:)},
+an option used with {cmd:estat mediate}, specifies the name of the dependent
+variable to use in the mediation analysis.
+
+{phang}
+{cmdab:med(}{it:varname}{cmd:)},
+an option used with {cmd:estat mediate}, specifies the name of the mediator
+variable to use in the mediation analysis.
+
+{phang}
+{cmdab:indep(}{it:varname}{cmd:)},
+an option used with {cmd:estat mediate}, specifies the name of the independent
+variable to use in the mediation analysis.
+
+{phang}
+{opt breps(#)},
+an option used with {cmd:estat mediate}, specifies the number of bootstrap
+replications to be performed, i.e. the number of times the PLSc model is fitted
+again on a bootstrap sample. The default is {cmd:50}.
+
+{phang}
+{opt zlc},
+an option used with {cmd:estat mediate}, adds the approach by
+{help plssemc_postestimation##Zhaoetal2010:Zhao et al. 2010} to
+the {help plssemc_postestimation##BaronKenny1986:Baron and Kenny (1986)} approach
+adjusted by {help plssemc_postestimation##Iacobuccietal2007:Iacobucci et al. 2007},
+which is always reported.
+
+{phang}
+{opt rit},
+an option used with {cmd:estat mediate} providing the ratio of the indirect
+effect to the total effect.
+
+{phang}
+{opt rid},
+an option used with {cmd:estat mediate} providing the ratio of the indirect
+effect to the direct effect.
+
+{phang}
+{opt bca},
+an option used with {cmd:estat mediate} providing the bias-corrected accelerated
+(BCa) bootstrap confidence interval instead of the percentile confidence interval
+(default). The acceleration is estimated with the jackknife, that is by fitting
+the PLSc model once for each observation of the estimation sample, leaving that
+observation out; with large samples this can take some time.
 
 {phang}
 {opt cutoff(#)},
@@ -317,12 +404,24 @@ The newly computed predictions will replace those already present in the data se
 {dlgtab:Options}
 
 {phang}
-{opt nooouter} fitted values and residuals for the measurement/outer model
+{opt noout:er} fitted values and residuals for the measurement/outer model
 are not saved in the data set.
 
 {phang}
-{opt nooinner} fitted values and residuals for the structural/inner model
+{opt noin:ner} fitted values and residuals for the structural/inner model
 are not saved in the data set.
+
+
+{marker results_mediate}{...}
+{title:Stored results for estat mediate}
+
+{pstd}
+{cmd:estat mediate} stores the following in {cmd:r()}:
+
+{synoptset 20 tabbed}{...}
+{p2col 5 20 24 2: Matrices}{p_end}
+{synopt:{cmd:r(mediate)}}matrix of indirect effect testing results (bootstrap){p_end}
+{p2colreset}{...}
 
 
 {marker results_ci}{...}
@@ -333,11 +432,11 @@ are not saved in the data set.
 
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Scalars}{p_end}
-{synopt:{cmd:e(level)}}confidence level{p_end}
+{synopt:{cmd:r(level)}}confidence level{p_end}
 
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Macros}{p_end}
-{synopt:{cmd:e(ci_type)}}type of confidence intervals{p_end}
+{synopt:{cmd:r(ci_type)}}type of confidence intervals{p_end}
 
 {synoptset 20 tabbed}{...}
 {p2col 5 20 24 2: Matrices}{p_end}
@@ -483,20 +582,20 @@ Cohen, J. 1988. {it:Statistical Power Analysis for the Behavioral Sciences}. Mah
 
 {marker Geisser1974}{...}
 {phang}
-Geisser, S. 1974. A predictive approach to the random effects model. Biometrika, 61, 101–107.
+Geisser, S. 1974. A predictive approach to the random effect model. Biometrika, 61, 101–107.
 
 {marker Hahnetal2002}{...}
 {phang}
 Hahn, C., Johnson, M. D., Herrmann, A., and Huber, F. 2002. Capturing Customer Heterogeneity Using a
 Finite Mixture PLS Approach. Schmalenbach Business Review, 54, 243-269.
 
-{marker Hairetal2022}{...}
+{marker Hairetal2027}{...}
 {phang}
-Hair, J. F., Hult, G. T. M., Ringle, C. M., and Sarstedt, M. 2022. {it:A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM)}. Third edition. Sage.
+Hair, J. F., Hult, G. T. M., Ringle, C. M., and Sarstedt, M. 2027. {it:A Primer on Partial Least Squares Structural Equation Modeling (PLS-SEM)}. Fourth edition. Sage.
 
-{marker Hairetal2018}{...}
+{marker Hairetal2023}{...}
 {phang}
-Hair, J. F., Sarstedt, M., Ringle, C. M., and Gudergan, S. P. 2018. {it:Advanced Issues in Partial Least Squares Structural Equation Modeling}. Sage.
+Hair, J. F., Sarstedt, M., Ringle, C. M., and Gudergan, S. P. 2023. {it:Advanced Issues in Partial Least Squares Structural Equation Modeling}. Second edition. Sage.
 
 {marker Henseler2021}{...}
 {phang}
@@ -505,7 +604,7 @@ Henseler, J. 2021. {it:Composite-Based Structural Equation Modeling}. The Guilfo
 {marker Iacobuccietal2007}{...}
 {phang}
 Iacobucci, D., Saldanha, N., & Deng, X. 2007. A meditation on mediation: evidence that structural equation models perform better than regressions. Journal of
-Consumer Psychology, 17, 140-154.
+Consumer Psychology, 17, 139-153.
 
 {marker MehmetogluVenturini2021}{...}
 {phang}
@@ -522,13 +621,13 @@ Sharma, P., Sarstedt, M., Shmueli, G., Kim, K. H., Thiele, K. O. 2019. PLS-Based
 
 {marker Sobel1982}{...}
 {phang}
-Sobel, M. N. 1982. Asymptotic Confidence Intervals for Indirect Effects in Structural Equations
+Sobel, M. E. 1982. Asymptotic Confidence Intervals for Indirect Effects in Structural Equations
 Models. In Leinhart, S. (ed.), {it:Sociological Methodology}, pp. 290-312. Jossey-Bass.
 
 {marker Stone1974}{...}
 {phang}
-Stone, S. 1974. Cross-validatory choice and assessment of statistical pre- dictions.
-Journal of the Royal Statistical Society, 36, 111–147.
+Stone, M. 1974. Cross-validatory choice and assessment of statistical predictions.
+Journal of the Royal Statistical Society, 36, 111–133.
 
 {marker Trinchera2007}{...}
 {phang}

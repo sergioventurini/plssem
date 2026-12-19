@@ -1,5 +1,5 @@
-*!plssemc_estat version 0.6.3
-*!Written 09Oct2024
+*!plssemc_estat version 0.6.4
+*!Written 19Dec2026
 *!Written by Sergio Venturini and Mehmet Mehmetoglu
 *!The following code is distributed under GNU General Public License version 3 (GPL-3)
 
@@ -442,17 +442,24 @@ program mediate_c, rclass
      rid                        --> ratio of the indirect effect to the direct
                                     effect
      bca                        --> returns bias-corrected accelerated bootstrap
-                                    confidence intervals instead of percentile
-                                    confidence intervals, which is the default
+                                    confidence intervals (acceleration from the
+                                    jackknife) instead of percentile confidence
+                                    intervals, which is the default
      level(real 0.95)           --> confidence level (default 0.95)
      digits(integer 3)          --> number of digits to display (default 3)
    */
    
-   /* Description:
-      ------------
-      This postestimation command provides the details for a single indirect
-      effect mediated by only one LV.
-   */
+  /* Description:
+     ------------
+     This postestimation command provides the details for a single indirect
+     effect mediated by only one LV, after plssemc. All the quantities are
+     PLSc ones: the point estimates are the consistent path coefficients in
+     e(struct_b) and the inference is based on the bootstrap, obtained by
+     fitting the PLSc model again on each bootstrap sample (the latent
+     variable scores, i.e. the PLS composites, are not used). The BCa
+     intervals use the jackknife (one PLSc fit per observation) for the
+     acceleration.
+  */
 
   tempname coef coef_el
   matrix `coef' = e(struct_b)
@@ -501,9 +508,6 @@ program mediate_c, rclass
     exit
   }
 
-  tempvar __touse__
-  quietly generate `__touse__' = e(sample)
-  local reg3eqs = e(struct_eqs)
   if (`level' <= 0 | `level' >= 1) {
     display as error "confidence level must be in the range (0, 1)"
     exit
@@ -513,231 +517,173 @@ program mediate_c, rclass
     local breps = 50
   }
 
-  tempname normperc alpha_cl
-  scalar `alpha_cl' = 1 - ((1 - `level')/2)
-  scalar `normperc' = invnormal(`alpha_cl')
-
-  tempname ehold
-  _estimates hold `ehold'
-
-  display as text "Bootstrapping mediation effect..."
-
-  capture {
-    if ("`dep'" != "" & "`med'" != "" & "`indep'" != "") {
-      local doi `dep':`indep'
-      local moi `med':`indep'
-      local dom `dep':`med'
-
-      tempname reg3coef_b reg3var_b reg3ciP reg3ciBC reg3coef reg3var
-      if ("`bca'" == "") {
-        quietly bootstrap indeff=(_b[`dom']*_b[`moi']), ties reps(`breps') ///
-          seed(`seed'): reg3 `reg3eqs' if `__touse__', mvreg corr(independent)
-      }
-      else {
-        quietly bootstrap indeff=(_b[`dom']*_b[`moi']), bca ties reps(`breps') ///
-          seed(`seed'): reg3 `reg3eqs' if `__touse__', mvreg corr(independent)
-      }
-      quietly estat bootstrap, all
-      matrix `reg3coef_b' = e(b)
-      matrix `reg3var_b' = e(V)
-      matrix `reg3ciP' = e(ci_percentile)
-      if ("`bca'" == "") {
-        matrix `reg3ciBC' = e(ci_bc)
-      }
-      else {
-        matrix `reg3ciBC' = e(ci_bca)
-      }
-
-      tempname perc_lci perc_uci bc_lci bc_uci
-      scalar `perc_lci' = `reg3ciP'[1, 1]
-      scalar `perc_uci' = `reg3ciP'[2, 1]
-      scalar `bc_lci' = `reg3ciBC'[1, 1]
-      scalar `bc_uci' = `reg3ciBC'[2, 1]
-
-      quietly reg3 `reg3eqs' if `__touse__', mvreg corr(independent)
-      matrix `reg3coef' = e(b)
-      matrix `reg3var' = e(V)
-
-      tempname moimat moicoef moimat2 moivar dommat domcoef dommat2 domvar
-      matrix `moimat' = `reg3coef'[1, "`moi'"]
-      scalar `moicoef' = `moimat'[1, 1]
-      matrix `moimat2' = `reg3var'["`moi'", "`moi'"]
-      scalar `moivar' = `moimat2'[1, 1]
-      matrix `dommat' = `reg3coef'[1, "`dom'"]
-      scalar `domcoef' = `dommat'[1, 1]
-      matrix `dommat2' = `reg3var'["`dom'", "`dom'"]
-      scalar `domvar' = `dommat2'[1, 1]
-    }
-    else {
-      display as error "provide a single dependent, independent and mediator variable for each indirect effect"
-      exit
-    }
-  } // end of -capture-
-  local rc = _rc
-  error `rc'
-  
-  /* Description of mediating effect */
-  tempname indmeas mat_bk mat_zlc mat_rit mat_rid
-  matrix `indmeas' = J(6, 3, .)
-  matrix `mat_bk' = J(7, 1, .)
-  matrix `mat_zlc' = J(4, 1, .)
-  matrix `mat_rit' = J(3, 1, .)
-  matrix `mat_rid' = J(3, 1, .)
-  
-  tempname coef_moi se_moi var_moi coef_dom se_dom var_dom prodterm
-  scalar `coef_moi' = `moicoef'
-  scalar `var_moi' = `moivar'
-  scalar `se_moi' = sqrt(`var_moi')
-  scalar `coef_dom' = `domcoef'
-  scalar `var_dom' = `domvar'
-  scalar `se_dom' = sqrt(`var_dom')
+  /* PLSc point estimates */
+  tempname coef_moi coef_dom coef_doi prodterm pathcoef
+  scalar `coef_moi' = `coef'[rownumb(`coef', "`indep'"), colnumb(`coef', "`med'")]
+  scalar `coef_dom' = `coef'[rownumb(`coef', "`med'"), colnumb(`coef', "`dep'")]
+  scalar `coef_doi' = `coef'[rownumb(`coef', "`indep'"), colnumb(`coef', "`dep'")]
   scalar `prodterm' = `coef_moi'*`coef_dom'
 
-  // Sobel's method
-  tempname sobel_se sobel_z sobel_pv sobel_lci sobel_uci
-  scalar `sobel_se' = sqrt(((`coef_dom')^2)*`var_moi' + ((`coef_moi')^2)*`var_dom')
-  scalar `sobel_z' = `prodterm'/`sobel_se'
-  scalar `sobel_pv' =  2*(1 - normal(abs(`sobel_z')))
-  scalar `sobel_lci' = `prodterm' - `normperc'*`sobel_se'
-  scalar `sobel_uci' = `prodterm' + `normperc'*`sobel_se'
+  // positions of the three paths in e(pathcoef_breps): each replicate is
+  // vec(path), with path the P x P matrix of e(pathcoef) (rows: predictors,
+  // columns: dependent latent variables)
+  matrix `pathcoef' = e(pathcoef)
+  local P = rowsof(`pathcoef')
+  local i_moi = (colnumb(`pathcoef', "`med'") - 1)*`P' + rownumb(`pathcoef', "`indep'")
+  local i_dom = (colnumb(`pathcoef', "`dep'") - 1)*`P' + rownumb(`pathcoef', "`med'")
+  local i_doi = (colnumb(`pathcoef', "`dep'") - 1)*`P' + rownumb(`pathcoef', "`indep'")
 
-  matrix `indmeas'[1, 1] = `prodterm'
-  matrix `indmeas'[2, 1] = `sobel_se'
-  matrix `indmeas'[3, 1] = `sobel_z'
-  matrix `indmeas'[4, 1] = `sobel_pv'
-  matrix `indmeas'[5, 1] = `sobel_lci'
-  matrix `indmeas'[6, 1] = `sobel_uci'
-  
-  // Delta method
-  tempname v delta_var delta_se delta_z delta_pv delta_lci delta_uci
-  quietly nlcom _b[`moi']*_b[`dom']
-  matrix `v' = r(V)
-  scalar `delta_var' = `v'[1, 1]
-  scalar `delta_se' = sqrt(`delta_var')
-  scalar `delta_z' = `prodterm'/`delta_se'
-  scalar `delta_pv' =  2*(1 - normal(abs(`delta_z')))
-  scalar `delta_lci' = `prodterm' - `normperc'*`delta_se'
-  scalar `delta_uci' = `prodterm' + `normperc'*`delta_se'
-
-  matrix `indmeas'[1, 2] = `prodterm'
-  matrix `indmeas'[2, 2] = `delta_se'
-  matrix `indmeas'[3, 2] = `delta_z'
-  matrix `indmeas'[4, 2] = `delta_pv'
-  matrix `indmeas'[5, 2] = `delta_lci'
-  matrix `indmeas'[6, 2] = `delta_uci'
-  
-  // Bootstrap method
-  tempname boot_prod boot_se boot_z boot_pv
-  scalar `boot_prod' = `reg3coef_b'[1, 1]
-  scalar `boot_se' = sqrt(`reg3var_b'[1, 1])
-  scalar `boot_z' = `boot_prod'/`boot_se'
-  scalar `boot_pv' =  2*(1 - normal(abs(`boot_z')))             // CHECK THIS!!!
-  
-  matrix `indmeas'[1, 3] = `boot_prod'
-  matrix `indmeas'[2, 3] = `boot_se'
-  matrix `indmeas'[3, 3] = `boot_z'
-  matrix `indmeas'[4, 3] = `boot_pv'
-  if ("`bca'" == "") {
-    matrix `indmeas'[5, 3] = `perc_lci'
-    matrix `indmeas'[6, 3] = `perc_uci'
+  /* Command to fit the model again on the estimation sample */
+  local cmdline `"`e(cmdline)'"'
+  local cmdcomma = strpos(`"`cmdline'"', ",")
+  if (`cmdcomma' == 0) {
+    local cmd_pre `"`cmdline'"'
+    local cmd_opts ""
   }
   else {
-    matrix `indmeas'[5, 3] = `bc_lci'
-    matrix `indmeas'[6, 3] = `bc_uci'
+    local cmd_pre = substr(`"`cmdline'"', 1, `cmdcomma' - 1)
+    local cmd_opts = substr(`"`cmdline'"', `cmdcomma' + 1, .)
   }
-  
-  matrix rownames `indmeas' = "Indirect effect" "Standard error" ///
-    "Z statistic" "P-value" "Lower CI" "Upper CI"
-  matrix colnames `indmeas' = "Sobel" "Delta" "Bootstrap"
+  local cmd_pre = ustrregexrf(`"`cmd_pre'"', "\s+(if|in)\s.*$", "")
+  if (ustrregexm(`"`cmd_opts'"', "(^|\s)gr(o|ou|oup)?\(")) {
+    display as error "estat mediate is not available after a multigroup analysis"
+    exit 198
+  }
+  local cmd_opts = ustrregexra(`"`cmd_opts'"', "(^|\s)b(o|oo|oot)?\([^)]*\)", " ")
+  local cmd_opts = ustrregexra(`"`cmd_opts'"', "(^|\s)s(e|ee|eed)?\([^)]*\)", " ")
+  local cmd_opts `"`cmd_opts' noexcellink"'
+  if ("`seed'" != "") {
+    local seedopt "seed(`seed')"
+  }
 
-  /* Clean up */
+  tempvar __touse__ __id__
+  quietly generate byte `__touse__' = e(sample)
+  quietly generate long `__id__' = _n
+  quietly count if `__touse__'
+  local N = r(N)
+
+  tempname ehold reps
+  _estimates hold `ehold', restore
+  preserve
+
+  /* Bootstrap: the PLSc model fitted on each bootstrap sample */
+  display as text "Bootstrapping mediation effect..."
+  capture quietly `cmd_pre' if `__touse__', `cmd_opts' boot(`breps') `seedopt'
+  if (_rc) {
+    display as error "the bootstrap fit of the PLSc model failed"
+    exit _rc
+  }
+  tempname chk
+  matrix `chk' = e(struct_b)
+  if (reldif(`chk'[rownumb(`chk', "`indep'"), colnumb(`chk', "`med'")], `coef_moi') > 1e-6 | ///
+      reldif(`chk'[rownumb(`chk', "`med'"), colnumb(`chk', "`dep'")], `coef_dom') > 1e-6 | ///
+      reldif(`chk'[rownumb(`chk', "`indep'"), colnumb(`chk', "`dep'")], `coef_doi') > 1e-6) {
+    display as error "the data have changed since the estimation of the PLSc model"
+    exit 459
+  }
+  matrix `reps' = e(pathcoef_breps)
+
+  /* Jackknife for the BCa acceleration */
+  tempname jack
+  if ("`bca'" != "") {
+    display as text "Jackknife for the BCa intervals (`N' replications)..."
+    matrix `jack' = J(`N', 1, .)
+    quietly levelsof `__id__' if `__touse__', local(ids)
+    local j = 0
+    foreach i of local ids {
+      local ++j
+      capture quietly `cmd_pre' if `__touse__' & `__id__' != `i', `cmd_opts'
+      if (_rc) {
+        display as error "the jackknife fit of the PLSc model without observation `i' failed"
+        exit _rc
+      }
+      matrix `chk' = e(struct_b)
+      matrix `jack'[`j', 1] = `chk'[rownumb(`chk', "`indep'"), colnumb(`chk', "`med'")]* ///
+        `chk'[rownumb(`chk', "`med'"), colnumb(`chk', "`dep'")]
+    }
+  }
+
+  restore
   _estimates unhold `ehold'
 
-  /* Baron-Kenny mediation testing adjusted by Iacobucci et al. */
-  tempname coef st_tab pval stderr
-  matrix `coef' = e(struct_b)
-  local struct_b_rn : rownames `coef'
-  local struct_b_cn : colnames `coef'
-  matrix `st_tab' = e(struct_table)
-  local st_nrow : rowsof(`st_tab')
-  local st_nrow = (`st_nrow' - 1)/2
-  local st_ncol : colsof(`st_tab')
-  matrix `pval' = J(`st_nrow', `st_ncol', .)
-  forvalues i = 1/`st_nrow' {
-    matrix `pval'[`i', 1] = `st_tab'[`i'*2, 1...]
-  }
-  matrix rownames `pval' = `struct_b_rn'
-  matrix colnames `pval' = `struct_b_cn'
-  mat `stderr' = e(struct_se)
+  /* Bootstrap inference */
+  tempname res
+  mata: st_matrix("`res'", _plssemc_mediate_boot(st_matrix("`reps'"), ///
+    (`i_moi', `i_dom', `i_doi'), st_numscalar("`prodterm'"), `level', ///
+    ("`bca'" != "" ? st_matrix("`jack'") : J(0, 1, .))))
+  // res: (se_ind, lci, uci, se_moi, se_dom, se_doi)
 
-  // X -> M
-  tempname coef_moi_m coef_moi moi_pval_m moi_pval
-  matrix `coef_moi_m' = `coef'["`indep'", "`med'"]
-  scalar `coef_moi' = `coef_moi_m'[1, 1]
-  matrix `moi_pval_m' = `pval'["`indep'", "`med'"]
-  scalar `moi_pval' = `moi_pval_m'[1, 1]
-  
-  // M -> Y
-  tempname coef_dom_m coef_dom dom_pval_m dom_pval
-  matrix `coef_dom_m' = `coef'["`med'", "`dep'"]
-  scalar `coef_dom' = `coef_dom_m'[1, 1]
-  matrix `dom_pval_m' = `pval'["`med'", "`dep'"]
-  scalar `dom_pval' = `dom_pval_m'[1, 1]
-  
-  // X -> Y
-  tempname coef_doi_m coef_doi doi_pval_m doi_pval
-  matrix `coef_doi_m' = `coef'["`indep'", "`dep'"]
-  scalar `coef_doi' = `coef_doi_m'[1, 1]
-  matrix `doi_pval_m' = `pval'["`indep'", "`dep'"]
-  scalar `doi_pval' = `doi_pval_m'[1, 1]
-  
+  tempname boot_se boot_z boot_pv se_moi se_dom se_doi moi_pval dom_pval doi_pval
+  scalar `boot_se' = `res'[1, 1]
+  scalar `boot_z' = `prodterm'/`boot_se'
+  scalar `boot_pv' = 2*(1 - normal(abs(`boot_z')))
+  scalar `se_moi' = `res'[1, 4]
+  scalar `se_dom' = `res'[1, 5]
+  scalar `se_doi' = `res'[1, 6]
+  scalar `moi_pval' = 2*(1 - normal(abs(`coef_moi'/`se_moi')))
+  scalar `dom_pval' = 2*(1 - normal(abs(`coef_dom'/`se_dom')))
+  scalar `doi_pval' = 2*(1 - normal(abs(`coef_doi'/`se_doi')))
+
+  tempname indmeas mat_bk mat_zlc mat_rit mat_rid
+  matrix `indmeas' = J(6, 1, .)
+  matrix `indmeas'[1, 1] = `prodterm'
+  matrix `indmeas'[2, 1] = `boot_se'
+  matrix `indmeas'[3, 1] = `boot_z'
+  matrix `indmeas'[4, 1] = `boot_pv'
+  matrix `indmeas'[5, 1] = `res'[1, 2]
+  matrix `indmeas'[6, 1] = `res'[1, 3]
+  matrix rownames `indmeas' = "Indirect effect" "Standard error" ///
+    "Z statistic" "P-value" "Lower CI" "Upper CI"
+  matrix colnames `indmeas' = "Bootstrap"
+
+  /* Baron-Kenny mediation testing adjusted by Iacobucci et al. */
+  matrix `mat_bk' = J(7, 1, .)
   matrix `mat_bk'[1, 1] = `coef_doi'
   matrix `mat_bk'[2, 1] = `coef_moi'
   matrix `mat_bk'[3, 1] = `coef_dom'
   matrix `mat_bk'[4, 1] = `doi_pval'
   matrix `mat_bk'[5, 1] = `moi_pval'
   matrix `mat_bk'[6, 1] = `dom_pval'
-  matrix `mat_bk'[7, 1] = `sobel_pv'
+  matrix `mat_bk'[7, 1] = `boot_pv'
 
   /* Zhao et al. mediation testing */
+  matrix `mat_zlc' = J(4, 1, .)
   if ("`zlc'" != "") {
-    tempname axbxc
-    scalar `axbxc' = `coef_moi'*`coef_dom'*`coef_doi'
-    
     matrix `mat_zlc'[1, 1] = `boot_pv'
     matrix `mat_zlc'[2, 1] = `doi_pval'
     matrix `mat_zlc'[3, 1] = `coef_doi'
-    matrix `mat_zlc'[4, 1] = `axbxc'
+    matrix `mat_zlc'[4, 1] = `coef_moi'*`coef_dom'*`coef_doi'
   }
   
+  matrix `mat_rit' = J(3, 1, .)
   if ("`rit'" != "") {
-    tempname prod toteff
-    scalar `prod' = abs(`prodterm')
-    scalar `toteff' = abs(`prodterm' + `coef_doi')
-    
-    matrix `mat_rit'[1, 1] = `prod'
-    matrix `mat_rit'[2, 1] = `toteff'
-    matrix `mat_rit'[3, 1] = `prod'/`toteff'
+    matrix `mat_rit'[1, 1] = abs(`prodterm')
+    matrix `mat_rit'[2, 1] = abs(`prodterm' + `coef_doi')
+    matrix `mat_rit'[3, 1] = abs(`prodterm')/abs(`prodterm' + `coef_doi')
   }
   
+  matrix `mat_rid' = J(3, 1, .)
   if ("`rid'" != "") {
-    tempname prod absprod
-    scalar `prod' = abs(`prodterm')
-    scalar `absprod' = abs(`coef_doi')
-    
-    matrix `mat_rid'[1, 1] = `prod'
-    matrix `mat_rid'[2, 1] = `absprod'
-    matrix `mat_rid'[3, 1] = `prod'/`absprod'
+    matrix `mat_rid'[1, 1] = abs(`prodterm')
+    matrix `mat_rid'[2, 1] = abs(`coef_doi')
+    matrix `mat_rid'[3, 1] = abs(`prodterm')/abs(`coef_doi')
   }
   
   /* Display results */
+  if ("`bca'" == "") {
+    local citype "percentile"
+  }
+  else {
+    local citype "bias-corrected and accelerated (BCa)"
+  }
   local med_line = 5
   mktable_mediate, matrix(`indmeas') matrix_bk(`mat_bk') ///
     matrix_zlc(`mat_zlc') matrix_rit(`mat_rit') matrix_rid(`mat_rid') ///
     depv("`dep'") medv("`med'") indepv("`indep'") ///
-    title("Significance testing of (standardized) indirect effect") ///
+    title("Significance testing of (standardized) indirect effect (PLSc)") ///
     firstcolname("Statistics") firstcolwidth(24) colwidth(20) ///
-    hlines(`med_line') reps(`breps') digits(`digits') level(`level') novlines
+    hlines(`med_line') reps(`breps') digits(`digits') level(`level') novlines ///
+    indtest("the bootstrap test") citype("`citype'")
   
   /* Return values */
   return matrix mediate `indmeas'
@@ -1721,4 +1667,63 @@ program blindf_c, rclass
 
   /* Clean up */
   capture mata: cleanup(st_local("tempnamelist"))
+end
+
+version 15.1
+mata:
+real rowvector _plssemc_mediate_boot(real matrix reps, real rowvector idx,
+  real scalar theta, real scalar level, real colvector jack)
+{
+  /* Description:
+     ------------
+     Bootstrap inference for an indirect effect after plssemc (estat mediate).
+     reps:  bootstrap replicates of vec(e(pathcoef)), one row per replicate
+     idx:   positions of the X -> M, M -> Y and X -> Y paths in reps
+     theta: indirect effect estimated on the full sample
+     level: confidence level, in (0, 1)
+     jack:  jackknife estimates of the indirect effect (empty: percentile CI,
+            otherwise BCa CI)
+     Returns (se of the indirect effect, lower CI, upper CI, se of X -> M,
+     se of M -> Y, se of X -> Y).
+  */
+  real colvector ind
+  real scalar alpha, z0, acc, zl, zu, a1, a2, B, d
+  real colvector jd
+
+  ind = reps[., idx[1]] :* reps[., idx[2]]
+  B = rows(ind)
+  alpha = (1 - level)/2
+  if (rows(jack) == 0) {
+    a1 = alpha
+    a2 = 1 - alpha
+  }
+  else {
+    z0 = invnormal((sum(ind :< theta) + 0.5*sum(ind :== theta))/B)
+    jd = mean(jack) :- jack
+    d = sum(jd:^2)
+    acc = (d > 0 ? sum(jd:^3)/(6*d^1.5) : 0)
+    zl = invnormal(alpha)
+    zu = invnormal(1 - alpha)
+    a1 = normal(z0 + (z0 + zl)/(1 - acc*(z0 + zl)))
+    a2 = normal(z0 + (z0 + zu)/(1 - acc*(z0 + zu)))
+  }
+  return((sqrt(variance(ind)), _plssemc_mediate_q(ind, a1),
+    _plssemc_mediate_q(ind, a2), sqrt(variance(reps[., idx[1]])),
+    sqrt(variance(reps[., idx[2]])), sqrt(variance(reps[., idx[3]]))))
+}
+
+real scalar _plssemc_mediate_q(real colvector x, real scalar p)
+{
+  /* Quantile with the default definition of _pctile */
+  real colvector s
+  real scalar n, P
+
+  s = sort(x, 1)
+  n = rows(s)
+  P = n*p
+  if (P < 1) return(s[1])
+  if (P >= n) return(s[n])
+  if (P == floor(P)) return((s[P] + s[P + 1])/2)
+  return(s[floor(P) + 1])
+}
 end
