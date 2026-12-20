@@ -16,7 +16,7 @@ ROOT = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"],
                                     cwd=Path(__file__).parent, text=True).strip())
 OUT = Path(__file__).resolve().parent / "inventory.json"
 
-PATTERNS = (".ado", ".sthlp", ".mata", ".do", ".dta", ".pkg", ".toc", ".mlib")
+PATTERNS = (".ado", ".sthlp", ".mata", ".do", ".dta", ".pkg", ".toc", ".mlib", ".html")
 DOC_PREFIXES = ("README", "CITATION", "NEWS", "CHANGELOG", "LICENSE")
 
 # Commands documented inside another command's help file (not their own .sthlp).

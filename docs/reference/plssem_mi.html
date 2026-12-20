@@ -454,9 +454,23 @@ div.csl-indent {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-3-label">Translators</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Model builder</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/plssembuilder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">plssembuilder</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Translators</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../reference/sem2plssem.html" class="sidebar-item-text sidebar-link">
@@ -549,12 +563,6 @@ div.csl-indent {
 <pre class="stata-syntax"><b>plssem_mi</b> [<b>,</b> <b><u>met</u>hod(<i>bootmi|wbootmi</i>)</b> <b><u>l</u>evel(<i>#</i>)</b> <i>reporting_options</i>]</pre>
 <pre class="stata-syntax"><b>plssemc_mi</b> [<b>,</b> <b><u>met</u>hod(<i>bootmi|wbootmi</i>)</b> <b><u>l</u>evel(<i>#</i>)</b> <i>reporting_options</i>]</pre>
 <p>The measurement and structural models are specified as in <a href="../reference/plssem.html"><code>plssem</code></a>: <code>&gt;</code> for reflective (mode A) and <code>&lt;</code> for formative (mode B) blocks.</p>
-<table class="table table-sm opt-table" data-cmd="plssem_mi">
-<thead><tr><th>Option</th><th>Description</th></tr></thead>
-<tbody>
-<tr class="opt-group"><th colspan="2" scope="colgroup">Multiple imputation</th></tr>
-</tbody>
-</table>
 </section>
 <section id="options" class="level2">
 <h2 class="anchored" data-anchor-id="options">Options</h2>
@@ -562,6 +570,7 @@ div.csl-indent {
 <table class="table table-sm opt-table" data-cmd="plssem_mi">
 <thead><tr><th>Option</th><th>Description</th></tr></thead>
 <tbody>
+<tr class="opt-group"><th colspan="2" scope="colgroup">Multiple imputation</th></tr>
 <tr><td class="opt"><span class="req" title="required">*</span> <code><u>met</u>hod(<i>miboot</i>)</code></td><td>multiple imputation, then bootstrap within each imputed data set (MI-Boot)</td></tr>
 <tr><td class="opt"><span class="req" title="required">*</span> <code><u>met</u>hod(<i>bootmi</i>)</code></td><td>bootstrap of the incomplete data, then multiple imputation of each bootstrap sample (Boot-MI)</td></tr>
 <tr><td class="opt"><span class="req" title="required">*</span> <code><u>met</u>hod(<i>wbootmi</i>)</code></td><td>weighted Boot-MI</td></tr>

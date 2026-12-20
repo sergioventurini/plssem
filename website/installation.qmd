@@ -12,7 +12,7 @@ user-written package installed.
 
 ## From GitHub (recommended)
 
-The current release, 0.9.2, is distributed through the
+The current release, 0.9.3, is distributed through the
 [GitHub repository](https://github.com/sergioventurini/plssem). Install it with Stata's
 `net` command:
 
@@ -43,7 +43,7 @@ ssc install plssem
 
 ::: {.callout-warning}
 The SSC version predates many of the features documented on this site (among others
-`plssem_mi`, `plssem2excel`, the model translators and the current path diagrams of
+`plssem_mi`, `plssem2excel`, `plssembuilder`, the model translators and the current path diagrams of
 `plssemplot`). Install from GitHub to get the current release.
 :::
 
@@ -62,7 +62,7 @@ ado describe plssem
 
 `which` prints the version line of `plssem.ado` (for example `*!plssem version 0.6.5`);
 note that the individual commands carry their own version numbers, distinct from the
-package release number (0.9.2). The package release history is on the [News](news.qmd)
+package release number (0.9.3). The package release history is on the [News](news.qmd)
 page.
 
 ## Uninstalling

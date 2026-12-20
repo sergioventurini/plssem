@@ -19,12 +19,3 @@ Replay (redisplay, change the confidence level or, after <code>method(bootmi)</c
 ```
 
 The measurement and structural models are specified as in [<code>plssem</code>](plssem.qmd): <code>&gt;</code> for reflective (mode A) and <code>&lt;</code> for formative (mode B) blocks.
-
-```{=html}
-<table class="table table-sm opt-table" data-cmd="plssem_mi">
-<thead><tr><th>Option</th><th>Description</th></tr></thead>
-<tbody>
-<tr class="opt-group"><th colspan="2" scope="colgroup">Multiple imputation</th></tr>
-</tbody>
-</table>
-```

@@ -4,6 +4,7 @@
 <table class="table table-sm opt-table" data-cmd="plssem_mi">
 <thead><tr><th>Option</th><th>Description</th></tr></thead>
 <tbody>
+<tr class="opt-group"><th colspan="2" scope="colgroup">Multiple imputation</th></tr>
 <tr><td class="opt"><span class="req" title="required">*</span> <code><u>met</u>hod(<i>miboot</i>)</code></td><td>multiple imputation, then bootstrap within each imputed data set (MI-Boot)</td></tr>
 <tr><td class="opt"><span class="req" title="required">*</span> <code><u>met</u>hod(<i>bootmi</i>)</code></td><td>bootstrap of the incomplete data, then multiple imputation of each bootstrap sample (Boot-MI)</td></tr>
 <tr><td class="opt"><span class="req" title="required">*</span> <code><u>met</u>hod(<i>wbootmi</i>)</code></td><td>weighted Boot-MI</td></tr>

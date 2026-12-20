@@ -27,6 +27,7 @@ GEN = ROOT / "website" / "reference" / "_gen"
 # help file -> reference page that includes its partials (for same-page links)
 HELP_PAGE = {"plssem": "plssem", "plssemc": "plssemc", "plssem_mi": "plssem_mi",
              "plssemplot": "plssemplot", "plssem2excel": "plssem2excel",
+             "plssembuilder": "plssembuilder",
              "sem2plssem": "sem2plssem", "lavaan2plssem": "lavaan2plssem",
              "csem2plssem": "csem2plssem", "smartpls2plssem": "smartpls2plssem",
              "plssem_postestimation": "estat", "plssemc_postestimation": "estat"}
@@ -77,7 +78,12 @@ class Gen:
             elif ch == "}":
                 depth -= 1
             elif ch.isspace() and depth == 0:
-                return s[:i], s[i:].strip()
+                head, rest = s[:i], s[i:].strip()
+                # "{cmd:using} {it:filename} opens ...": the argument belongs to the term
+                m = re.match(r"\{it:[^{}]*\}", rest)
+                if head == "{cmd:using}" and m:
+                    return head + " " + m.group(0), rest[m.end():].strip()
+                return head, rest
         return s, ""
 
     def table(self, rows, cls, data_cmd, head=("Option", "Description")):
@@ -259,6 +265,9 @@ class Gen:
     def syntax(self, bl):
         first_tab = next((i for i, b in enumerate(bl) if b.kind in ("synopt", "p2coldent")), len(bl))
         last_tab = max((i for i, b in enumerate(bl) if b.kind in ("synopt", "p2coldent")), default=-1)
+        # a group heading just before the first option row belongs to the table
+        while first_tab > 0 and bl[first_tab - 1].kind in ("syntab", "group"):
+            first_tab -= 1
         pre_part = [b for b in bl[:first_tab] if b.kind != "marker"]
         tab_part = bl[first_tab:last_tab + 1]
         post = bl[last_tab + 1:]

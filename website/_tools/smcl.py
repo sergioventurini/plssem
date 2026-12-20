@@ -14,6 +14,7 @@ PAGES = {
     "plssemc": "plssemc", "plssemcmat": "plssemc",
     "plssem_mi": "plssem_mi", "plssemc_mi": "plssem_mi",
     "plssemplot": "plssemplot", "plssem2excel": "plssem2excel",
+    "plssembuilder": "plssembuilder",
     "sem2plssem": "sem2plssem", "lavaan2plssem": "lavaan2plssem",
     "csem2plssem": "csem2plssem", "smartpls2plssem": "smartpls2plssem",
     "plssem postestimation": "estat", "plssem_postestimation": "estat",

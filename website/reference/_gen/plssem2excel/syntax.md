@@ -7,12 +7,3 @@
 ```{=html}
 <pre class="stata-syntax"><b>plssem2excel</b> <b>,</b> <b>dialog</b> [<i>options</i>]</pre>
 ```
-
-```{=html}
-<table class="table table-sm opt-table" data-cmd="plssem2excel">
-<thead><tr><th>Option</th><th>Description</th></tr></thead>
-<tbody>
-<tr class="opt-group"><th colspan="2" scope="colgroup">File</th></tr>
-</tbody>
-</table>
-```

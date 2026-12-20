@@ -10,7 +10,7 @@ consistent version (PLSc) in Stata, with the core algorithms written in Mata.
 :::
 
 ::: {.badges}
-[<b>version</b> 0.9.2]{.badge-plain}
+[<b>version</b> 0.9.3]{.badge-plain}
 [<b>license</b> GPL-3]{.badge-plain}
 [<b>Stata</b> ≥ 17]{.badge-plain}
 [[<b>source</b> GitHub](https://github.com/sergioventurini/plssem)]{.badge-plain}
@@ -36,6 +36,10 @@ consistent version (PLSc) in Stata, with the core algorithms written in Mata.
   bootstrap tests of indirect effects, Baron–Kenny and Zhao–Lynch–Chen mediation
   analysis; multigroup comparisons (`group()`) and unobserved heterogeneity
   (REBUS-PLS, FIMIX-PLS, PLS-GAS).
+- **Point-and-click model building.** [`plssembuilder`](reference/plssembuilder.qmd)
+  opens a model builder in the web browser: draw constructs, indicators and paths,
+  choose the estimation settings, and Stata writes and runs the `plssem` or `plssemc`
+  command. Models can be saved to a file and reopened.
 - **Missing data, graphs and interoperability.** Multiple imputation combined with the
   bootstrap ([`plssem_mi`](reference/plssem_mi.qmd)); path diagrams
   ([`plssemplot`](reference/plssemplot.qmd)); export to Excel

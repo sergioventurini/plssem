@@ -2,7 +2,7 @@
 title: "Command reference"
 ---
 
-Every user-facing command of `plssem` 0.9.2. Each page follows the structure of the
+Every user-facing command of `plssem` 0.9.3. Each page follows the structure of the
 corresponding Stata help file (`help plssem`, `help plssem postestimation`, ...), from
 which its syntax, options and stored results are generated.
 
@@ -25,6 +25,14 @@ which its syntax, options and stored results are generated.
 | [`predict`](predict.qmd) | Fitted values and residuals |
 | [`plssemplot`](plssemplot.qmd) | Path diagrams, loadings plots and other graphs of the results |
 | [`plssem2excel`](plssem2excel.qmd) | Export the results of a PLS-SEM model to an Excel workbook |
+:::
+
+## Model builder
+
+::: {.cmd-list}
+| Command | Description |
+|---|---|
+| [`plssembuilder`](plssembuilder.qmd) | Draw a PLS-SEM model in the web browser and estimate it with `plssem` |
 :::
 
 ## Translators

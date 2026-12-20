@@ -1,0 +1,54 @@
+---
+title: "plssembuilder"
+subtitle: "Draw a PLS-SEM model in the web browser and estimate it with plssem"
+---
+
+## Syntax
+
+{{< include _gen/plssembuilder/syntax.md >}}
+
+## Options
+
+{{< include _gen/plssembuilder/options_table.md >}}
+
+### Option details
+
+{{< include _gen/plssembuilder/options.md >}}
+
+## Description
+
+`plssembuilder` is a point-and-click alternative to typing a `plssem` or `plssemc`
+command: the model is drawn in a web page and the command is written and run by Stata.
+Saved models are plain JSON files (see the [appendix](#appendix-the-model-file)).
+
+![The builder opened with `plssembuilder, last` after estimating the ECSI model on the
+`ecsimobi` data (screenshot of the page written by Stata 17, before any change). Left: the
+variables of the dataset in memory; centre: the path diagram; right: the estimation
+settings; bottom: a preview of the command and the model checks.](../assets/plssembuilder.png){fig-alt="Screenshot of the plssembuilder web page: a list of the ecsimobi variables on the left, a path diagram with seven constructs (Image, Expectation, Quality, Value, Satisfaction, Complaints, Loyalty) and their indicators in the centre, estimation settings on the right, and the generated plssem command at the bottom."}
+
+{{< include _gen/plssembuilder/description.md >}}
+
+## Remarks
+
+{{< include _gen/plssembuilder/remarks.md >}}
+
+## Stored results
+
+{{< include _gen/plssembuilder/results.md >}}
+
+## Examples
+
+{{< include _gen/plssembuilder/examples.md >}}
+
+## Appendix: the model file
+
+{{< include _gen/plssembuilder/format.md >}}
+
+## See also
+
+[`plssem`](plssem.qmd) · [`plssemc`](plssemc.qmd) · [`plssemplot`](plssemplot.qmd) ·
+[`sem2plssem`](sem2plssem.qmd) · [`lavaan2plssem`](lavaan2plssem.qmd)
+
+Source of this page:
+[`plssembuilder.sthlp`](https://github.com/sergioventurini/plssem/blob/master/plssembuilder.sthlp)
+(help file version 0.2.1, 19 Dec 2026).

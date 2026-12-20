@@ -1,6 +1,6 @@
 {
-  "package_release": "0.9.2",
-  "toc_version_line": "v 0.9.2",
+  "package_release": "0.9.3",
+  "toc_version_line": "v 0.9.3",
   "requires_stata": "17.0",
   "distribution_date": "20261219",
   "files": [
@@ -30,6 +30,9 @@
     "plssem_mi.sthlp",
     "plssem_p.ado",
     "plssem_postestimation.sthlp",
+    "plssembuilder.ado",
+    "plssembuilder.html",
+    "plssembuilder.sthlp",
     "plssemc.ado",
     "plssemc.sthlp",
     "plssemc_estat.ado",
@@ -76,6 +79,9 @@
     "plssemc_postestimation.sthlp",
     "plssemc.ado",
     "plssemc.sthlp",
+    "plssembuilder.ado",
+    "plssembuilder.html",
+    "plssembuilder.sthlp",
     "plssemcmat.ado",
     "plssemmat.ado",
     "plssemplot.ado",
@@ -238,6 +244,16 @@
       "documented_in": null,
       "class": "implementation",
       "implements": "predict (after plssem and plssemc)"
+    },
+    {
+      "command": "plssembuilder",
+      "ado": "plssembuilder.ado",
+      "version_line": "plssembuilder version 0.2.1",
+      "version_statement": "15.1",
+      "in_pkg": true,
+      "help": "plssembuilder.sthlp",
+      "documented_in": "plssembuilder",
+      "class": "utility"
     },
     {
       "command": "plssemc",
@@ -505,6 +521,7 @@
         "plssemplot",
         "plssemc",
         "sem2plssem",
+        "plssembuilder",
         "plssem2excel"
       ]
     },
@@ -737,6 +754,46 @@
         "ci",
         "f2",
         "ic"
+      ]
+    },
+    "plssembuilder": {
+      "file": "plssembuilder.sthlp",
+      "help_version": "0.2.1",
+      "help_date": "19Dec2026}{...}",
+      "title": "plssembuilder — Draw a PLS-SEM model in the web browser and estimate it with plssem",
+      "syntax": [
+        "plssembuilder [using filename] [, last nowait timeout(#) nobrowse browser(name)]",
+        "plssembuilder, session(sessionid) [timeout(#)]",
+        "plssembuilder, estimate(filename) [norun]"
+      ],
+      "options": [
+        "using",
+        "last",
+        "nowait",
+        "timeout",
+        "nobrowse",
+        "browser",
+        "session",
+        "estimate",
+        "norun"
+      ],
+      "stored_results": [
+        "r(page)",
+        "r(session)",
+        "r(cmd)",
+        "r(dofile)",
+        "r(lvs)",
+        "r(jsonfile)"
+      ],
+      "datasets": [
+        "ecsimobi"
+      ],
+      "see_also": [
+        "plssem",
+        "plssemc",
+        "plssemplot",
+        "sem2plssem",
+        "lavaan2plssem"
       ]
     },
     "plssemc": {

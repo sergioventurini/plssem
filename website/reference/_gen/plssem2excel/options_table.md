@@ -4,6 +4,7 @@
 <table class="table table-sm opt-table" data-cmd="plssem2excel">
 <thead><tr><th>Option</th><th>Description</th></tr></thead>
 <tbody>
+<tr class="opt-group"><th colspan="2" scope="colgroup">File</th></tr>
 <tr><td class="opt"><code>replace</code></td><td>overwrite the workbook</td></tr>
 <tr><td class="opt"><code>modify</code></td><td>write into an existing workbook, replacing only the sheets written by <code>plssem2excel</code></td></tr>
 <tr><td class="opt"><code>dialog</code></td><td>choose the file with the operating system's "Save as" window</td></tr>

@@ -57,6 +57,9 @@ website:
             - reference/predict.qmd
             - reference/plssemplot.qmd
             - reference/plssem2excel.qmd
+        - section: Model builder
+          contents:
+            - reference/plssembuilder.qmd
         - section: Translators
           contents:
             - reference/sem2plssem.qmd

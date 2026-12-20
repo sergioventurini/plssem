@@ -427,9 +427,23 @@ window.Quarto = {
         <li class="sidebar-item sidebar-item-section">
       <div class="sidebar-item-container"> 
             <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
- <span class="menu-text" id="quarto-sidebar-section-3-label">Translators</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Model builder</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       </div>
       <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../reference/plssembuilder.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">plssembuilder</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" aria-controls="quarto-sidebar-section-4" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-4-label">Translators</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-4" aria-labelledby="quarto-sidebar-section-4-label" class="collapse list-unstyled sidebar-section depth1 show">  
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../reference/sem2plssem.html" class="sidebar-item-text sidebar-link">
@@ -468,6 +482,7 @@ window.Quarto = {
   <ul>
   <li><a href="#estimation" id="toc-estimation" class="nav-link active" data-scroll-target="#estimation">Estimation</a></li>
   <li><a href="#postestimation" id="toc-postestimation" class="nav-link" data-scroll-target="#postestimation">Postestimation</a></li>
+  <li><a href="#model-builder" id="toc-model-builder" class="nav-link" data-scroll-target="#model-builder">Model builder</a></li>
   <li><a href="#translators" id="toc-translators" class="nav-link" data-scroll-target="#translators">Translators</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/sergioventurini/plssem/issues/new" class="toc-action"><i class="bi bi-github"></i>Report an issue</a></li><li><a href="https://github.com/sergioventurini/plssem/blob/master/website/reference/index.qmd" class="toc-action"><i class="bi empty"></i>View source</a></li></ul></div></nav>
@@ -495,7 +510,7 @@ window.Quarto = {
 </header>
 
 
-<p>Every user-facing command of <code>plssem</code> 0.9.2. Each page follows the structure of the corresponding Stata help file (<code>help plssem</code>, <code>help plssem postestimation</code>, …), from which its syntax, options and stored results are generated.</p>
+<p>Every user-facing command of <code>plssem</code> 0.9.3. Each page follows the structure of the corresponding Stata help file (<code>help plssem</code>, <code>help plssem postestimation</code>, …), from which its syntax, options and stored results are generated.</p>
 <section id="estimation" class="level2">
 <h2 class="anchored" data-anchor-id="estimation">Estimation</h2>
 <div class="cmd-list">
@@ -549,6 +564,25 @@ window.Quarto = {
 <tr class="even">
 <td><a href="../reference/plssem2excel.html"><code>plssem2excel</code></a></td>
 <td>Export the results of a PLS-SEM model to an Excel workbook</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section id="model-builder" class="level2">
+<h2 class="anchored" data-anchor-id="model-builder">Model builder</h2>
+<div class="cmd-list">
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="../reference/plssembuilder.html"><code>plssembuilder</code></a></td>
+<td>Draw a PLS-SEM model in the web browser and estimate it with <code>plssem</code></td>
 </tr>
 </tbody>
 </table>
