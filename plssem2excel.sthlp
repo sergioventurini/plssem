@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.0  18Dec2026}{...}
+{* *! version 0.1.1  20Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {vieweralsosee "plssem_mi" "help plssem_mi"}{...}
@@ -224,20 +224,21 @@ a note on the sheet says why.
 {title:Examples}
 
 {pstd}Setup{p_end}
-{phang2}{cmd:. use ecsimobi}{p_end}
+{phang2}{cmd:. }{stata `"use ecsimobi"':use ecsimobi}{p_end}
 {phang2}{cmd:. plssem (Expectation > CUEX1-CUEX3) (Satisfaction > CUSA1-CUSA3) (Complaints > CUSCO) (Loyalty > CUSL1-CUSL3) (Image > IMAG1-IMAG5) (Quality < PERQ1-PERQ7) (Value > PERV1-PERV2), structural(Expectation Image, Quality Expectation, Value Expectation Quality, Satisfaction Value Quality Image Expectation, Complaints Satisfaction, Loyalty Complaints Satisfaction Image) wscheme(path) boot(500) seed(123)}{p_end}
+{phang2}{it:({stata plssem_example plssem2excel_ecsi:click to run})}{p_end}
 
 {pstd}Export the results{p_end}
-{phang2}{cmd:. plssem2excel using ecsi_results, replace}{p_end}
+{phang2}{cmd:. }{stata `"plssem2excel using ecsi_results, replace"':plssem2excel using ecsi_results, replace}{p_end}
 
 {pstd}All the sheets, 90% intervals, two decimals, SmartPLS-style diagram{p_end}
-{phang2}{cmd:. plssem2excel using ecsi_results, replace stats scores bootstrap level(90) digits(2) plotoptions(style(smartpls))}{p_end}
+{phang2}{cmd:. }{stata `"plssem2excel using ecsi_results, replace stats scores bootstrap level(90) digits(2) plotoptions(style(smartpls))"':plssem2excel using ecsi_results, replace stats scores bootstrap level(90) digits(2) plotoptions(style(smartpls))}{p_end}
 
 {pstd}Add the latent variable scores to an existing workbook{p_end}
-{phang2}{cmd:. plssem2excel using ecsi_results, modify scores}{p_end}
+{phang2}{cmd:. }{stata `"plssem2excel using ecsi_results, modify scores"':plssem2excel using ecsi_results, modify scores}{p_end}
 
 {pstd}Choose the file with the "Save as" window{p_end}
-{phang2}{cmd:. plssem2excel, dialog}{p_end}
+{phang2}{cmd:. }{stata `"plssem2excel, dialog"':plssem2excel, dialog}{p_end}
 
 
 {marker results}{...}

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.2.1  19Dec2026}{...}
+{* *! version 0.2.2  20Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
@@ -167,20 +167,20 @@ file). A model file can be opened in the page with {bf:Open model}, or by droppi
 {marker examples}{...}
 {title:Examples}
 
-{phang2}{cmd:. sysuse ecsimobi, clear}{p_end}
-{phang2}{cmd:. plssembuilder}{p_end}
+{phang2}{cmd:. }{stata `"sysuse ecsimobi, clear"':sysuse ecsimobi, clear}{p_end}
+{phang2}{cmd:. }{stata `"plssembuilder"':plssembuilder}{p_end}
 {pstd}Draw the model and click {bf:Estimate}; to estimate again, click {bf:Wait for the next estimation}, then
 {bf:Estimate}.{p_end}
 
 {pstd}Reopen a saved model; start from the last estimation{p_end}
-{phang2}{cmd:. plssembuilder using ecsimobi_model.json}{p_end}
-{phang2}{cmd:. plssem (Expectation > CUEX1-CUEX3) (Satisfaction > CUSA1-CUSA3), structural(Satisfaction Expectation)}{p_end}
-{phang2}{cmd:. plssembuilder, last}{p_end}
+{phang2}{cmd:. }{stata `"plssembuilder using ecsimobi_model.json"':plssembuilder using ecsimobi_model.json}{p_end}
+{phang2}{cmd:. }{stata `"plssem (Expectation > CUEX1-CUEX3) (Satisfaction > CUSA1-CUSA3), structural(Satisfaction Expectation)"':plssem (Expectation > CUEX1-CUEX3) (Satisfaction > CUSA1-CUSA3), structural(Satisfaction Expectation)}{p_end}
+{phang2}{cmd:. }{stata `"plssembuilder, last"':plssembuilder, last}{p_end}
 
 {pstd}Estimate a saved model, or only show its command{p_end}
-{phang2}{cmd:. plssembuilder, estimate(ecsimobi_model.json)}{p_end}
-{phang2}{cmd:. plssembuilder, estimate(ecsimobi_model.json) norun}{p_end}
-{phang2}{cmd:. display r(cmd)}{p_end}
+{phang2}{cmd:. }{stata `"plssembuilder, estimate(ecsimobi_model.json)"':plssembuilder, estimate(ecsimobi_model.json)}{p_end}
+{phang2}{cmd:. }{stata `"plssembuilder, estimate(ecsimobi_model.json) norun"':plssembuilder, estimate(ecsimobi_model.json) norun}{p_end}
+{phang2}{cmd:. }{stata `"display r(cmd)"':display r(cmd)}{p_end}
 
 
 {marker results}{...}

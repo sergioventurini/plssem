@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.0  14Dec2026}{...}
+{* *! version 0.1.1  20Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {vieweralsosee "lavaan2plssem" "help lavaan2plssem"}{...}
@@ -152,9 +152,9 @@ from the script (cSEM uses polychoric/polyserial correlations for ordered factor
 {title:Examples}
 
 {pstd}List the calls of a script, then translate and run the second one{p_end}
-{phang2}{cmd:. csem2plssem using ecsimobi_cSEM.R}{p_end}
-{phang2}{cmd:. import delimited using ecsimobi.csv, case(preserve) clear}{p_end}
-{phang2}{cmd:. csem2plssem using ecsimobi_cSEM.R, call(2) run}{p_end}
+{phang2}{cmd:. }{stata `"csem2plssem using ecsimobi_cSEM.R"':csem2plssem using ecsimobi_cSEM.R}{p_end}
+{phang2}{cmd:. }{stata `"import delimited using ecsimobi.csv, case(preserve) clear"':import delimited using ecsimobi.csv, case(preserve) clear}{p_end}
+{phang2}{cmd:. }{stata `"csem2plssem using ecsimobi_cSEM.R, call(2) run"':csem2plssem using ecsimobi_cSEM.R, call(2) run}{p_end}
 
 {pstd}The first call of that script{p_end}
 {phang2}{cmd:ecsi_res <- csem(.data = ecsi_data, .model = ecsi_mod, .PLS_weight_scheme_inner = "path",}{p_end}

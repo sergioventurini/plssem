@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.0.2  12Dec2026}{...}
+{* *! version 0.1.0  20Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssem postestimation" "help plssem postestimation"}{...}
 {viewerjumpto "Syntax" "plssemplot##syntax"}{...}
@@ -181,35 +181,35 @@ R-squared values are not shown (they are not stored) and the p-values come from 
 
     {hline}
 {pstd}Setup{p_end}
-{phang2}{cmd:. sysuse workout2, clear}{p_end}
+{phang2}{cmd:. }{stata `"sysuse workout2, clear"':sysuse workout2, clear}{p_end}
 
 {pstd}Model estimation{p_end}
-{phang2}{cmd:. plssem (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)}{p_end}
+{phang2}{cmd:. }{stata `"plssem (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)"':plssem (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)}{p_end}
 
 {pstd}Outer weights evolution{p_end}
-{phang2}{cmd:. plssemplot, outerweights}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, outerweights"':plssemplot, outerweights}{p_end}
 
 {pstd}Scatterplot matrix for indicators related to a specific latent variable{p_end}
-{phang2}{cmd:. plssemplot, stats(Appearance)}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, stats(Appearance)"':plssemplot, stats(Appearance)}{p_end}
 
 {pstd}Scatterplot matrix of latent variable scores{p_end}
-{phang2}{cmd:. plssemplot, scores}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, scores"':plssemplot, scores}{p_end}
 
 {pstd}Plot of loadings and cross-loadings{p_end}
-{phang2}{cmd:. plssemplot, loadings}{p_end}
-{phang2}{cmd:. plssemplot, crossloadings}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, loadings"':plssemplot, loadings}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, crossloadings"':plssemplot, crossloadings}{p_end}
 
 {pstd}Path diagrams{p_end}
-{phang2}{cmd:. plssemplot, innermodel}{p_end}
-{phang2}{cmd:. plssemplot, innermodel estimates}{p_end}
-{phang2}{cmd:. plssemplot, outermodel estimates}{p_end}
-{phang2}{cmd:. plssemplot, outermodel estimates style(smartpls)}{p_end}
-{phang2}{cmd:. plssemplot, outermodel estimates layout(tb) title("Workout model")}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, innermodel"':plssemplot, innermodel}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, innermodel estimates"':plssemplot, innermodel estimates}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, outermodel estimates"':plssemplot, outermodel estimates}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, outermodel estimates style(smartpls)"':plssemplot, outermodel estimates style(smartpls)}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, outermodel estimates layout(tb) title("Workout model")"':plssemplot, outermodel estimates layout(tb) title("Workout model")}{p_end}
 
 {pstd}Significance from bootstrap{p_end}
-{phang2}{cmd:. plssem (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance) boot(200) seed(123)}{p_end}
-{phang2}{cmd:. plssemplot, outermodel stars}{p_end}
-{phang2}{cmd:. plssemplot, innermodel pvalues style(smartpls) estsize(small)}{p_end}
+{phang2}{cmd:. }{stata `"plssem (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance) boot(200) seed(123)"':plssem (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance) boot(200) seed(123)}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, outermodel stars"':plssemplot, outermodel stars}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, innermodel pvalues style(smartpls) estsize(small)"':plssemplot, innermodel pvalues style(smartpls) estsize(small)}{p_end}
 
     {hline}
 

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.5.2  19Dec2026}{...}
+{* *! version 0.5.3  20Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {vieweralsosee "plssem2excel" "help plssem2excel"}{...}
@@ -365,30 +365,33 @@ after {cmd:plssem_mi} and {cmd:plssemc_mi}.
     {hline}
 {pstd}Setup: ECSI data with about 10% of missing values in the indicators of
 three latent variables{p_end}
-{phang2}{cmd:. sysuse ecsimobi, clear}{p_end}
-{phang2}{cmd:. set seed 2026}{p_end}
+{phang2}{cmd:. }{stata `"sysuse ecsimobi, clear"':sysuse ecsimobi, clear}{p_end}
+{phang2}{cmd:. }{stata `"set seed 2026"':set seed 2026}{p_end}
 {phang2}{cmd:. foreach v of varlist CUEX1-CUEX3 IMAG1-IMAG5 PERV1-PERV2 {c -(}}{p_end}
 {phang2}{cmd:  2.   quietly replace `v' = . if runiform() < .1}{p_end}
 {phang2}{cmd:  3. {c )-}}{p_end}
+{phang2}{it:({stata plssem_example mi_setup:click to run})}{p_end}
 
 {pstd}MI-Boot with PLS-SEM: 10 imputations, 200 bootstrap draws each{p_end}
 {phang2}{cmd:. plssem_mi (Expectation > CUEX1-CUEX3) (Satisfaction > CUSA1-CUSA3) (Complaints > CUSCO) (Loyalty > CUSL1-CUSL3) (Image > IMAG1-IMAG5) (Quality > PERQ1-PERQ7) (Value > PERV1-PERV2), structural(Expectation Image, Quality Expectation, Value Expectation Quality, Satisfaction Value Quality Image Expectation, Complaints Satisfaction, Loyalty Complaints Satisfaction Image) method(miboot) add(10) boot(200) seed(101)}{p_end}
+{phang2}{it:({stata plssem_example mi_miboot:click to run})}{p_end}
 
 {pstd}Tests on the pooled estimates{p_end}
-{phang2}{cmd:. test [Satisfaction]Image = [Satisfaction]Quality}{p_end}
-{phang2}{cmd:. nlcom [Loyalty]Satisfaction + [Loyalty]Complaints*[Complaints]Satisfaction}{p_end}
+{phang2}{cmd:. }{stata `"test [Satisfaction]Image = [Satisfaction]Quality"':test [Satisfaction]Image = [Satisfaction]Quality}{p_end}
+{phang2}{cmd:. }{stata `"nlcom [Loyalty]Satisfaction + [Loyalty]Complaints*[Complaints]Satisfaction"':nlcom [Loyalty]Satisfaction + [Loyalty]Complaints*[Complaints]Satisfaction}{p_end}
 
 {pstd}Redisplay with 90% confidence intervals{p_end}
-{phang2}{cmd:. plssem_mi, level(90)}{p_end}
+{phang2}{cmd:. }{stata `"plssem_mi, level(90)"':plssem_mi, level(90)}{p_end}
 
 {pstd}Boot-MI: 100 bootstrap samples, 5 imputations each, construct-aware
 predictor matrix ({cmd:plssemc_mi} has the same syntax; note that with these
 data the PLSc solution is inadmissible even without missing values, so that most
 PLSc fits would be discarded){p_end}
 {phang2}{cmd:. plssem_mi (Expectation > CUEX1-CUEX3) (Satisfaction > CUSA1-CUSA3) (Complaints > CUSCO) (Loyalty > CUSL1-CUSL3) (Image > IMAG1-IMAG5) (Quality > PERQ1-PERQ7) (Value > PERV1-PERV2), structural(Expectation Image, Quality Expectation, Value Expectation Quality, Satisfaction Value Quality Image Expectation, Complaints Satisfaction, Loyalty Complaints Satisfaction Image) method(bootmi) add(5) boot(100) respectorder seed(102)}{p_end}
+{phang2}{it:({stata plssem_example mi_bootmi:click to run})}{p_end}
 
 {pstd}Weighted Boot-MI from the same replicates{p_end}
-{phang2}{cmd:. plssem_mi, method(wbootmi)}{p_end}
+{phang2}{cmd:. }{stata `"plssem_mi, method(wbootmi)"':plssem_mi, method(wbootmi)}{p_end}
     {hline}
 
 

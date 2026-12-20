@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.6.4  19Dec2026}{...}
+{* *! version 0.6.5  20Dec2026}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
 {viewerjumpto "Postestimation commands" "plssemc postestimation##description"}{...}
@@ -526,28 +526,28 @@ are not saved in the data set.
 
     {hline}
 {pstd}Setup{p_end}
-{phang2}{cmd:. sysuse workout2, clear}{p_end}
+{phang2}{cmd:. }{stata `"sysuse workout2, clear"':sysuse workout2, clear}{p_end}
 
 {pstd}Model estimation{p_end}
-{phang2}{cmd:. plssemc (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)}{p_end}
+{phang2}{cmd:. }{stata `"plssemc (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)"':plssemc (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)}{p_end}
 
 {pstd}Discriminant validity assessment (HTMT){p_end}
-{phang2}{cmd:. estat htmt}{p_end}
+{phang2}{cmd:. }{stata `"estat htmt"':estat htmt}{p_end}
 
 {pstd}Structural model assessment{p_end}
-{phang2}{cmd:. estat vif}{p_end}
-{phang2}{cmd:. estat f2}{p_end}
-{phang2}{cmd:. estat ic}{p_end}
+{phang2}{cmd:. }{stata `"estat vif"':estat vif}{p_end}
+{phang2}{cmd:. }{stata `"estat f2"':estat f2}{p_end}
+{phang2}{cmd:. }{stata `"estat ic"':estat ic}{p_end}
 
 {pstd}Indirect effects{p_end}
-{phang2}{cmd:. estat indirect, effects(Muscle Appearance Attractive, Weight Appearance Attractive)}{p_end}
+{phang2}{cmd:. }{stata `"estat indirect, effects(Muscle Appearance Attractive, Weight Appearance Attractive)"':estat indirect, effects(Muscle Appearance Attractive, Weight Appearance Attractive)}{p_end}
 
 {pstd}Confidence intervals{p_end}
-{phang2}{cmd:. estat ci, type(bc) digits(5)}{p_end}
+{phang2}{cmd:. }{stata `"estat ci, type(bc) digits(5)"':estat ci, type(bc) digits(5)}{p_end}
 
 {pstd}Predictions{p_end}
-{phang2}{cmd:. predict, xb residuals}{p_end}
-{phang2}{cmd:. describe *_hat *_res}{p_end}
+{phang2}{cmd:. }{stata `"predict, xb residuals"':predict, xb residuals}{p_end}
+{phang2}{cmd:. }{stata `"describe *_hat *_res"':describe *_hat *_res}{p_end}
 
     {hline}
 

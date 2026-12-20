@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.2  14Dec2026}{...}
+{* *! version 0.1.3  20Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {vieweralsosee "lavaan2plssem" "help lavaan2plssem"}{...}
@@ -126,19 +126,19 @@ means and group settings are not part of a PLS-SEM model: they are listed in the
 {title:Examples}
 
 {pstd}Display the command for a diagram saved as {cmd:mymodel.stsem}{p_end}
-{phang2}{cmd:. sem2plssem using mymodel}{p_end}
+{phang2}{cmd:. }{stata `"sem2plssem using mymodel"':sem2plssem using mymodel}{p_end}
 
 {pstd}Run it with bootstrap standard errors{p_end}
-{phang2}{cmd:. use mydata}{p_end}
-{phang2}{cmd:. sem2plssem using mymodel, run options(boot(500) seed(123))}{p_end}
+{phang2}{cmd:. }{stata `"use mydata"':use mydata}{p_end}
+{phang2}{cmd:. }{stata `"sem2plssem using mymodel, run options(boot(500) seed(123))"':sem2plssem using mymodel, run options(boot(500) seed(123))}{p_end}
 
 {pstd}Consistent PLS, command saved to a do-file{p_end}
-{phang2}{cmd:. sem2plssem using mymodel, plssemc saving(mymodel_plsc.do, replace)}{p_end}
+{phang2}{cmd:. }{stata `"sem2plssem using mymodel, plssemc saving(mymodel_plsc.do, replace)"':sem2plssem using mymodel, plssemc saving(mymodel_plsc.do, replace)}{p_end}
 
 {pstd}A regression drawn among observed variables (single-item constructs){p_end}
-{phang2}{cmd:. sysuse auto}{p_end}
-{phang2}{cmd:. generate weight2 = weight^2}{p_end}
-{phang2}{cmd:. sem2plssem using regress, run}{p_end}
+{phang2}{cmd:. }{stata `"sysuse auto"':sysuse auto}{p_end}
+{phang2}{cmd:. }{stata `"generate weight2 = weight^2"':generate weight2 = weight^2}{p_end}
+{phang2}{cmd:. }{stata `"sem2plssem using regress, run"':sem2plssem using regress, run}{p_end}
 {pstd}where {cmd:regress.stsem} contains the paths weight -> mpg, weight2 -> mpg and foreign -> mpg; the command
 produced is{p_end}
 {phang2}{cmd:plssem (LV_mpg > mpg) (LV_weight > weight) (LV_weight2 > weight2) (LV_foreign > foreign), structural(LV_mpg LV_weight LV_weight2 LV_foreign)}{p_end}

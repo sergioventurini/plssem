@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.6.6  19Dec2026}{...}
+{* *! version 0.6.7  20Dec2026}{...}
 {vieweralsosee "plssemc postestimation" "help plssemc postestimation"}{...}
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
@@ -285,60 +285,61 @@ is used (see {help plssemc##RousseeuwvanDriessen1999:Rousseeuw and K. van Driess
 
     {hline}
 {pstd}Setup{p_end}
-{phang2}{cmd:. sysuse workout2, clear}{p_end}
+{phang2}{cmd:. }{stata `"sysuse workout2, clear"':sysuse workout2, clear}{p_end}
 
 {pstd}Model estimation{p_end}
-{phang2}{cmd:. plssemc (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)}{p_end}
+{phang2}{cmd:. }{stata `"plssemc (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)"':plssemc (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)}{p_end}
 
 {pstd}Inner model graph{p_end}
-{phang2}{cmd:. plssemplot, innermodel}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, innermodel"':plssemplot, innermodel}{p_end}
 
 {pstd}Outer weights evolution{p_end}
-{phang2}{cmd:. plssemplot, outerweights}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, outerweights"':plssemplot, outerweights}{p_end}
 
 {pstd}Direct, indirect and total effects graph{p_end}
-{phang2}{cmd:. estat total, plot}{p_end}
+{phang2}{cmd:. }{stata `"estat total, plot"':estat total, plot}{p_end}
 
 {pstd}Multicollinearity assessment{p_end}
-{phang2}{cmd:. estat vif}{p_end}
+{phang2}{cmd:. }{stata `"estat vif"':estat vif}{p_end}
 
     {hline}
 {pstd}Setup{p_end}
-{phang2}{cmd:. sysuse ecsimobi, clear}{p_end}
+{phang2}{cmd:. }{stata `"sysuse ecsimobi, clear"':sysuse ecsimobi, clear}{p_end}
 
 {pstd}Model estimation{p_end}
 {phang2}{cmd:. plssemc (Expectation > CUEX1-CUEX3) (Satisfaction > CUSA1-CUSA3) (Complaints > CUSCO) (Loyalty > CUSL1-CUSL3) (Image > IMAG1-IMAG5) (Quality > PERQ1-PERQ7) (Value > PERV1-PERV2), }{p_end}
 {p 12 12 2}{cmd: structural(Expectation Image, Quality Expectation, Value Expectation Quality, Satisfaction Value Quality Image Expectation, Complaints Satisfaction, Loyalty Complaints Satisfaction}{p_end}
 {p 12 12 2}{cmd: Image) wscheme(path) digits(4) correlate(mv lv cross, cutoff(.3))}{p_end}
+{phang2}{it:({stata plssem_example plssemc_ecsi:click to run})}{p_end}
 
 {pstd}Inner model graph{p_end}
-{phang2}{cmd:. plssemplot, innermodel}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, innermodel"':plssemplot, innermodel}{p_end}
 
 {pstd}Outer weights evolution{p_end}
-{phang2}{cmd:. plssemplot, outerweights}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, outerweights"':plssemplot, outerweights}{p_end}
 
 {pstd}Plot of loadings{p_end}
-{phang2}{cmd:. plssemplot, loadings}{p_end}
+{phang2}{cmd:. }{stata `"plssemplot, loadings"':plssemplot, loadings}{p_end}
 
     {hline}
 {pstd}Setup{p_end}
-{phang2}{cmd:. matrix m = (2, 5, 3)}{p_end}
-{phang2}{cmd:. matrix sd = (.5, 1, 2)}{p_end}
-{phang2}{cmd:. matrix C = (1, .3, 1, .1, .5, 1)}{p_end}
-{phang2}{cmd:. drawnorm x1 x2 x3, n(300) means(m) sds(sd) corr(C) cstorage(lower) clear}{p_end}
-{p 12 12 2}{cmd: seed(101)}{p_end}
+{phang2}{cmd:. }{stata `"matrix m = (2, 5, 3)"':matrix m = (2, 5, 3)}{p_end}
+{phang2}{cmd:. }{stata `"matrix sd = (.5, 1, 2)"':matrix sd = (.5, 1, 2)}{p_end}
+{phang2}{cmd:. }{stata `"matrix C = (1, .3, 1, .1, .5, 1)"':matrix C = (1, .3, 1, .1, .5, 1)}{p_end}
+{phang2}{cmd:. }{stata `"drawnorm x1 x2 x3, n(300) means(m) sds(sd) corr(C) cstorage(lower) clear seed(101)"':drawnorm x1 x2 x3, n(300) means(m) sds(sd) corr(C) cstorage(lower) clear}{p_end}
+{p 12 12 2}{stata `"drawnorm x1 x2 x3, n(300) means(m) sds(sd) corr(C) cstorage(lower) clear seed(101)"': seed(101)}{p_end}
 
 {pstd}Model specification{p_end}
-{phang2}{cmd:. matrix M = (1, 0 \ 1, 0 \ 0, 1)}{p_end}
-{phang2}{cmd:. matrix rownames M = x1 x2 x3}{p_end}
-{phang2}{cmd:. matrix colnames M = y1 y2}{p_end}
-{phang2}{cmd:. matrix coleq M = Reflective Formative}{p_end}
-{phang2}{cmd:. matrix S = (0, 1 \ 0, 0)}{p_end}
-{phang2}{cmd:. matrix rownames S = y1 y2}{p_end}
-{phang2}{cmd:. matrix colnames S = y1 y2}{p_end}
+{phang2}{cmd:. }{stata `"matrix M = (1, 0 \ 1, 0 \ 0, 1)"':matrix M = (1, 0 \ 1, 0 \ 0, 1)}{p_end}
+{phang2}{cmd:. }{stata `"matrix rownames M = x1 x2 x3"':matrix rownames M = x1 x2 x3}{p_end}
+{phang2}{cmd:. }{stata `"matrix colnames M = y1 y2"':matrix colnames M = y1 y2}{p_end}
+{phang2}{cmd:. }{stata `"matrix coleq M = Reflective Formative"':matrix coleq M = Reflective Formative}{p_end}
+{phang2}{cmd:. }{stata `"matrix S = (0, 1 \ 0, 0)"':matrix S = (0, 1 \ 0, 0)}{p_end}
+{phang2}{cmd:. }{stata `"matrix rownames S = y1 y2"':matrix rownames S = y1 y2}{p_end}
+{phang2}{cmd:. }{stata `"matrix colnames S = y1 y2"':matrix colnames S = y1 y2}{p_end}
 
 {pstd}Model estimation{p_end}
-{phang2}{cmd:. plssemcmat M, structural(S) wscheme(path) digits(4)}{p_end}
+{phang2}{cmd:. }{stata `"plssemcmat M, structural(S) wscheme(path) digits(4)"':plssemcmat M, structural(S) wscheme(path) digits(4)}{p_end}
 
     {hline}
 

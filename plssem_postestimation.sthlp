@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.6.5  19Dec2026}{...}
+{* *! version 0.6.6  20Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemplot" "help plssemplot"}{...}
 {viewerjumpto "Postestimation commands" "plssem postestimation##description"}{...}
@@ -784,35 +784,35 @@ repetitions for each group number.
 
     {hline}
 {pstd}Setup{p_end}
-{phang2}{cmd:. sysuse workout2, clear}{p_end}
+{phang2}{cmd:. }{stata `"sysuse workout2, clear"':sysuse workout2, clear}{p_end}
 
 {pstd}Model estimation{p_end}
-{phang2}{cmd:. plssem (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)}{p_end}
+{phang2}{cmd:. }{stata `"plssem (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)"':plssem (Attractive > face sexy) (Appearance > body appear attract) (Muscle > muscle strength endur) (Weight > lweight calories cweight), structural(Appearance Attractive, Muscle Appearance, Weight Appearance)}{p_end}
 
 {pstd}Discriminant validity assessment (HTMT){p_end}
-{phang2}{cmd:. estat htmt}{p_end}
+{phang2}{cmd:. }{stata `"estat htmt"':estat htmt}{p_end}
 
 {pstd}Structural model assessment{p_end}
-{phang2}{cmd:. estat vif}{p_end}
-{phang2}{cmd:. estat f2}{p_end}
-{phang2}{cmd:. estat ic}{p_end}
+{phang2}{cmd:. }{stata `"estat vif"':estat vif}{p_end}
+{phang2}{cmd:. }{stata `"estat f2"':estat f2}{p_end}
+{phang2}{cmd:. }{stata `"estat ic"':estat ic}{p_end}
 
 {pstd}Indirect effects{p_end}
-{phang2}{cmd:. estat indirect, effects(Muscle Appearance Attractive, Weight Appearance Attractive)}{p_end}
+{phang2}{cmd:. }{stata `"estat indirect, effects(Muscle Appearance Attractive, Weight Appearance Attractive)"':estat indirect, effects(Muscle Appearance Attractive, Weight Appearance Attractive)}{p_end}
 
 {pstd}Confidence intervals{p_end}
-{phang2}{cmd:. estat ci, type(bc) digits(5)}{p_end}
+{phang2}{cmd:. }{stata `"estat ci, type(bc) digits(5)"':estat ci, type(bc) digits(5)}{p_end}
 
 {pstd}Predictions{p_end}
-{phang2}{cmd:. predict, xb residuals}{p_end}
-{phang2}{cmd:. describe *_hat *_res}{p_end}
+{phang2}{cmd:. }{stata `"predict, xb residuals"':predict, xb residuals}{p_end}
+{phang2}{cmd:. }{stata `"describe *_hat *_res"':describe *_hat *_res}{p_end}
 
 {pstd}Assessment of unobserved heterogeneity using REBUS-PLS{p_end}
-{phang2}{cmd:. estat unobshet, test reps(200) plot}{p_end}
+{phang2}{cmd:. }{stata `"estat unobshet, test reps(200) plot"':estat unobshet, test reps(200) plot}{p_end}
 
 {pstd}Assessment of unobserved heterogeneity using FIMIX-PLS{p_end}
-{phang2}{cmd:. estat unobshet, method(fimix) groups(1/5) stop(1e-5) restart(3)}{p_end}
-{phang2}{cmd:. estat unobshet, method(fimix) numclass(3) restart(100) seed(101) postprob(pr)}{p_end}
+{phang2}{cmd:. }{stata `"estat unobshet, method(fimix) groups(1/5) stop(1e-5) restart(3)"':estat unobshet, method(fimix) groups(1/5) stop(1e-5) restart(3)}{p_end}
+{phang2}{cmd:. }{stata `"estat unobshet, method(fimix) numclass(3) restart(100) seed(101) postprob(pr)"':estat unobshet, method(fimix) numclass(3) restart(100) seed(101) postprob(pr)}{p_end}
 
     {hline}
 

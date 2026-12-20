@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.0  14Dec2026}{...}
+{* *! version 0.1.1  20Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {vieweralsosee "sem2plssem" "help sem2plssem"}{...}
@@ -118,12 +118,12 @@ supported yet.{p_end}
 {title:Examples}
 
 {pstd}Translate a report and run the command on the data of the project{p_end}
-{phang2}{cmd:. import delimited using "Corporate reputation data.csv", clear}{p_end}
-{phang2}{cmd:. mvdecode _all, mv(-99)}{p_end}
-{phang2}{cmd:. smartpls2plssem using "Corporate reputation.xlsx", run}{p_end}
+{phang2}{cmd:. }{stata `"import delimited using "Corporate reputation data.csv", clear"':import delimited using "Corporate reputation data.csv", clear}{p_end}
+{phang2}{cmd:. }{stata `"mvdecode _all, mv(-99)"':mvdecode _all, mv(-99)}{p_end}
+{phang2}{cmd:. }{stata `"smartpls2plssem using "Corporate reputation.xlsx", run"':smartpls2plssem using "Corporate reputation.xlsx", run}{p_end}
 
 {pstd}A consistent PLS report, translated into a {cmd:plssem} command{p_end}
-{phang2}{cmd:. smartpls2plssem using "Corporate reputation_PLSc.xlsx", plssem}{p_end}
+{phang2}{cmd:. }{stata `"smartpls2plssem using "Corporate reputation_PLSc.xlsx", plssem"':smartpls2plssem using "Corporate reputation_PLSc.xlsx", plssem}{p_end}
 
 
 {marker results}{...}

@@ -1,5 +1,5 @@
 {smcl}
-{* *! version 0.1.0  14Dec2026}{...}
+{* *! version 0.1.1  20Dec2026}{...}
 {vieweralsosee "plssem" "help plssem"}{...}
 {vieweralsosee "plssemc" "help plssemc"}{...}
 {vieweralsosee "csem2plssem" "help csem2plssem"}{...}
@@ -158,11 +158,11 @@ PLS-SEM model is the same in all groups, use the {cmd:group()} option of {cmd:pl
 {phang2}{cmd:Complaints ~ Satisfaction}{p_end}
 {phang2}{cmd:Loyalty ~ Complaints + Satisfaction + Image}{p_end}
 
-{phang2}{cmd:. use ecsimobi}{p_end}
-{phang2}{cmd:. lavaan2plssem using ecsi.txt, run}{p_end}
+{phang2}{cmd:. }{stata `"use ecsimobi"':use ecsimobi}{p_end}
+{phang2}{cmd:. }{stata `"lavaan2plssem using ecsi.txt, run"':lavaan2plssem using ecsi.txt, run}{p_end}
 
 {pstd}A small model given directly, consistent PLS with bootstrap{p_end}
-{phang2}{cmd:. lavaan2plssem, model(F =~ f1 + f2 + f3; G =~ g1 + g2; G ~ F) plssemc options(boot(500) seed(123))}{p_end}
+{phang2}{cmd:. }{stata `"lavaan2plssem, model(F =~ f1 + f2 + f3; G =~ g1 + g2; G ~ F) plssemc options(boot(500) seed(123))"':lavaan2plssem, model(F =~ f1 + f2 + f3; G =~ g1 + g2; G ~ F) plssemc options(boot(500) seed(123))}{p_end}
 
 
 {marker results}{...}
