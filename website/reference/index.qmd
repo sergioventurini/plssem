@@ -2,7 +2,7 @@
 title: "Command reference"
 ---
 
-Every user-facing command of `plssem` 0.9.3. Each page follows the structure of the
+Every user-facing command of `plssem` 0.9.4. Each page follows the structure of the
 corresponding Stata help file (`help plssem`, `help plssem postestimation`, ...), from
 which its syntax, options and stored results are generated.
 

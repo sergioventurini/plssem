@@ -119,7 +119,7 @@ def main():
         if stem in IMPLEMENTS:
             entry["class"] = "implementation"
             entry["implements"] = IMPLEMENTS[stem]
-        elif stem.startswith(("_", "mk")):
+        elif stem.startswith(("_", "mk")) or stem == "plssem_example":  # help-file "click to run" helper
             entry["class"] = "internal"
         elif stem in ("plssem", "plssemc", "plssemmat", "plssemcmat", "plssem_mi", "plssemc_mi"):
             entry["class"] = "estimation"

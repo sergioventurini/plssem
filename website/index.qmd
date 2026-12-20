@@ -10,7 +10,7 @@ consistent version (PLSc) in Stata, with the core algorithms written in Mata.
 :::
 
 ::: {.badges}
-[<b>version</b> 0.9.3]{.badge-plain}
+[<b>version</b> 0.9.4]{.badge-plain}
 [<b>license</b> GPL-3]{.badge-plain}
 [<b>Stata</b> ≥ 17]{.badge-plain}
 [[<b>source</b> GitHub](https://github.com/sergioventurini/plssem)]{.badge-plain}

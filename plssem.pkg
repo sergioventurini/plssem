@@ -30,6 +30,7 @@ F mktable_indirect.ado
 F mktable_mediate.ado
 F mktable.ado
 F plssem_estat.ado
+F plssem_example.ado
 F plssem_mi.ado
 F plssem_mi.sthlp
 F plssem_postestimation.sthlp
@@ -40,7 +41,6 @@ F plssem2excel.sthlp
 F plssem.pkg
 F plssem.sthlp
 F plssemc_estat.ado
-F plssemc_example.ado
 F plssemc_mi.ado
 F plssemc_postestimation.sthlp
 F plssemc.ado

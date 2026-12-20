@@ -234,6 +234,15 @@ class Renderer:
             if self.mode == "md" and not in_code:
                 return "[" + label_r + "](" + url + ")"
             return '<a href="' + esc_html(url) + '">' + label_r + "</a>"
+        if name == "stata":
+            # clickable command: {stata `"cmd"':text} or {stata cmd:text}; show the text
+            m = re.match(r'`"(.*?)"\'(?::(.*))?$', rest, re.S)
+            if m:
+                label = m.group(2) if m.group(2) is not None else m.group(1)
+            else:
+                cmd, colon, label = rest.partition(":")
+                label = label if colon else cmd
+            return r(label, in_code=in_code)
         if name == "c":
             return {"-(": "{", ")-": "}", "|": "|", "'": "'"}.get(rest.strip(), "")
         if name == "hline":

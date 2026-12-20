@@ -223,6 +223,8 @@ class Gen:
             code, kind = [], None
 
         for b in blocks:
+            if b.kind == "phang2" and "{stata plssem_example" in b.text:
+                continue  # 'click to run' link for Stata's Viewer: nothing to click here
             if b.kind in ("pstd", "p") and not (b.kind == "p" and b.args.startswith("12") and code):
                 if caption is not None:
                     flush()

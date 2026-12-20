@@ -1,8 +1,8 @@
 {
-  "package_release": "0.9.3",
-  "toc_version_line": "v 0.9.3",
+  "package_release": "0.9.4",
+  "toc_version_line": "v 0.9.4",
   "requires_stata": "17.0",
-  "distribution_date": "20261219",
+  "distribution_date": "20261220",
   "files": [
     "LICENSE",
     "README.md",
@@ -26,6 +26,7 @@
     "plssem2excel.ado",
     "plssem2excel.sthlp",
     "plssem_estat.ado",
+    "plssem_example.ado",
     "plssem_mi.ado",
     "plssem_mi.sthlp",
     "plssem_p.ado",
@@ -65,6 +66,7 @@
     "mktable_mediate.ado",
     "mktable.ado",
     "plssem_estat.ado",
+    "plssem_example.ado",
     "plssem_mi.ado",
     "plssem_mi.sthlp",
     "plssem_postestimation.sthlp",
@@ -225,6 +227,16 @@
       "implements": "estat (after plssem)"
     },
     {
+      "command": "plssem_example",
+      "ado": "plssem_example.ado",
+      "version_line": "plssem_example version 0.1.0",
+      "version_statement": "15.1",
+      "in_pkg": true,
+      "help": null,
+      "documented_in": null,
+      "class": "internal"
+    },
+    {
       "command": "plssem_mi",
       "ado": "plssem_mi.ado",
       "version_line": "plssem_mi version 0.2.0",
@@ -340,8 +352,8 @@
   "help_files": {
     "csem2plssem": {
       "file": "csem2plssem.sthlp",
-      "help_version": "0.1.0",
-      "help_date": "14Dec2026}{...}",
+      "help_version": "0.1.1",
+      "help_date": "20Dec2026}{...}",
       "title": "csem2plssem — Translate a call to cSEM::csem() in an R script into a plssem command",
       "syntax": [
         "csem2plssem using filename [, options]"
@@ -376,8 +388,8 @@
     },
     "lavaan2plssem": {
       "file": "lavaan2plssem.sthlp",
-      "help_version": "0.1.0",
-      "help_date": "14Dec2026}{...}",
+      "help_version": "0.1.1",
+      "help_date": "20Dec2026}{...}",
       "title": "lavaan2plssem — Translate a model written in lavaan syntax into a plssem command",
       "syntax": [
         "lavaan2plssem using filename [, options]",
@@ -397,9 +409,7 @@
         "r(renamed)",
         "r(file)"
       ],
-      "datasets": [
-        "ecsimobi"
-      ],
+      "datasets": [],
       "see_also": [
         "plssem",
         "plssemc",
@@ -410,8 +420,8 @@
     },
     "plssem": {
       "file": "plssem.sthlp",
-      "help_version": "0.6.6",
-      "help_date": "19Dec2026}{...}",
+      "help_version": "0.6.7",
+      "help_date": "20Dec2026}{...}",
       "title": "plssem — Partial least squares structural equation modelling (PLS-SEM)",
       "syntax": [
         "plssem (LV1 > indblock1) (LV2 > indblock2) (...) [if] [in] [, structural(LV2 LV1, ...) options]",
@@ -512,10 +522,7 @@
         "e(reliabilities)",
         "e(sample)"
       ],
-      "datasets": [
-        "workout2",
-        "ecsimobi"
-      ],
+      "datasets": [],
       "see_also": [
         "plssem postestimation",
         "plssemplot",
@@ -527,8 +534,8 @@
     },
     "plssem2excel": {
       "file": "plssem2excel.sthlp",
-      "help_version": "0.1.0",
-      "help_date": "18Dec2026}{...}",
+      "help_version": "0.1.1",
+      "help_date": "20Dec2026}{...}",
       "title": "plssem2excel — Export the results of a PLS-SEM model to an Excel workbook",
       "syntax": [
         "plssem2excel using filename [, options]",
@@ -551,9 +558,7 @@
         "r(filename)",
         "r(sheets)"
       ],
-      "datasets": [
-        "ecsimobi"
-      ],
+      "datasets": [],
       "see_also": [
         "plssem",
         "plssemc",
@@ -564,8 +569,8 @@
     },
     "plssem_mi": {
       "file": "plssem_mi.sthlp",
-      "help_version": "0.5.2",
-      "help_date": "19Dec2026}{...}",
+      "help_version": "0.5.3",
+      "help_date": "20Dec2026}{...}",
       "title": "plssem_mi and plssemc_mi — Multiple imputation and bootstrap inference for partial least squares structural equation modeling (PLS-SEM) and consistent PLS-SEM (PLSc-SEM) with incomplete data",
       "syntax": [
         "plssem_mi (LV1 > indblock1) (LV2 > indblock2) (...) [if] [in], method(method) [structural(LV2 LV1, ...) options]",
@@ -659,9 +664,7 @@
         "e(indstats)",
         "e(sample)"
       ],
-      "datasets": [
-        "ecsimobi"
-      ],
+      "datasets": [],
       "see_also": [
         "plssem",
         "plssemc",
@@ -670,8 +673,8 @@
     },
     "plssem_postestimation": {
       "file": "plssem_postestimation.sthlp",
-      "help_version": "0.6.5",
-      "help_date": "19Dec2026}{...}",
+      "help_version": "0.6.6",
+      "help_date": "20Dec2026}{...}",
       "title": "plssem postestimation — Postestimation tools for plssem",
       "syntax": [
         "estat indirect, effects(efflist) [boot(#) seed(#) level(#) digits(#)]",
@@ -735,9 +738,7 @@
         "r(fitted)",
         "r(residuals)"
       ],
-      "datasets": [
-        "workout2"
-      ],
+      "datasets": [],
       "see_also": [
         "plssem",
         "plssemplot"
@@ -758,8 +759,8 @@
     },
     "plssembuilder": {
       "file": "plssembuilder.sthlp",
-      "help_version": "0.2.1",
-      "help_date": "19Dec2026}{...}",
+      "help_version": "0.2.2",
+      "help_date": "20Dec2026}{...}",
       "title": "plssembuilder — Draw a PLS-SEM model in the web browser and estimate it with plssem",
       "syntax": [
         "plssembuilder [using filename] [, last nowait timeout(#) nobrowse browser(name)]",
@@ -785,9 +786,7 @@
         "r(lvs)",
         "r(jsonfile)"
       ],
-      "datasets": [
-        "ecsimobi"
-      ],
+      "datasets": [],
       "see_also": [
         "plssem",
         "plssemc",
@@ -798,8 +797,8 @@
     },
     "plssemc": {
       "file": "plssemc.sthlp",
-      "help_version": "0.6.6",
-      "help_date": "19Dec2026}{...}",
+      "help_version": "0.6.7",
+      "help_date": "20Dec2026}{...}",
       "title": "plssemc — Consistent partial least squares structural equation modelling (PLSc)",
       "syntax": [
         "plssemc (LV1 > indblock1) (LV2 > indblock2) (...) [if] [in] [, structural(LV2 LV1, ...) options]",
@@ -900,10 +899,7 @@
         "e(reliabilities)",
         "e(sample)"
       ],
-      "datasets": [
-        "workout2",
-        "ecsimobi"
-      ],
+      "datasets": [],
       "see_also": [
         "plssemc postestimation",
         "plssemplot",
@@ -913,8 +909,8 @@
     },
     "plssemc_postestimation": {
       "file": "plssemc_postestimation.sthlp",
-      "help_version": "0.6.4",
-      "help_date": "19Dec2026}{...}",
+      "help_version": "0.6.5",
+      "help_date": "20Dec2026}{...}",
       "title": "plssemc postestimation — Postestimation tools for plssemc",
       "syntax": [
         "estat indirect, effects(efflist) [boot(#) seed(#) level(#) digits(#)]",
@@ -953,9 +949,7 @@
         "r(fitted)",
         "r(residuals)"
       ],
-      "datasets": [
-        "workout2"
-      ],
+      "datasets": [],
       "see_also": [
         "plssemc",
         "plssemplot"
@@ -975,8 +969,8 @@
     },
     "plssemplot": {
       "file": "plssemplot.sthlp",
-      "help_version": "0.0.2",
-      "help_date": "12Dec2026}{...}",
+      "help_version": "0.1.0",
+      "help_date": "20Dec2026}{...}",
       "title": "plssemplot — Graph results from plssem (path diagrams, loadings plots, etc.)",
       "syntax": [
         "plssemplot [, options]",
@@ -1015,9 +1009,7 @@
         "twoway_options"
       ],
       "stored_results": [],
-      "datasets": [
-        "workout2"
-      ],
+      "datasets": [],
       "see_also": [
         "plssem",
         "plssem postestimation"
@@ -1025,8 +1017,8 @@
     },
     "sem2plssem": {
       "file": "sem2plssem.sthlp",
-      "help_version": "0.1.2",
-      "help_date": "14Dec2026}{...}",
+      "help_version": "0.1.3",
+      "help_date": "20Dec2026}{...}",
       "title": "sem2plssem — Translate a diagram drawn in the SEM Builder into a plssem command",
       "syntax": [
         "sem2plssem using filename [, options]"
@@ -1044,10 +1036,7 @@
         "r(renamed)",
         "r(file)"
       ],
-      "datasets": [
-        "mydata",
-        "auto"
-      ],
+      "datasets": [],
       "see_also": [
         "plssem",
         "plssemc",
@@ -1059,8 +1048,8 @@
     },
     "smartpls2plssem": {
       "file": "smartpls2plssem.sthlp",
-      "help_version": "0.1.0",
-      "help_date": "14Dec2026}{...}",
+      "help_version": "0.1.1",
+      "help_date": "20Dec2026}{...}",
       "title": "smartpls2plssem — Translate a SmartPLS 3 or SmartPLS 4 report into a plssem command",
       "syntax": [
         "smartpls2plssem using filename [, options]"

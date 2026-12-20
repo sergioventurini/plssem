@@ -12,7 +12,7 @@ user-written package installed.
 
 ## From GitHub (recommended)
 
-The current release, 0.9.3, is distributed through the
+The current release, 0.9.4, is distributed through the
 [GitHub repository](https://github.com/sergioventurini/plssem). Install it with Stata's
 `net` command:
 
@@ -62,7 +62,7 @@ ado describe plssem
 
 `which` prints the version line of `plssem.ado` (for example `*!plssem version 0.6.5`);
 note that the individual commands carry their own version numbers, distinct from the
-package release number (0.9.3). The package release history is on the [News](news.qmd)
+package release number (0.9.4). The package release history is on the [News](news.qmd)
 page.
 
 ## Uninstalling
