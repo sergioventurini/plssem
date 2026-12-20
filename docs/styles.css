@@ -57,7 +57,9 @@ table.cmd-table code { white-space: nowrap; }
 .cmd-list td:first-child { white-space: nowrap; width: 1%; padding-right: 1.25rem; }
 .cmd-list td:first-child code { white-space: nowrap; }
 table.results-table td:first-child { white-space: nowrap; width: 1%; padding-right: 1.25rem; }
-table.opt-table td.opt code, table.results-table code, table.map-table code { white-space: nowrap; }
+table.opt-table td.opt code, table.results-table code, table.map-table td:first-child code { white-space: nowrap; }
+/* map tables: long values (e.g. JSON objects) wrap inside their column, never past the page */
+table.map-table td:last-child code { white-space: normal; overflow-wrap: anywhere; }
 tr.opt-group th {
   font-weight: 600;
   color: var(--pal-primary);

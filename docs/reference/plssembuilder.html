@@ -684,12 +684,10 @@ estimates a model saved with <strong>Save model</strong>; <code>norun</code> onl
 </tbody>
 </table>
 <p>A minimal model file:</p>
-<ul>
-<li><p><code>{“format”: “plssembuilder”, “version”: 1,</code></p></li>
-<li><p><code> “constructs”: [{“name”: “Expectation”, “indicators”: [“CUEX1”, “CUEX2”, “CUEX3”]},</code></p></li>
-<li><p><code> {“name”: “Satisfaction”, “indicators”: [“CUSA1”, “CUSA2”, “CUSA3”]}],</code></p></li>
-<li><p><code> “paths”: [{“from”: “Expectation”, “to”: “Satisfaction”}]}</code></p></li>
-</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">"format"</span><span class="fu">:</span> <span class="st">"plssembuilder"</span><span class="fu">,</span> <span class="dt">"version"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a> <span class="dt">"constructs"</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">"name"</span><span class="fu">:</span> <span class="st">"Expectation"</span><span class="fu">,</span> <span class="dt">"indicators"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"CUEX1"</span><span class="ot">,</span> <span class="st">"CUEX2"</span><span class="ot">,</span> <span class="st">"CUEX3"</span><span class="ot">]</span><span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                <span class="fu">{</span><span class="dt">"name"</span><span class="fu">:</span> <span class="st">"Satisfaction"</span><span class="fu">,</span> <span class="dt">"indicators"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"CUSA1"</span><span class="ot">,</span> <span class="st">"CUSA2"</span><span class="ot">,</span> <span class="st">"CUSA3"</span><span class="ot">]</span><span class="fu">}</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a> <span class="dt">"paths"</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">"from"</span><span class="fu">:</span> <span class="st">"Expectation"</span><span class="fu">,</span> <span class="dt">"to"</span><span class="fu">:</span> <span class="st">"Satisfaction"</span><span class="fu">}</span><span class="ot">]</span><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </section>
 <section id="see-also" class="level2">
 <h2 class="anchored" data-anchor-id="see-also">See also</h2>

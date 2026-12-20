@@ -34,10 +34,9 @@ A model is saved as a JSON object (UTF-8) that can also be written or edited by 
 
 A minimal model file:
 
-- <code>{"format": "plssembuilder", "version": 1,</code>
-
-- <code> "constructs": [{"name": "Expectation", "indicators": ["CUEX1", "CUEX2", "CUEX3"]},</code>
-
-- <code>                {"name": "Satisfaction", "indicators": ["CUSA1", "CUSA2", "CUSA3"]}],</code>
-
-- <code> "paths": [{"from": "Expectation", "to": "Satisfaction"}]}</code>
+```json
+{"format": "plssembuilder", "version": 1,
+ "constructs": [{"name": "Expectation", "indicators": ["CUEX1", "CUEX2", "CUEX3"]},
+                {"name": "Satisfaction", "indicators": ["CUSA1", "CUSA2", "CUSA3"]}],
+ "paths": [{"from": "Expectation", "to": "Satisfaction"}]}
+```

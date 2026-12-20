@@ -168,6 +168,17 @@ class Gen:
                     out.append(f"{t}\n:   {d}")
                 else:
                     out.append(self.para(b))
+            elif b.kind == "phang2" and self.is_code_block(b):
+                # a run of lines that are all code (a model file, an R or lavaan listing):
+                # one code block, keeping spaces and straight quotes
+                j = i
+                while j < len(blocks) and blocks[j].kind == "phang2" and self.is_code_block(blocks[j]):
+                    j += 1
+                lines = [self.code_line(x) for x in blocks[i:j]]
+                lang = "json" if lines[0].lstrip().startswith("{") else "text"
+                out.append("```" + lang + "\n" + "\n".join(lines) + "\n```")
+                i = j
+                continue
             elif b.kind == "phang2":
                 out.append("- " + self.para(b))
             elif b.kind in ("pstd", "p", "pmore", "psee", "pin"):
@@ -179,6 +190,19 @@ class Gen:
                         out.append(p)
             i += 1
         return "\n\n".join(x.rstrip("\n") for x in out) + "\n"
+
+    def is_code_block(self, b):
+        """True if the paragraph is one {cmd:...} span (not a Stata '. command' line)."""
+        t = re.sub(r"\{p_end\}", "", b.text).strip()
+        if not t.startswith("{cmd:") or t.startswith("{cmd:."):
+            return False
+        depth = 0
+        for k, ch in enumerate(t):
+            depth += ch == "{"
+            depth -= ch == "}"
+            if depth == 0:
+                return k == len(t) - 1
+        return False
 
     def code_line(self, b):
         t = self.html.render(b.text, in_code=True)
